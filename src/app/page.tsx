@@ -32,8 +32,8 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
   const cta = session?.user
     ? <Link href="/app" className="btn-primary text-[15px]"><GmailMark size={16} /> Open Dashboard <ArrowRight size={16} aria-hidden="true" /></Link>
     : <SignInButton label="Connect Gmail" className="btn-primary text-[15px]" />;
-  // "Sort your " and "." in Camber, the Gmail M (0.88em plus its margins), and "Gmail" in Google Sans Flex.
-  const heroEm = emWidth("Sort your ", "camber", 0.01) + 1.08 + GMAIL_EM + emWidth(".", "camber", 0.01);
+  // "Your " and " stays sorted." in Camber, the Gmail M (0.88em plus its margins), and "Gmail" in Google Sans Flex.
+  const heroEm = emWidth("Your ", "camber", 0.01) + 1.08 + GMAIL_EM + emWidth(" stays sorted.", "camber", 0.01);
   const costs: { icon: LucideIcon; n: string; t: string }[] = [
     { icon: BadgeDollarSign, n: "$0", t: "for every rule, every day" },
     { icon: Coins, n: `$${perThousand.toFixed(2)}`, t: "per 1,000 emails judged" },
@@ -48,7 +48,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
         <div className="dither" aria-hidden="true" />
         <div className="relative">
           <FitLine as="h1" em={heroEm} min={22} max={112} className="rise text-center font-semibold tracking-[0.01em]">
-            Sort your <GmailMark className="ml-[.04em] mr-[.16em] inline-block h-[.88em] w-[.88em] align-[-.1em]" /><span className="gmail-word">Gmail</span>.
+            Your <GmailMark className="ml-[.04em] mr-[.16em] inline-block h-[.88em] w-[.88em] align-[-.1em]" /><span className="gmail-word">Gmail</span> stays sorted.
           </FitLine>
         </div>
         <div className="relative mt-10 grid items-center gap-12 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-14">
