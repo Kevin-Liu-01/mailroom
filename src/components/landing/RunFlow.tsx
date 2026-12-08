@@ -1,11 +1,11 @@
 import { Fragment, type ComponentType } from "react";
-import { Funnel, ScrollText, Stamp as StampIcon, Undo2, type LucideIcon } from "lucide-react";
-import { COS, SIN, Envelope, IsoBox, Patterns, Port, Stamp, Wire, ink, iso, path, plane, svgText } from "./iso";
+import { Undo2 } from "lucide-react";
+import { COS, SIN, Connector, Envelope, IsoBox, Port, Stamp, Wire, ink, iso, path, plane, svgText } from "./iso";
 import { BRANDS, type BrandId } from "./Brand";
 
 /*
- * Three stages, three tiles, one shared viewBox (170 x 150). Everything a tile says is drawn in the SVG voice:
- * mono, uppercase, letter-spaced. The exception is real UI text (a Gmail query), which stays lowercase.
+ * Three stages in one panel, each drawing in one shared viewBox (170 x 150). Everything a drawing says is in the SVG
+ * voice: mono, uppercase, letter-spaced. The exception is real UI text (a Gmail query), which stays lowercase.
  */
 const W = 170;
 const H = 150;
@@ -52,7 +52,6 @@ function RulesTile() {
         <IsoBox u0={-26} v0={-16} u1={26} v1={16} h={12} shadow>
           <g transform={plane(-23, -13, 12)}>
             <rect width={46} height={26} style={{ fill: ink(78, "var(--panel)") }} />
-            <rect width={46} height={26} fill="url(#flow-01-dots)" opacity={0.35} />
           </g>
           <Envelope u={-17} v={-9} z={12} w={26} d={17} />
           <Envelope u={-9} v={-4} z={15} w={26} d={17} />
@@ -172,7 +171,6 @@ function ReceiptTile() {
       <g>
         <circle cx={136} cy={58} r={17} style={{ fill: "var(--panel)" }} />
         <circle className="wire" cx={136} cy={58} r={17} />
-        <circle className="signal" cx={136} cy={58} r={17} />
         <Undo2 size={18} x={127} y={49} strokeWidth={2.2} style={{ color: "var(--ink)" }} aria-hidden="true" />
         <text x={136} y={87} textAnchor="middle" style={{ ...svgText, fontSize: 6, letterSpacing: 1.4 }}>Undo</text>
       </g>
@@ -180,35 +178,27 @@ function ReceiptTile() {
   );
 }
 
-type Stage = { n: string; title: string; caption: string; icon: LucideIcon; art: ComponentType };
+type Stage = { title: string; caption: string; art: ComponentType };
 
 const STAGES: Stage[] = [
-  { n: "01", title: "Rules", caption: "Free Gmail searches label mail as it arrives.", icon: Funnel, art: RulesTile },
-  { n: "02", title: "Jev", caption: "Jev answers five typed questions from each email's metadata.", icon: StampIcon, art: JudgeTile },
-  { n: "03", title: "Receipt", caption: "Mailroom records every change, and one click undoes it.", icon: ScrollText, art: ReceiptTile },
+  { title: "Rules", caption: "Free Gmail searches label mail as it arrives.", art: RulesTile },
+  { title: "Jev", caption: "Jev answers five typed questions from each email's metadata.", art: JudgeTile },
+  { title: "Receipt", caption: "Mailroom records every change, and one click undoes it.", art: ReceiptTile },
 ];
 const LINKS = ["Primary mail no rule placed", "Answers past your thresholds"];
 
-function Connector({ label }: { label: string }) {
-  return (
-    <div className="flex items-center gap-3 pl-6 sm:w-[108px] sm:flex-col sm:justify-center sm:gap-2 sm:px-2" aria-hidden="true">
-      <svg viewBox="0 0 24 56" className="h-14 w-6 shrink-0 sm:hidden"><Wire d="M12 0V56" /></svg>
-      <svg viewBox="0 0 96 24" className="hidden h-6 w-full sm:block"><Wire d="M0 12H96" /></svg>
-      <span className="text-[12px] font-medium leading-snug text-muted sm:text-center">{label}</span>
-    </div>
-  );
-}
-
 export function RunFlow() {
   return (
-    <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-stretch sm:gap-0">
+    <div className="panel grid gap-2 lg:grid-cols-[minmax(0,1fr)_120px_minmax(0,1fr)_120px_minmax(0,1fr)] lg:gap-0 lg:p-8">
       {STAGES.map((s, i) => (
-        <Fragment key={s.n}>
-          {i > 0 ? <Connector label={LINKS[i - 1]} /> : null}
-          <div className="card relative flex flex-col">
-            <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 block w-full" aria-hidden="true"><Patterns prefix={`flow-${s.n}`} /><s.art /></svg>
-            <div className="mt-3 flex items-center gap-2 text-[16px] font-bold"><s.icon size={17} className="text-ink" aria-hidden="true" />{s.title}</div>
-            <p className="mt-1 text-[13.5px] leading-snug text-muted">{s.caption}</p>
+        <Fragment key={s.title}>
+          {i > 0 ? <Connector label={LINKS[i - 1]} across /> : null}
+          <div className="grid min-w-0 items-center gap-x-8 gap-y-4 sm:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:block">
+            <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" aria-hidden="true"><s.art /></svg>
+            <div className="lg:mt-6">
+              <h3 className="m-0 text-[20px] font-semibold leading-tight">{s.title}</h3>
+              <p className="m-0 mt-1.5 max-w-[36ch] text-[15px] leading-snug text-muted">{s.caption}</p>
+            </div>
           </div>
         </Fragment>
       ))}

@@ -17,11 +17,10 @@ export default function OgPage() {
         className="relative shrink-0 overflow-hidden"
         style={{ width: 1200, minWidth: 1200, height: 630, background: "var(--page)", color: "var(--ink)", outline: "4px solid #ff00ff", outlineOffset: 0, ...DARK }}
       >
-        <div className="dither" aria-hidden="true" />
         {/* left: the name, a three-line headline, one line of lede, the address */}
         <div className="absolute flex items-center gap-3" style={{ left: 72, top: 58 }}>
           <BrandMark size={34} />
-          <span className="font-mono text-[22px] font-bold tracking-[.02em]">mailroom</span>
+          <span className="font-mono text-[22px] font-bold">mailroom</span>
         </div>
         <h1 className="absolute m-0 font-semibold" style={{ left: 66, top: 150, fontSize: 84, lineHeight: 0.98, letterSpacing: "0.005em", whiteSpace: "nowrap" }}>
           Your
@@ -35,7 +34,7 @@ export default function OgPage() {
         </p>
         <div className="absolute font-mono text-[17px] text-muted" style={{ left: 72, bottom: 42 }}>mailroom.kevinliu.studio</div>
         {/* right: the machine */}
-        <div className="absolute" style={{ left: 612, top: 150, width: 556 }}>
+        <div className="absolute" style={{ left: 612, top: 172, width: 556 }}>
           <HeroScene />
         </div>
       </div>
@@ -43,27 +42,21 @@ export default function OgPage() {
   );
 }
 
+// The dark theme's tokens from globals.css, set inline so the card is dark on either page theme.
 const DARK = {
   "--page": "#000000",
   "--ink": "#f4f4f4",
-  "--muted": "#9b9b9b",
-  "--line": "#2b2b2b",
-  "--surface": "#141414",
-  "--panel": "#0a0a0a",
-  "--inverse": "#000000",
-  "--action-hover": "#d9d9d9",
-  "--accent": "#f4f4f4",
-  "--accent-soft": "#1e1e1e",
-  "--accent-deep": "#f4f4f4",
-  "--warn": "#f4f4f4",
-  "--warn-soft": "#1e1e1e",
-  "--danger": "#f4f4f4",
-  "--danger-soft": "#1e1e1e",
+  "--muted": "#9a9a9a",
+  "--line": "#232323",
+  "--edge": "#393939",
+  "--surface": "#111111",
+  "--panel": "#000000",
+  "--soft": "color-mix(in srgb, #f4f4f4 7%, transparent)",
+  "--action-hover": "#d6d6d6",
   "--brand-lift": "82%",
   "--brand-sink": "0%",
   "--c-blue": "#60a5fa",
   "--c-green": "#4ade80",
   "--c-amber": "#fbbf24",
   "--c-red": "#f87171",
-  "--c-purple": "#a78bfa",
 } as React.CSSProperties;

@@ -7,11 +7,12 @@ import { BrandMark, Wordmark } from "@/components/BrandMark";
 import { GmailMark } from "@/components/GmailMark";
 import { TypeSafeMark } from "@/components/landing/TypeSafeMark";
 import { SignInButton } from "@/components/SignInButton";
+import { InsideApp, OutsideApp, SiteNav } from "@/components/SiteNav";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import "./globals.css";
 
-// Two voices. Berkeley Mono (licensed, self-hosted) for everything that is data or chrome: queries, numbers, chips,
-// buttons, tables, labels. Camber (Emtype Foundry; trial cut, letters and digits only) for headings and prose.
+// Two voices. Camber (Emtype Foundry; trial cut, letters and digits only) sets the words: headings, prose, buttons and
+// navigation. Berkeley Mono (licensed, self-hosted) sets the data: queries, numbers, addresses and the wordmark.
 const berkeley = localFont({
   src: [
     { path: "./fonts/BerkeleyMono-Regular.woff2", weight: "400", style: "normal" },
@@ -52,43 +53,47 @@ function GitHubMark() {
   );
 }
 
-const claim = "inline-flex items-center gap-1.5 whitespace-nowrap";
-
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
   return (
     <html lang="en" className={`${berkeley.variable} ${camber.variable} ${googleSans.variable}`} suppressHydrationWarning>
-      <body className="flex min-h-screen flex-col antialiased">
+      <body className="flex min-h-screen flex-col">
         <Script id="mailroom-theme-init" strategy="beforeInteractive">{themeInit}</Script>
-        <header className="frame sticky top-0 z-50 flex min-h-[68px] flex-wrap items-center justify-between gap-3 border-b border-line bg-page px-4 py-2 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5 no-underline" aria-label="Mailroom home">
-            <BrandMark size={28} /> <Wordmark />
-          </Link>
-          <nav className="hidden items-center gap-6 font-mono text-[12px] font-bold uppercase tracking-[.14em] text-muted md:flex">
-            <Link href="/#how" className="no-underline hover:text-ink">How It Works</Link>
-            <Link href="/#search" className="no-underline hover:text-ink">Search</Link>
-            <Link href="/#trash" className="no-underline hover:text-ink">What to Trash</Link>
-            <Link href="/#policy" className="no-underline hover:text-ink">Policy</Link>
-          </nav>
-          <div className="flex flex-wrap items-center gap-2">
-            <ThemeToggle />
-            <a className="btn" href="https://github.com/Kevin-Liu-01/mailroom" target="_blank" rel="noreferrer" aria-label="GitHub"><GitHubMark /><span className="hidden sm:inline">GitHub</span></a>
-            {session?.user ? (
-              <>
-                <Link href="/app" className="btn-primary"><GmailMark size={16} /> Dashboard</Link>
-                <form action={async () => { "use server"; await signOut({ redirectTo: "/" }); }}>
-                  <button className="btn" type="submit">Sign Out</button>
-                </form>
-              </>
-            ) : (
-              <SignInButton label="Connect Gmail" />
-            )}
+        <header className="sticky top-0 z-50 border-b border-line bg-page">
+          <div className="column flex h-16 items-center gap-3 lg:gap-6">
+            <Link href="/" className="flex shrink-0 items-center gap-2.5 no-underline" aria-label="Mailroom home">
+              <BrandMark size={26} /> <Wordmark />
+            </Link>
+            <SiteNav />
+            <div className="ml-auto flex items-center gap-2">
+              <ThemeToggle />
+              <OutsideApp>
+                <a className="btn hidden sm:inline-flex" href="https://github.com/Kevin-Liu-01/mailroom" target="_blank" rel="noreferrer"><GitHubMark />GitHub</a>
+              </OutsideApp>
+              {session?.user ? (
+                <>
+                  <OutsideApp><Link href="/app" className="btn-primary"><GmailMark size={16} /> Dashboard</Link></OutsideApp>
+                  <InsideApp>
+                    <form action={async () => { "use server"; await signOut({ redirectTo: "/" }); }}>
+                      <button className="btn" type="submit">Sign Out</button>
+                    </form>
+                  </InsideApp>
+                </>
+              ) : (
+                <SignInButton label="Connect Gmail" />
+              )}
+            </div>
           </div>
+          <SiteNav row />
         </header>
-        <main className="frame flex-1">{children}</main>
-        <footer className="frame font-mono flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line px-6 py-5 text-[12.5px] text-muted">
-          <span className={claim}><BrandMark size={16} /> mailroom</span>
-          <span className="flex flex-wrap items-center gap-3"><Link href="/privacy" className="hover:text-ink">Privacy</Link><Link href="/terms" className="hover:text-ink">Terms</Link><span className={claim}><TypeSafeMark size={13} /> Kevin Liu built Mailroom with TypeSafe Jev.</span></span>
+        <main className="flex-1">{children}</main>
+        <footer className="column flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-8 text-[13.5px] text-muted">
+          <span className="inline-flex items-center gap-2"><BrandMark size={16} /> <span className="font-mono font-bold text-ink">mailroom</span></span>
+          <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href="/privacy" className="no-underline hover:text-ink">Privacy</Link>
+            <Link href="/terms" className="no-underline hover:text-ink">Terms</Link>
+            <span className="inline-flex items-center gap-1.5"><TypeSafeMark size={13} /> Kevin Liu built Mailroom with TypeSafe Jev.</span>
+          </span>
         </footer>
       </body>
     </html>

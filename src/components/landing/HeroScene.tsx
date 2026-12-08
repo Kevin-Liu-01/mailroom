@@ -1,19 +1,18 @@
-import { COS, SIN, Envelope, IsoBox, Patterns, Stamp, Wire, ink, iso, path, poly, svgText, type Pt } from "./iso";
+import { COS, SIN, Envelope, IsoBox, Stamp, Wire, ink, iso, path, poly, svgText, type Pt } from "./iso";
 import { BrandGlyph, type BrandId } from "./Brand";
 
 /**
  * The hero: mail rides a belt into the JEV sorter tower. One row of sockets on the tower's right face feeds five
- * wires at the same height; far buckets ride the inner rails so no wire ever crosses another. Behind the near buckets
- * sits a depot of closed crates, two rows of three. Every letter carries the mark of who sent it. The viewBox is
- * computed from the geometry, so nothing clips.
+ * wires at the same height; far buckets ride the inner rails so no wire ever crosses another. Every letter carries
+ * the mark of who sent it. The viewBox is computed from the geometry, so nothing clips.
  */
-type BinSpec = { label: string; brands: BrandId[]; trash?: boolean; tag?: string };
+type BinSpec = { label: string; brands: BrandId[]; tag?: string };
 const BINS: BinSpec[] = [
   { label: "Work", brands: ["slack", "notion", "figma"] },
   { label: "Receipts", brands: ["amazon", "doordash", "ubereats"] },
   { label: "Promos", brands: ["target", "starbucks", "nike", "adidas"] },
   { label: "Social", brands: ["linkedin", "instagram", "youtube"] },
-  { label: "Trash", brands: ["github", "substack", "ticketmaster"], trash: true, tag: "30 days" },
+  { label: "Trash", brands: ["github", "substack", "ticketmaster"], tag: "30 days" },
 ];
 
 const TOWER = 42;           // half footprint of the sorter
@@ -34,11 +33,6 @@ const railU = (j: number) => 178 - 12 * j; // far buckets take the inner rails, 
  * apparent depth inside its own bucket.
  */
 const dropZ = (ru: number) => DROP_Z + (ru - railU(0)) / 2;
-const DEPOT_ROWS = 2;       // rows of crates behind the rack
-const DEPOT_COLS = 3;       // crates per row, behind the nearest buckets
-const DEPOT_STEP = 92;      // how far back each row sits
-const CRATE_HALF = 34;      // half footprint of a crate
-const CRATE_H = 40;         // crate height, lower than a bucket so the rack stays in front
 
 type Bin = BinSpec & { cu: number; cv: number; wire: string; length: number; port: Pt; railU: number };
 
@@ -54,17 +48,8 @@ function layout(): Bin[] {
   });
 }
 
-type CrateSpec = { cu: number; cv: number };
-
-/** Closed crates behind the rack, half a bay over from the buckets, so each one shows between two bucket corners. */
-function depot(): CrateSpec[] {
-  const crates: CrateSpec[] = [];
-  for (let i = 1; i <= DEPOT_ROWS; i++) for (let j = 1; j <= DEPOT_COLS; j++) crates.push({ cu: RACK_U - DEPOT_STEP * i, cv: RACK_V0 - STEP * j - STEP / 2 });
-  return crates.sort((a, b) => a.cu + a.cv - (b.cu + b.cv)); // far to near, so nearer crates paint over farther ones
-}
-
 /** Everything that sticks out, so the viewBox can hug the drawing with a margin. */
-function bounds(bins: Bin[], crates: CrateSpec[]): { x: number; y: number; w: number; h: number } {
+function bounds(bins: Bin[]): { x: number; y: number; w: number; h: number } {
   const far = bins[bins.length - 1];
   const pts: Pt[] = [
     iso(-TOWER - 16, -TOWER - 16), iso(TOWER + 16, -TOWER - 16), iso(TOWER + 16, BELT_FAR + 46), iso(-TOWER - 16, BELT_FAR + 46),
@@ -72,10 +57,6 @@ function bounds(bins: Bin[], crates: CrateSpec[]): { x: number; y: number; w: nu
     iso(-TOWER, -TOWER, TOWER_H), iso(TOWER, -TOWER, TOWER_H), iso(-TOWER, TOWER, TOWER_H),
     ...bins.map((b) => iso(b.railU, b.cv, PORT_Z + 16)),
     ...bins.map((b) => iso(RACK_U + HALF, b.cv, 0)),
-    ...crates.flatMap((c) => [
-      iso(c.cu - CRATE_HALF, c.cv - CRATE_HALF, CRATE_H), iso(c.cu + CRATE_HALF, c.cv - CRATE_HALF, CRATE_H), iso(c.cu - CRATE_HALF, c.cv + CRATE_HALF, CRATE_H),
-      iso(c.cu + CRATE_HALF + 11, c.cv + CRATE_HALF + 11, 0),
-    ]),
   ];
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const [x, y] of pts) { minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); }
@@ -114,11 +95,11 @@ function Plate({ at, label, sub }: { at: Pt; label: string; sub?: string }) {
   const y0 = sub ? -22 : -10;
   return (
     <g transform={`translate(${x} ${y})`}>
-      <rect x={-w / 2} y={y0} width={w} height={20} rx={1} style={{ fill: "var(--ink)", stroke: "var(--page)" }} strokeWidth={1.5} />
+      <rect x={-w / 2} y={y0} width={w} height={20} rx={2.5} style={{ fill: "var(--ink)", stroke: "var(--page)" }} strokeWidth={1.5} />
       <text x={0} y={y0 + 14.5} textAnchor="middle" style={{ ...svgText, fill: "var(--page)", fontSize: 12, letterSpacing: 1.4 }}>{label}</text>
       {sub ? (
         <g transform="translate(0 2)">
-          <rect x={-w2 / 2} y={0} width={w2} height={19} rx={1} style={{ fill: "var(--page)", stroke: "var(--ink)" }} strokeWidth={1.5} />
+          <rect x={-w2 / 2} y={0} width={w2} height={19} rx={2.5} style={{ fill: "var(--page)", stroke: "var(--ink)" }} strokeWidth={1.5} />
           <text x={0} y={13.5} textAnchor="middle" style={{ ...svgText, fontSize: 10, letterSpacing: 1 }}>{sub}</text>
         </g>
       ) : null}
@@ -130,8 +111,8 @@ function Bucket({ b }: { b: Bin }) {
   const u0 = b.cu - HALF, u1 = b.cu + HALF, v0 = b.cv - HALF, v1 = b.cv + HALF;
   const top = BIN_H;
   const stroke = { strokeWidth: 1.5, vectorEffect: "non-scaling-stroke" as const, strokeLinejoin: "round" as const };
-  const wallFill = b.trash ? "url(#hero-hatch)" : ink(12, "var(--panel)");
-  const wallFillR = b.trash ? "url(#hero-hatch)" : ink(24, "var(--panel)");
+  const wallFill = ink(12, "var(--panel)");
+  const wallFillR = ink(24, "var(--panel)");
   const letters = b.brands.map((brand, k) => ({ brand, u: u0 + RIM + 5 + k * 10, v: v0 + RIM + 12 + k * 8, w: 2 * HALF - 2 * RIM - 14 - k * 10, h: top + 5 + (k % 2) * 4 - k }));
   return (
     <g>
@@ -148,18 +129,6 @@ function Bucket({ b }: { b: Bin }) {
       />
       <Plate at={iso(u1, b.cv, top / 2 + 2)} label={b.label} sub={b.tag} />
     </g>
-  );
-}
-
-/** A closed crate in the depot: a lid panel, and a strip of tape over the top and down the near face. */
-function Crate({ c }: { c: CrateSpec }) {
-  const u0 = c.cu - CRATE_HALF, u1 = c.cu + CRATE_HALF, v0 = c.cv - CRATE_HALF, v1 = c.cv + CRATE_HALF;
-  const lid = 7;
-  return (
-    <IsoBox u0={u0} v0={v0} u1={u1} v1={v1} h={CRATE_H} shadow weight={1.25}>
-      <polygon points={poly([iso(u0 + lid, v0 + lid, CRATE_H), iso(u1 - lid, v0 + lid, CRATE_H), iso(u1 - lid, v1 - lid, CRATE_H), iso(u0 + lid, v1 - lid, CRATE_H)])} style={{ fill: "none", stroke: ink(26) }} strokeWidth={1} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
-      <path d={path([iso(c.cu, v0, CRATE_H), iso(c.cu, v1, CRATE_H), iso(c.cu, v1, 0)])} style={{ fill: "none", stroke: ink(20) }} strokeWidth={3} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
-    </IsoBox>
   );
 }
 
@@ -194,8 +163,7 @@ function Slab({ points }: { points: Pt[] }) {
 
 export function HeroScene() {
   const bins = layout();
-  const crates = depot();
-  const box = bounds(bins, crates);
+  const box = bounds(bins);
   const beltPath = path([iso(0, BELT_FAR - 6, 9), iso(0, TOWER + 2, 9)]);
   const stack: { du: number; dv: number; brand: BrandId }[] = [
     { du: 0, dv: 0, brand: "chase" }, { du: 2, dv: -1, brand: "uber" }, { du: -1, dv: 1, brand: "spotify" }, { du: 1, dv: 0, brand: "linkedin" },
@@ -204,14 +172,10 @@ export function HeroScene() {
   const seam = "color-mix(in srgb, var(--page) 24%, transparent)";
   const far = bins[bins.length - 1];
   return (
-    <svg viewBox={`${box.x.toFixed(1)} ${box.y.toFixed(1)} ${box.w.toFixed(1)} ${box.h.toFixed(1)}`} className="relative block h-auto w-full overflow-visible" role="img" aria-label="Isometric mailroom: letters stamped with sender logos ride a belt into the JEV sorter tower and travel along five wires into open buckets labeled Work, Receipts, Promos, Social, and Trash, with two rows of closed crates behind them">
-      <Patterns prefix="hero" />
+    <svg viewBox={`${box.x.toFixed(1)} ${box.y.toFixed(1)} ${box.w.toFixed(1)} ${box.h.toFixed(1)}`} className="relative block h-auto w-full overflow-visible" role="img" aria-label="Isometric mailroom: letters stamped with sender logos ride a belt into the JEV sorter tower and travel along five wires into open buckets labeled Work, Receipts, Promos, Social, and Trash">
       {/* the floor */}
       <Slab points={[iso(-TOWER - 16, -TOWER - 16), iso(TOWER + 16, -TOWER - 16), iso(TOWER + 16, BELT_FAR + 46), iso(-TOWER - 16, BELT_FAR + 46)]} />
       <Slab points={[iso(RACK_U - HALF - 16, far.cv - HALF - 16), iso(RACK_U + HALF + 16, far.cv - HALF - 16), iso(RACK_U + HALF + 16, RACK_V0 + HALF + 16), iso(RACK_U - HALF - 16, RACK_V0 + HALF + 16)]} />
-
-      {/* the depot, behind everything, far to near */}
-      {crates.map((c) => <Crate key={`${c.cu}:${c.cv}`} c={c} />)}
 
       {/* the sorter tower */}
       <IsoBox u0={-TOWER} v0={-TOWER} u1={TOWER} v1={TOWER} h={TOWER_H} tone="dark" shadow weight={1.5}>

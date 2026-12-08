@@ -1,6 +1,4 @@
 import Link from "next/link";
-import type { LucideIcon } from "lucide-react";
-import { ArrowDown, ArrowRight, BadgeDollarSign, BrainCircuit, Coins, Gauge, History, KeyRound, Lock, LogOut, Search, ShieldAlert, ShieldCheck, Tags, Trash2, Undo2, Workflow } from "lucide-react";
 import { auth } from "@/auth";
 import { Analytics } from "@/components/Analytics";
 import { GmailMark } from "@/components/GmailMark";
@@ -12,7 +10,7 @@ import { TrashDiagram } from "@/components/landing/TrashDiagram";
 import { JudgmentCard } from "@/components/landing/JudgmentCard";
 import { JevCard } from "@/components/landing/JevCard";
 import { ClosingBand } from "@/components/landing/ClosingBand";
-import { FitLine, IconCard, Seam, SectionHead, emWidth } from "@/components/landing/Section";
+import { Figure, FitLine, Section, emWidth } from "@/components/landing/Section";
 import { LabelGrid } from "@/components/landing/LabelGrid";
 import { defaultPolicy } from "@/lib/policy/schema";
 import { ESTIMATED_TOKENS_PER_MESSAGE, USD_PER_INPUT_TOKEN } from "@/lib/ai/triage";
@@ -20,9 +18,14 @@ import { siteJsonLd } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-const lede = "mt-5 max-w-[640px] text-[clamp(17px,1.5vw,21px)] leading-snug text-muted";
+const after = "mt-6 max-w-[60ch] text-[clamp(16px,1.3vw,18px)] leading-snug text-muted";
 // "Gmail" in Google Sans Flex at the hero's weight: 2.754em measured in the browser, rounded up so the line never overflows.
 const GMAIL_EM = 2.76;
+// "Your " and " stays sorted." in Camber, the Gmail M (0.88em plus its margins), and "Gmail" in Google Sans Flex.
+const HERO_EM = emWidth("Your ") + 1.08 + GMAIL_EM + emWidth(" stays sorted.");
+const CLAIMS = ["Message bodies never leave Google.", "Mailroom encrypts tokens at rest.", "Trash keeps mail for 30 days.", "Disconnect deletes everything."];
+// Hairlines between the cells of a two-by-two panel: one rule between the columns and one between the rows.
+const CLAIM_RULES = ["", "border-t border-line sm:border-l sm:border-t-0", "border-t border-line", "border-t border-line sm:border-l"];
 
 export default async function Landing({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const session = await auth();
@@ -30,118 +33,80 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
   const policy = defaultPolicy();
   const perThousand = 1000 * ESTIMATED_TOKENS_PER_MESSAGE * USD_PER_INPUT_TOKEN;
   const cta = session?.user
-    ? <Link href="/app" className="btn-primary text-[15px]"><GmailMark size={16} /> Open Dashboard <ArrowRight size={16} aria-hidden="true" /></Link>
-    : <SignInButton label="Connect Gmail" className="btn-primary text-[15px]" />;
-  // "Your " and " stays sorted." in Camber, the Gmail M (0.88em plus its margins), and "Gmail" in Google Sans Flex.
-  const heroEm = emWidth("Your ", "camber", 0.01) + 1.08 + GMAIL_EM + emWidth(" stays sorted.", "camber", 0.01);
-  const costs: { icon: LucideIcon; n: string; t: string }[] = [
-    { icon: BadgeDollarSign, n: "$0", t: "for every rule, every day" },
-    { icon: Coins, n: `$${perThousand.toFixed(2)}`, t: "per 1,000 emails judged" },
-    { icon: Gauge, n: `$${policy.ai.budgetUsdPerRun.toFixed(2)}`, t: "cap per run, which you can change" },
+    ? <Link href="/app" className="btn-primary btn-lg"><GmailMark size={18} /> Open Dashboard</Link>
+    : <SignInButton label="Connect Gmail" className="btn-primary btn-lg" />;
+  const costs = [
+    { n: "$0", t: "for every rule, every day" },
+    { n: `$${perThousand.toFixed(2)}`, t: "per 1,000 emails judged" },
+    { n: `$${policy.ai.budgetUsdPerRun.toFixed(2)}`, t: "cap per run, which you can change" },
   ];
 
   return (
-    <div>
+    <>
       {/* React writes a script's text as is (only `</script` is escaped), so the JSON needs no innerHTML */}
       <script type="application/ld+json">{siteJsonLd()}</script>
-      <section id="hero" className="section relative">
-        <div className="dither" aria-hidden="true" />
-        <div className="relative">
-          <FitLine as="h1" em={heroEm} min={22} max={112} className="rise text-center font-semibold tracking-[0.01em]">
-            Your <GmailMark className="ml-[.04em] mr-[.16em] inline-block h-[.88em] w-[.88em] align-[-.1em]" /><span className="gmail-word">Gmail</span> stays sorted.
-          </FitLine>
-        </div>
-        <div className="relative mt-10 grid items-center gap-12 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-14">
-        <div className="relative">
-          {error === "scope" ? (
-            <p className="mt-5 max-w-[560px] border border-ink p-4 text-[15px]">Sign in again and leave both Gmail boxes checked. If Google says the app is unverified, click Advanced, then Go to mailroom. Mailroom never sends or deletes anything.</p>
-          ) : null}
-          <div className="rise rise-3 mt-8 flex flex-wrap gap-3">
-            {cta}
-            <a href="#how" className="btn text-[15px]">How It Works <ArrowDown size={16} aria-hidden="true" /></a>
+      <section id="hero" className="column pb-[clamp(56px,7vw,112px)] pt-[clamp(36px,5vw,80px)]">
+        <FitLine as="h1" em={HERO_EM} min={22} max={128} fill={99}>
+          Your <GmailMark className="ml-[.04em] mr-[.16em] inline-block h-[.88em] w-[.88em] align-[-.1em]" /><span className="gmail-word">Gmail</span> stays sorted.
+        </FitLine>
+        {error === "scope" ? (
+          <p className="panel mb-0 mt-8 max-w-[560px] text-[15px]">Sign in again and leave both Gmail boxes checked. If Google says the app is unverified, click Advanced, then Go to mailroom. Mailroom never sends or deletes anything.</p>
+        ) : null}
+        <div className="mt-10 grid items-center gap-x-14 gap-y-12 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)]">
+          <div>
+            <div className="flex flex-wrap gap-3">
+              {cta}
+              <a href="#how" className="btn btn-lg">How It Works</a>
+            </div>
+            <p className="m-0 mt-6 text-[16px]">Every run previews first and can be undone.</p>
+            {session?.user ? null : (
+              <p className="mb-0 mt-3 max-w-[420px] text-[13.5px] leading-relaxed text-muted">Google has not verified Mailroom, so sign-in shows a warning. Click Advanced, then Go to mailroom. Jev runs on your own TypeSafe key, or you can <a href="https://github.com/Kevin-Liu-01/mailroom" className="underline" target="_blank" rel="noreferrer">run your own copy</a>.</p>
+            )}
           </div>
-          <p className="rise rise-4 mt-6 inline-flex items-center gap-2 text-[14px] text-muted"><Undo2 size={15} aria-hidden="true" /> Every run previews first and can be undone.</p>
-          {session?.user ? null : (
-            <p className="rise rise-5 mt-2 flex items-start gap-2 text-[13px] text-muted"><ShieldAlert size={15} className="mt-0.5 shrink-0" aria-hidden="true" /><span>Google has not verified Mailroom, so sign-in shows a warning. Click Advanced, then Go to mailroom. Jev runs on your own TypeSafe key, or you can <a href="https://github.com/Kevin-Liu-01/mailroom" className="underline" target="_blank" rel="noreferrer">run your own copy</a>.</span></p>
-          )}
-        </div>
-        <div className="relative rise rise-3">
           <HeroScene />
         </div>
+      </section>
+
+      <Section id="how" title="Rules run first."><RunFlow /></Section>
+
+      <Section id="search" title="Ask in plain words."><SearchDiagram /></Section>
+
+      <Section id="trash" title="Decide sender by sender." lede="Jev scores every sender, and your click becomes a standing rule."><TrashDiagram /></Section>
+
+      <Section id="policy" title="Mail lands in thirteen labels.">
+        <LabelGrid policy={policy} />
+        <p className={after}>Mailroom never sends mail, never unsubscribes and never deletes anything for good. Trash rules never touch work, people or money.</p>
+      </Section>
+
+      <Section id="ai" title="Jev answers five questions." lede="Mailroom caches every judgment, so each email is judged once.">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-5">
+          <div className="lg:sticky lg:top-[88px]"><JevCard /></div>
+          <JudgmentCard />
         </div>
-      </section>
+      </Section>
 
-      <Seam />
-
-      <section id="how" className="section">
-        <SectionHead icon={Workflow} title="Rules run first." />
-        <div className="mt-12"><RunFlow /></div>
-      </section>
-
-      <Seam />
-
-      <section id="search" className="section">
-        <SectionHead icon={Search} title="Ask in plain words." />
-        <div className="mt-12"><SearchDiagram /></div>
-      </section>
-
-      <Seam />
-
-      <section id="trash" className="section">
-        <SectionHead icon={Trash2} title="Decide sender by sender.">Jev scores every sender, and your click becomes a standing rule.</SectionHead>
-        <div className="mt-12"><TrashDiagram /></div>
-      </section>
-
-      <Seam />
-
-      <section id="policy" className="section">
-        <SectionHead icon={Tags} title="Mail lands in thirteen labels." />
-        <div className="mt-12"><LabelGrid policy={policy} /></div>
-        <p className={lede}>Mailroom never sends mail, never unsubscribes and never deletes anything for good. Trash rules never touch work, people or money.</p>
-      </section>
-
-      <Seam />
-
-      <section id="ai" className="section grid items-center gap-12 lg:grid-cols-2">
-        <div className="space-y-8">
-          <SectionHead icon={BrainCircuit} title="Jev answers five questions.">Mailroom caches every judgment, so each email is judged once.</SectionHead>
-          <JevCard />
-        </div>
-        <JudgmentCard />
-      </section>
-
-      <Seam />
-
-      <section id="cost" className="section">
-        <SectionHead icon={Coins} title="Rules are free.">Judgments cost cents, and you set the cap.</SectionHead>
-        <ul className="m-0 mt-12 grid list-none gap-4 p-0 sm:grid-cols-3">
-          {costs.map(({ icon: Icon, n, t }) => (
-            <li key={t} className="card py-8">
-              <span className="tile tile--sm" aria-hidden="true"><Icon size={18} strokeWidth={2.2} /></span>
-              <div className="num mt-5 text-[clamp(44px,5.5vw,72px)] leading-none">{n}</div>
-              <div className="mt-3 text-[16px] text-muted">{t}</div>
+      <Section id="cost" title="Rules are free." lede="Judgments cost cents, and you set the cap.">
+        <ul className="panel-flush m-0 grid list-none p-0 sm:grid-cols-3">
+          {costs.map(({ n, t }, i) => (
+            <li key={t} className={`px-6 py-8 lg:px-8 lg:py-11 ${i ? "border-t border-line sm:border-l sm:border-t-0" : ""}`}>
+              <div className="num text-[clamp(48px,6vw,88px)] leading-none"><Figure value={n} /></div>
+              <div className="mt-4 text-[16px] text-muted">{t}</div>
             </li>
           ))}
         </ul>
-      </section>
+      </Section>
 
-      <Seam />
-
-      <section id="trust" className="section">
-        <SectionHead icon={ShieldCheck} title="Your mail stays in Google." />
-        <ul className="display m-0 mt-12 grid list-none gap-4 p-0 text-[clamp(19px,2.1vw,26px)] leading-tight sm:grid-cols-2">
-          <IconCard icon={Lock} className="py-7">Message bodies never leave Google.</IconCard>
-          <IconCard icon={KeyRound} className="py-7">Mailroom encrypts tokens at rest.</IconCard>
-          <IconCard icon={History} className="py-7">Trash keeps mail for 30 days.</IconCard>
-          <IconCard icon={LogOut} className="py-7">Disconnect deletes everything.</IconCard>
+      <Section id="trust" title="Your mail stays in Google.">
+        <ul className="panel-flush m-0 grid list-none p-0 sm:grid-cols-2">
+          {CLAIMS.map((c, i) => (
+            <li key={c} className={`display px-6 py-8 text-[clamp(20px,2.1vw,30px)] leading-tight lg:px-8 lg:py-11 ${CLAIM_RULES[i]}`}>{c}</li>
+          ))}
         </ul>
-        <p className={lede}>Google caps unverified apps like Mailroom at 100 users.</p>
-      </section>
-
-      <Seam />
+        <p className={after}>Google caps unverified apps like Mailroom at 100 users.</p>
+      </Section>
 
       <ClosingBand cta={cta} />
       <Analytics />
-    </div>
+    </>
   );
 }
