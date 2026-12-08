@@ -7,15 +7,15 @@ import { buildFilters, buildRules } from "@/lib/policy/rules";
 
 export async function GET() {
   const userId = await requireUserId();
-  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!userId) return NextResponse.json({ error: "Your session ended. Sign in again." }, { status: 401 });
   const [mb] = await db.select().from(schema.mailboxes).where(eq(schema.mailboxes.userId, userId)).limit(1);
-  if (!mb) return NextResponse.json({ error: "no mailbox" }, { status: 404 });
+  if (!mb) return NextResponse.json({ error: "Connect Gmail first." }, { status: 404 });
   return NextResponse.json({ policy: mb.policy, scheduleEnabled: mb.scheduleEnabled, rules: buildRules(mb.policy), filters: buildFilters(mb.policy) });
 }
 
 export async function PUT(req: Request) {
   const userId = await requireUserId();
-  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!userId) return NextResponse.json({ error: "Your session ended. Sign in again." }, { status: 401 });
   const body = (await req.json().catch(() => null)) as { policy?: unknown; scheduleEnabled?: boolean } | null;
   if (!body) return NextResponse.json({ error: "bad json" }, { status: 400 });
   try {

@@ -34,7 +34,7 @@ export function RunControls({ disabled }: { disabled?: boolean }) {
           <span className="tile" aria-hidden="true"><ListChecks size={20} strokeWidth={2.2} /></span>
           <div>
             <h2 className="m-0 text-[15px] font-semibold tracking-normal">Run the policy</h2>
-            <p className="m-0 mt-0.5 text-[13.5px] text-muted">Preview changes nothing. Undo covers everything.</p>
+            <p className="m-0 mt-0.5 text-[13.5px] text-muted">Preview shows every change without touching Gmail.</p>
           </div>
         </div>
         <div className="flex gap-2">
@@ -45,7 +45,7 @@ export function RunControls({ disabled }: { disabled?: boolean }) {
           <ConfirmButton
             className="btn-primary"
             icon={busy === "apply" ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
-            label="Apply now"
+            label="Apply Now"
             confirmLabel="Apply"
             message="Every change gets a receipt and an undo."
             onConfirm={() => run("apply")}
@@ -55,7 +55,7 @@ export function RunControls({ disabled }: { disabled?: boolean }) {
           />
         </div>
       </div>
-      {busy ? <p className="m-0 text-sm text-muted">Working through Gmail{busy === "apply" ? " and Jev" : ""}. A big mailbox takes a minute.</p> : null}
+      {busy ? <p className="m-0 text-sm text-muted">Working through Gmail{busy === "apply" ? " and Jev" : ""}, which takes about a minute on a big mailbox.</p> : null}
       {result && "error" in result ? (
         <p className="m-0 rounded-md border border-ink p-3 text-sm">
           {result.needsReauth ? "Gmail access expired or was revoked. Reconnect from the banner above." : result.error}
@@ -80,15 +80,15 @@ export function SummaryView({ summary }: { summary: RunSummary; mode?: string })
   return (
     <div className="space-y-4 text-sm">
       <div className="flex flex-wrap gap-2">
-        <Figure name="changed">{num(summary.totalApplied)}</Figure>
+        <Figure name="Changed">{num(summary.totalApplied)}</Figure>
         {summary.ai ? (
           <>
             <Figure name="AI judged">{num(summary.ai.messagesJudged)} of {num(summary.ai.messagesConsidered)}</Figure>
             <Figure name="AI cost">{usd(summary.ai.estimatedCostUsd)} · {num(summary.ai.inputTokens)} tokens</Figure>
-            <Figure name="labeled / archived / flagged">{summary.ai.labeled} / {summary.ai.archived} / {summary.ai.flaggedAction}</Figure>
+            <Figure name="Labeled / archived / flagged">{summary.ai.labeled} / {summary.ai.archived} / {summary.ai.flaggedAction}</Figure>
           </>
         ) : null}
-        <Figure name="took">{(summary.durationMs / 1000).toFixed(1)}s</Figure>
+        <Figure name="Took">{(summary.durationMs / 1000).toFixed(1)}s</Figure>
       </div>
       {touched.length ? (
         <div className="overflow-x-auto">
@@ -107,7 +107,7 @@ export function SummaryView({ summary }: { summary: RunSummary; mode?: string })
             </tbody>
           </table>
         </div>
-      ) : <p className="m-0 text-muted">Nothing matched. The mailbox is already in policy.</p>}
+      ) : <p className="m-0 text-muted">Nothing matched, so the mailbox already follows the policy.</p>}
     </div>
   );
 }

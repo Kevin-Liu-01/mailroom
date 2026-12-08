@@ -9,7 +9,7 @@ export const maxDuration = 60;
 /** Undo one batch's change for just the given messages: the same reversal undoRun applies, narrowed to a few ids. */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const userId = await requireUserId();
-  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!userId) return NextResponse.json({ error: "Your session ended. Sign in again." }, { status: 401 });
   const { id } = await params;
   const body = (await req.json().catch(() => ({}))) as { batchId?: string; messageIds?: string[] };
   if (!body.batchId || !Array.isArray(body.messageIds) || !body.messageIds.length) return NextResponse.json({ error: "batchId and messageIds required" }, { status: 400 });

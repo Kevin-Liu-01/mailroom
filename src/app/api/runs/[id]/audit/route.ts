@@ -14,7 +14,7 @@ const SYSTEM: Record<string, string> = { TRASH: "Trash", INBOX: "Inbox", UNREAD:
 /** Grade a page of one batch's emails: did the rule do the right thing to each? Metadata only, Jev as the grader. */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const userId = await requireUserId();
-  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!userId) return NextResponse.json({ error: "Your session ended. Sign in again." }, { status: 401 });
   const { id } = await params;
   const body = (await req.json().catch(() => ({}))) as { batchId?: string; offset?: number; limit?: number };
   if (!body.batchId) return NextResponse.json({ error: "batchId required" }, { status: 400 });

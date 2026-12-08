@@ -9,7 +9,7 @@ export const maxDuration = 120;
 /** File a sender into a category: updates your routes and syncs Gmail's filters. Undoable as one run. */
 export async function POST(req: Request) {
   const userId = await requireUserId();
-  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!userId) return NextResponse.json({ error: "Your session ended. Sign in again." }, { status: 401 });
   const body = (await req.json().catch(() => ({}))) as { sender?: string; category?: string };
   const category = body.category as FileCategory | undefined;
   if (!body.sender || !category || category === ("other" as string) || !CATEGORY_IDS.includes(category)) return NextResponse.json({ error: "sender and category required" }, { status: 400 });

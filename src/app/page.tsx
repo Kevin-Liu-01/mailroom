@@ -21,6 +21,8 @@ import { siteJsonLd } from "@/lib/site";
 export const dynamic = "force-dynamic";
 
 const lede = "mt-5 max-w-[640px] text-[clamp(17px,1.5vw,21px)] leading-snug text-muted";
+// "Gmail" in Google Sans Flex at the hero's weight: 2.754em measured in the browser, rounded up so the line never overflows.
+const GMAIL_EM = 2.76;
 
 export default async function Landing({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const session = await auth();
@@ -28,14 +30,14 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
   const policy = defaultPolicy();
   const perThousand = 1000 * ESTIMATED_TOKENS_PER_MESSAGE * USD_PER_INPUT_TOKEN;
   const cta = session?.user
-    ? <Link href="/app" className="btn-primary text-[15px]"><GmailMark size={16} /> Open your dashboard <ArrowRight size={16} aria-hidden="true" /></Link>
+    ? <Link href="/app" className="btn-primary text-[15px]"><GmailMark size={16} /> Open Dashboard <ArrowRight size={16} aria-hidden="true" /></Link>
     : <SignInButton label="Connect Gmail" className="btn-primary text-[15px]" />;
-  // "Your " and " sorted." in Camber, the Gmail M (0.88em plus its margins), and "Gmail," in Google Sans Flex.
-  const heroEm = emWidth("Your ", "camber", 0.01) + 1.08 + 3.0 + emWidth(" sorted.", "camber", 0.01);
+  // "Sort your " and "." in Camber, the Gmail M (0.88em plus its margins), and "Gmail" in Google Sans Flex.
+  const heroEm = emWidth("Sort your ", "camber", 0.01) + 1.08 + GMAIL_EM + emWidth(".", "camber", 0.01);
   const costs: { icon: LucideIcon; n: string; t: string }[] = [
     { icon: BadgeDollarSign, n: "$0", t: "for every rule, every day" },
     { icon: Coins, n: `$${perThousand.toFixed(2)}`, t: "per 1,000 emails judged" },
-    { icon: Gauge, n: `$${policy.ai.budgetUsdPerRun.toFixed(2)}`, t: "cap per run, yours to change" },
+    { icon: Gauge, n: `$${policy.ai.budgetUsdPerRun.toFixed(2)}`, t: "cap per run, which you can change" },
   ];
 
   return (
@@ -46,22 +48,21 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
         <div className="dither" aria-hidden="true" />
         <div className="relative">
           <FitLine as="h1" em={heroEm} min={22} max={112} className="rise text-center font-semibold tracking-[0.01em]">
-            Your <GmailMark className="ml-[.04em] mr-[.16em] inline-block h-[.88em] w-[.88em] align-[-.1em]" /><span className="gmail-word">Gmail,</span> sorted.
+            Sort your <GmailMark className="ml-[.04em] mr-[.16em] inline-block h-[.88em] w-[.88em] align-[-.1em]" /><span className="gmail-word">Gmail</span>.
           </FitLine>
         </div>
         <div className="relative mt-10 grid items-center gap-12 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-14">
         <div className="relative">
-          <p className={`rise rise-2 ${lede}`}>Rules you can read. Typed AI judgments for pennies. A straight answer to what to trash.</p>
           {error === "scope" ? (
             <p className="mt-5 max-w-[560px] border border-ink p-4 text-[15px]">Sign in again and leave both Gmail boxes checked. If Google says the app is unverified, click Advanced, then Go to mailroom. Mailroom never sends or deletes anything.</p>
           ) : null}
           <div className="rise rise-3 mt-8 flex flex-wrap gap-3">
             {cta}
-            <a href="#how" className="btn text-[15px]">How it works <ArrowDown size={16} aria-hidden="true" /></a>
+            <a href="#how" className="btn text-[15px]">How It Works <ArrowDown size={16} aria-hidden="true" /></a>
           </div>
           <p className="rise rise-4 mt-6 inline-flex items-center gap-2 text-[14px] text-muted"><Undo2 size={15} aria-hidden="true" /> Every run previews first and can be undone.</p>
           {session?.user ? null : (
-            <p className="rise rise-5 mt-2 flex items-start gap-2 text-[13px] text-muted"><ShieldAlert size={15} className="mt-0.5 shrink-0" aria-hidden="true" /><span>A personal tool, not Google-verified: sign-in shows a warning, so click Advanced, then Go to mailroom. Bring your own TypeSafe key, or <a href="https://github.com/Kevin-Liu-01/mailroom" className="underline" target="_blank" rel="noreferrer">clone it and run your own</a>.</span></p>
+            <p className="rise rise-5 mt-2 flex items-start gap-2 text-[13px] text-muted"><ShieldAlert size={15} className="mt-0.5 shrink-0" aria-hidden="true" /><span>Google has not verified Mailroom, so sign-in shows a warning. Click Advanced, then Go to mailroom. Jev runs on your own TypeSafe key, or you can <a href="https://github.com/Kevin-Liu-01/mailroom" className="underline" target="_blank" rel="noreferrer">run your own copy</a>.</span></p>
           )}
         </div>
         <div className="relative rise rise-3">
@@ -73,37 +74,37 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
       <Seam />
 
       <section id="how" className="section">
-        <SectionHead icon={Workflow} title="Rules. Jev. Receipt.">Free searches do the bulk. One cheap judgment places the rest. Everything has an undo.</SectionHead>
+        <SectionHead icon={Workflow} title="Rules run first." />
         <div className="mt-12"><RunFlow /></div>
       </section>
 
       <Seam />
 
       <section id="search" className="section">
-        <SectionHead icon={Search} title="Ask in plain words.">Type it like you would say it. Edit the query if you want. Act on the results in bulk.</SectionHead>
+        <SectionHead icon={Search} title="Ask in plain words." />
         <div className="mt-12"><SearchDiagram /></div>
       </section>
 
       <Seam />
 
       <section id="trash" className="section">
-        <SectionHead icon={Trash2} title="Decide sender by sender.">Jev scores every sender. You click. It becomes a standing rule.</SectionHead>
+        <SectionHead icon={Trash2} title="Decide sender by sender.">Jev scores every sender, and your click becomes a standing rule.</SectionHead>
         <div className="mt-12"><TrashDiagram /></div>
       </section>
 
       <Seam />
 
       <section id="policy" className="section">
-        <SectionHead icon={Tags} title="Thirteen fixed labels." />
+        <SectionHead icon={Tags} title="Mail lands in thirteen labels." />
         <div className="mt-12"><LabelGrid policy={policy} /></div>
-        <p className={lede}>Never sends. Never unsubscribes. Never deletes for good. Never trashes work, people, or money.</p>
+        <p className={lede}>Mailroom never sends mail, never unsubscribes and never deletes anything for good. Trash rules never touch work, people or money.</p>
       </section>
 
       <Seam />
 
       <section id="ai" className="section grid items-center gap-12 lg:grid-cols-2">
         <div className="space-y-8">
-          <SectionHead icon={BrainCircuit} title="Five typed questions.">One judgment each, on metadata only. Probabilities, not prose. Judged once, cached forever.</SectionHead>
+          <SectionHead icon={BrainCircuit} title="Jev answers five questions.">Mailroom caches every judgment, so each email is judged once.</SectionHead>
           <JevCard />
         </div>
         <JudgmentCard />
@@ -112,7 +113,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
       <Seam />
 
       <section id="cost" className="section">
-        <SectionHead icon={Coins} title="Rules are free.">Judgments cost cents. You set the cap.</SectionHead>
+        <SectionHead icon={Coins} title="Rules are free.">Judgments cost cents, and you set the cap.</SectionHead>
         <ul className="m-0 mt-12 grid list-none gap-4 p-0 sm:grid-cols-3">
           {costs.map(({ icon: Icon, n, t }) => (
             <li key={t} className="card py-8">
@@ -129,12 +130,12 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
       <section id="trust" className="section">
         <SectionHead icon={ShieldCheck} title="Your mail stays in Google." />
         <ul className="display m-0 mt-12 grid list-none gap-4 p-0 text-[clamp(19px,2.1vw,26px)] leading-tight sm:grid-cols-2">
-          <IconCard icon={Lock} className="py-7">Bodies never leave Google.</IconCard>
-          <IconCard icon={KeyRound} className="py-7">Tokens encrypted at rest.</IconCard>
-          <IconCard icon={History} className="py-7">Trash keeps 30 days. Undo keeps more.</IconCard>
+          <IconCard icon={Lock} className="py-7">Message bodies never leave Google.</IconCard>
+          <IconCard icon={KeyRound} className="py-7">Mailroom encrypts tokens at rest.</IconCard>
+          <IconCard icon={History} className="py-7">Trash keeps mail for 30 days.</IconCard>
           <IconCard icon={LogOut} className="py-7">Disconnect deletes everything.</IconCard>
         </ul>
-        <p className={lede}>Unverified with Google for now: the owner and up to 100 people can connect.</p>
+        <p className={lede}>Google caps unverified apps like Mailroom at 100 users.</p>
       </section>
 
       <Seam />

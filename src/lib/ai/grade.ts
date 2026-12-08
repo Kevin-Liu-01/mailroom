@@ -59,11 +59,11 @@ export async function gradeAction(meta: GmailMessageMeta, rule: RuleIntent, user
     : "unsure";
   const verb = rule.kind === "trash" ? "trashed" : rule.kind === "archive" ? "archived" : "labeled";
   const why =
-    worthKeeping >= 0.6 ? `Looks worth keeping (${pct(worthKeeping)})`
-    : belongs <= 0.35 ? `Does not look like what the rule targets (${pct(belongs)})`
-    : actionOk <= 0.3 ? `Jev would not have ${verb} it (${pct(actionOk)})`
-    : verdict === "agree" ? `Fits the rule (${pct(belongs)}), nothing to keep (${pct(worthKeeping)})`
-    : `Mixed: fits the rule ${pct(belongs)}, worth keeping ${pct(worthKeeping)}`;
+    worthKeeping >= 0.6 ? `Jev rates it ${pct(worthKeeping)} worth keeping.`
+    : belongs <= 0.35 ? `Jev gives ${pct(belongs)} odds that it is what the rule targets.`
+    : actionOk <= 0.3 ? `Jev gives ${pct(actionOk)} odds that it should have been ${verb}.`
+    : verdict === "agree" ? `Jev rates it a ${pct(belongs)} fit for the rule and ${pct(worthKeeping)} worth keeping.`
+    : `Jev is split, rating it a ${pct(belongs)} fit for the rule and ${pct(worthKeeping)} worth keeping.`;
   return { verdict, actionOk, belongs, worthKeeping, why, inputTokens: res.usage.input_tokens, model: res.model };
 }
 

@@ -8,9 +8,9 @@ import { USD_PER_INPUT_TOKEN } from "@/lib/ai/triage";
  * (Camber labels, mono values), and two quiet links. No paragraph.
  */
 const ROWS: { icon: typeof Ban; label: string; value: string }[] = [
-  { icon: Ban, label: "Writes", value: "Never" },
-  { icon: Binary, label: "Answers", value: "Typed. A probability, not prose." },
-  { icon: ListChecks, label: "Per email", value: "5 questions · metadata only" },
+  { icon: Ban, label: "Writes text", value: "Never" },
+  { icon: Binary, label: "Answers", value: "A typed probability" },
+  { icon: ListChecks, label: "Per email", value: "5 questions from metadata" },
   { icon: Coins, label: "Costs", value: `$${(USD_PER_INPUT_TOKEN * 1_000_000).toFixed(3)} per million tokens` },
 ];
 
@@ -21,7 +21,6 @@ export function JevCard() {
         <span className="tile tile--lg tile--tone" style={{ "--tone": "var(--c-purple)" } as CSSProperties} aria-hidden="true"><TypeSafeMark size={30} /></span>
         <div className="min-w-0">
           <div className="display text-[clamp(28px,2.6vw,36px)] leading-none">Jev</div>
-          <div className="mt-1.5 font-mono text-[11.5px] font-bold uppercase tracking-[.12em] text-muted">System One model · TypeSafe AI</div>
         </div>
       </div>
       <ul className="m-0 list-none p-0">

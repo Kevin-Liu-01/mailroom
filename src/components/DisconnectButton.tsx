@@ -18,9 +18,9 @@ export function DisconnectButton() {
       className="btn-danger"
       armedClassName="btn-danger"
       icon={<LogOut size={15} aria-hidden="true" />}
-      label="Disconnect and delete my data"
-      confirmLabel="Delete everything"
-      message="Revokes the Google token and deletes your data. Your Gmail labels and mail stay."
+      label="Disconnect and Delete My Data"
+      confirmLabel="Delete Everything"
+      message="This revokes Google access and deletes your data. Your mail and labels stay in Gmail."
       onConfirm={disconnect}
       busy={busy}
       busyLabel="Removing…"

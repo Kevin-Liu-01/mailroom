@@ -6,7 +6,7 @@ import { gmailFor } from "./run";
 export type ManualAction = "archive" | "trash" | "read" | "unread" | "star" | "unstar" | "inbox" | "label";
 
 export async function applyManual(userId: string, ids: string[], action: ManualAction, labelName?: string): Promise<{ runId: string; messages: number }> {
-  if (!ids.length) throw new Error("No messages selected");
+  if (!ids.length) throw new Error("Select at least one message.");
   const unique = [...new Set(ids)].slice(0, 5000);
   const { gmail } = await gmailFor(userId);
   let add: string[] = [], remove: string[] = [], restore: string[] = [];
@@ -19,7 +19,7 @@ export async function applyManual(userId: string, ids: string[], action: ManualA
     case "unstar": remove = ["STARRED"]; break;
     case "inbox": add = ["INBOX"]; remove = ["TRASH"]; break;
     case "label": {
-      if (!labelName) throw new Error("label name required");
+      if (!labelName) throw new Error("Type a label name.");
       const labels = await gmail.ensureLabels([labelName]);
       add = [labels[labelName]];
       break;

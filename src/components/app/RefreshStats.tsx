@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 
-export function RefreshStats({ label = "Refresh numbers" }: { label?: string }) {
+export function RefreshStats({ label = "Refresh Numbers" }: { label?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   async function refresh() { setBusy(true); await fetch("/api/stats", { method: "POST" }); setBusy(false); router.refresh(); }

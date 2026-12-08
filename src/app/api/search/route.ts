@@ -29,7 +29,7 @@ export function primarySignal(c: CompiledQuery | null): SignalName | null {
 
 export async function POST(req: Request) {
   const userId = await requireUserId();
-  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!userId) return NextResponse.json({ error: "Your session ended. Sign in again." }, { status: 401 });
   const body = (await req.json().catch(() => ({}))) as { q?: string; gmail?: string; limit?: number; rerank?: boolean };
   const limit = Math.min(Math.max(body.limit ?? 60, 1), 120);
   try {
@@ -43,12 +43,12 @@ export async function POST(req: Request) {
     let notice: string | null = null;
     const key = await resolveKey(userId);
     if (!gmailQuery && !key) {
-      if (!body.q?.trim()) return NextResponse.json({ error: "empty query" }, { status: 400 });
+      if (!body.q?.trim()) return NextResponse.json({ error: "Type a search first." }, { status: 400 });
       gmailQuery = body.q.trim();
-      notice = "Add your TypeSafe key in the dashboard and Jev will read the question. Until then this is a plain Gmail search of your words.";
+      notice = "This is a plain Gmail search of your words. Add a TypeSafe key on the dashboard, and Jev reads the question too.";
     }
     if (!gmailQuery) {
-      if (!body.q?.trim()) return NextResponse.json({ error: "empty query" }, { status: 400 });
+      if (!body.q?.trim()) return NextResponse.json({ error: "Type a search first." }, { status: 400 });
       try {
         compiled = await withKey(key!.key, () => compileSearch(body.q!, { knownSenders: known, hasLabel: (n) => labelNames.has(n) }));
         // Gmail does not search into nested labels, so reach the user's "Receipts/Uber" from "Receipts".

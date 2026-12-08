@@ -41,7 +41,7 @@ export class MailboxError extends Error {}
 /** Build an authenticated Gmail client for a user, refreshing the access token from the encrypted refresh token. */
 export async function gmailFor(userId: string): Promise<{ gmail: GmailClient; email: string }> {
   const [acct] = await db.select().from(accounts).where(and(eq(accounts.userId, userId), eq(accounts.provider, "google"))).limit(1);
-  if (!acct?.refresh_token) throw new GmailAuthError("No Google account with a refresh token is linked");
+  if (!acct?.refresh_token) throw new GmailAuthError("No Google account with a refresh token is linked. Reconnect Gmail from the dashboard.");
   const now = Math.floor(Date.now() / 1000);
   const refreshToken = acct.refresh_token;
   const mint = async () => {
@@ -81,7 +81,7 @@ export async function runMailbox(opts: { userId: string; mode: RunMode; trigger:
   const { userId, mode, trigger } = opts;
   const started = Date.now();
   const [mailbox] = await db.select().from(mailboxes).where(eq(mailboxes.userId, userId)).limit(1);
-  if (!mailbox) throw new MailboxError("Mailbox is not set up");
+  if (!mailbox) throw new MailboxError("Connect Gmail first.");
   const policy = mailbox.policy;
   const [run] = await db.insert(runs).values({ userId, mode, trigger }).returning({ id: runs.id });
   const results: RuleResult[] = [];
@@ -107,7 +107,7 @@ export async function runMailbox(opts: { userId: string; mode: RunMode; trigger:
     // 0. Anything someone restored from Trash or moved back to the inbox is theirs now: no rule or AI decision moves it again.
     const back = await takenBack(gmail, userId, mailbox.historyId, mode);
     if (back.fresh || back.historyLost) {
-      results.push({ id: "taken-back", kind: "label", matched: back.fresh, applied: 0, skipped: back.historyLost ? "Gmail no longer keeps history back to the last run; restorations before now are not known" : `${back.fresh} restored or moved back to the inbox since the last run; left alone from now on` });
+      results.push({ id: "taken-back", kind: "label", matched: back.fresh, applied: 0, skipped: back.historyLost ? "Gmail no longer keeps history back to the last run, so earlier restorations are unknown." : `${back.fresh} were restored or moved back to the inbox since the last run, and Mailroom leaves them alone from now on.` });
     }
 
     // 1. Deterministic rules: free, exact, re-runnable by hand.
@@ -121,9 +121,9 @@ export async function runMailbox(opts: { userId: string; mode: RunMode; trigger:
         const found = await gmail.listMessageIds(query);
         const ids = rule.kind === "trash" || rule.kind === "archive" ? found.filter((id) => !back.kept.has(id)) : found;
         entry.matched = ids.length;
-        if (ids.length < found.length) entry.skipped = `left ${found.length - ids.length} that someone took back`;
+        if (ids.length < found.length) entry.skipped = `Left ${found.length - ids.length} that someone took back.`;
         if (rule.kind === "trash" && ids.length > policy.aging.maxTrashPerRule) {
-          entry.skipped = `matched ${ids.length} > maxTrashPerRule ${policy.aging.maxTrashPerRule}; refused`;
+          entry.skipped = `Refused, because ${ids.length} matches is over the cap of ${policy.aging.maxTrashPerRule}.`;
         } else if (mode === "apply" && ids.length) {
           await gmail.batchModify(ids, rule.addLabelIds, rule.removeLabelIds);
           entry.applied = ids.length;
@@ -148,7 +148,7 @@ export async function runMailbox(opts: { userId: string; mode: RunMode; trigger:
         totalApplied += ai.labeled + ai.archived + ai.flaggedAction;
         results.push({ id: "ai-triage", kind: "ai", matched: ai.messagesConsidered, applied: ai.labeled + ai.archived + ai.flaggedAction });
       } else {
-        results.push({ id: "ai-triage", kind: "ai", matched: 0, applied: 0, error: "No TypeSafe key on this account; add one in the dashboard." });
+        results.push({ id: "ai-triage", kind: "ai", matched: 0, applied: 0, error: "This account has no TypeSafe key. Add one on the dashboard." });
       }
     }
 
@@ -299,7 +299,7 @@ async function triagePrimary(ctx: {
 /** Reverse every batch of a run: remove what it added, restore what it can safely restore. */
 export async function undoRun(userId: string, runId: string): Promise<{ batches: number; messages: number; filters: number }> {
   const [run] = await db.select().from(runs).where(and(eq(runs.id, runId), eq(runs.userId, userId))).limit(1);
-  if (!run) throw new MailboxError("Run not found");
+  if (!run) throw new MailboxError("Mailroom could not find that run.");
   if (run.status === "undone") return { batches: 0, messages: 0, filters: 0 };
   const { gmail } = await gmailFor(userId);
   const rows = await db.select().from(runBatches).where(eq(runBatches.runId, runId));

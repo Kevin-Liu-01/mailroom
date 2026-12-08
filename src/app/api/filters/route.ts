@@ -7,7 +7,7 @@ export const maxDuration = 60;
 /** Where Gmail's filters stand against the policy: drift to sync, hand-made filters to adopt, conflicts. */
 export async function GET() {
   const userId = await requireUserId();
-  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!userId) return NextResponse.json({ error: "Your session ended. Sign in again." }, { status: 401 });
   try {
     return NextResponse.json(await filterStatus(userId));
   } catch (err) {

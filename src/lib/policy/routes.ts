@@ -63,7 +63,7 @@ export const BUILTIN_ROUTES: (Route & { id: string; name: string })[] = [
     from: "linkedin.com OR nextdoor.com OR instagram.com OR facebook.com OR facebookmail.com OR twitter.com OR x.com OR youtube.com OR discord.com OR discordapp.com OR reddit.com OR redditmail.com OR tiktok.com OR pinterest.com OR snapchat.com OR threads.net OR quora.com OR strava.com OR bereal.com OR twitch.tv OR tumblr.com OR bsky.app OR goodreads.com OR letterboxd.com OR mastodon.social",
   },
   {
-    id: "receipts", name: "Orders, rides, and deliveries", category: "receipts",
+    id: "receipts", name: "Orders, rides and deliveries", category: "receipts",
     // Uber mails receipts from one address and promotions from several others, so only that address is a receipt.
     from: "noreply@uber.com OR ubereats.com OR lyft.com OR doordash.com OR grubhub.com OR instacart.com OR seamless.com OR postmates.com OR gopuff.com OR toasttab.com OR auto-confirm@amazon.com OR shipment-tracking@amazon.com OR order-update@amazon.com OR digital-no-reply@amazon.com OR payments-messages@amazon.com OR return@amazon.com OR ship-confirm@amazon.com OR no_reply@email.apple.com OR ebay.com OR etsy.com",
     subject: 'receipt OR order OR ordered OR trip OR shipped OR delivered OR "out for delivery" OR "no-contact delivery" OR arriving OR "your ride" OR invoice OR confirmation OR "payment received" OR "thank you for your purchase"',
@@ -82,11 +82,11 @@ export const BUILTIN_ROUTES: (Route & { id: string; name: string })[] = [
     from: "tldrnewsletter.com OR substack.com OR beehiiv.com OR morningbrew.com OR theinformation.com OR nytimes.com OR email.cnn.com OR newsletters.cnn.com OR bloomberg.com OR economist.com OR axios.com OR every.to OR convertkit.com OR mailchimp.com OR buttondown.email OR medium.com OR wsj.com OR washingtonpost.com OR theatlantic.com OR newyorker.com OR ft.com OR semafor.com OR platformer.news OR reuters.com OR politico.com OR theverge.com OR techcrunch.com OR wired.com OR arstechnica.com OR stratechery.com OR lennysnewsletter.com OR pragmaticengineer.com OR producthunt.com OR hackernewsletter.com OR quantamagazine.org OR smartbrief.com OR thehustle.co OR dev.to OR indiehackers.com OR deeplearning.ai OR therundown.ai",
   },
   {
-    id: "finance", name: "Banks, cards, and money", category: "finance",
+    id: "finance", name: "Banks, cards and money", category: "finance",
     from: "chase.com OR bankofamerica.com OR wellsfargo.com OR tdbank.com OR capitalone.com OR amex.com OR americanexpress.com OR aexp.com OR discover.com OR citi.com OR robinhood.com OR wealthfront.com OR wealthfrontmail.com OR fidelity.com OR schwab.com OR vanguard.com OR experian.com OR equifax.com OR transunion.com OR creditkarma.com OR mint.com OR venmo.com OR paypal.com OR zellepay.com OR cash.app OR wise.com OR irs.gov OR turbotax.intuit.com OR intuit.com OR stripe.com OR mercury.com OR brex.com OR ramp.com OR sofi.com OR ally.com OR marcus.com OR betterment.com OR coinbase.com OR etrade.com OR webull.com OR kraken.com OR affirm.com OR klarna.com OR plaid.com OR gusto.com OR rippling.com OR adp.com OR justworks.com OR carta.com OR guideline.com OR empower.com OR bilt.com",
   },
   {
-    id: "travel", name: "Flights, trains, and stays", category: "travel",
+    id: "travel", name: "Flights, trains and stays", category: "travel",
     from: "united.com OR delta.com OR aa.com OR southwest.com OR jetblue.com OR alaskaair.com OR spirit.com OR flyfrontier.com OR amtrak.com OR marriott.com OR hilton.com OR hyatt.com OR ihg.com OR airbnb.com OR vrbo.com OR booking.com OR expedia.com OR hotels.com OR priceline.com OR hotwire.com OR kayak.com OR hopper.com OR tripadvisor.com OR trip.com OR tripit.com OR flixbus.com OR greyhound.com OR tsa.gov OR hertz.com OR avis.com OR enterprise.com OR turo.com",
   },
   {

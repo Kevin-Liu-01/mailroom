@@ -62,18 +62,18 @@ export function buildRules(policy: PolicyConfig): Rule[] {
       why,
     });
   };
-  trash("trash-security-codes", labelsFor(["security"]), a.trashSecurityCodesAfterDays, `Verification codes and sign-in alerts expire; trash after ${a.trashSecurityCodesAfterDays} days.`);
-  trash("trash-dev-notices", labelsFor(["dev"]), a.trashDevAfterDays, `Old CI and deploy notifications are noise; trash after ${a.trashDevAfterDays} days.`);
-  trash("trash-social-notices", labelsFor(["social"]), a.trashSocialAfterDays, `Old social notifications are noise; trash after ${a.trashSocialAfterDays} days.`);
-  trash("trash-old-marketing", labelsFor(["marketing"]), a.trashMarketingAfterDays, `Promotions older than ${a.trashMarketingAfterDays} days.`);
+  trash("trash-security-codes", labelsFor(["security"]), a.trashSecurityCodesAfterDays, `Codes and sign-in alerts expire, so they go to Trash after ${a.trashSecurityCodesAfterDays} days.`);
+  trash("trash-dev-notices", labelsFor(["dev"]), a.trashDevAfterDays, `CI and deploy notices go to Trash after ${a.trashDevAfterDays} days.`);
+  trash("trash-social-notices", labelsFor(["social"]), a.trashSocialAfterDays, `Social notifications go to Trash after ${a.trashSocialAfterDays} days.`);
+  trash("trash-old-marketing", labelsFor(["marketing"]), a.trashMarketingAfterDays, `Promotions go to Trash after ${a.trashMarketingAfterDays} days.`);
 
   const read = (id: string, query: string, days: number | null, why: string) => {
     if (days === null) return;
     rules.push({ id, kind: "read", query: `${query} is:unread older_than:${days}d -in:trash`, addLabelIds: [], removeLabelIds: ["UNREAD"], why });
   };
-  read("mark-read-old-promotions", "category:promotions", a.markReadPromotionsAfterDays, "Unread promotions stop counting against the unread badge after two weeks.");
-  read("mark-read-old-social", "category:social", a.markReadSocialAfterDays, "Unread social notifications stop counting after two weeks.");
-  read("mark-read-old-updates", "category:updates", a.markReadUpdatesAfterDays, "Unread automated updates stop counting after a month.");
+  read("mark-read-old-promotions", "category:promotions", a.markReadPromotionsAfterDays, `Unread promotions stop counting toward the unread badge after ${a.markReadPromotionsAfterDays} days.`);
+  read("mark-read-old-social", "category:social", a.markReadSocialAfterDays, `Unread social notifications stop counting after ${a.markReadSocialAfterDays} days.`);
+  read("mark-read-old-updates", "category:updates", a.markReadUpdatesAfterDays, `Unread automated updates stop counting after ${a.markReadUpdatesAfterDays} days.`);
 
   for (const [domain, days] of Object.entries(policy.senders.trashAfterDays)) {
     if (policy.senders.protected.includes(domain) || !querySafeSender(domain)) continue;

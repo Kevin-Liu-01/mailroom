@@ -12,7 +12,7 @@ const HIDDEN = new Set(["UNREAD", "INBOX", "IMPORTANT", "STARRED", "SENT", "TRAS
 /** The emails one batch touched: who sent them, the subject, and where each sits in Gmail now. Metadata only, a page at a time. */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string; batchId: string }> }) {
   const userId = await requireUserId();
-  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!userId) return NextResponse.json({ error: "Your session ended. Sign in again." }, { status: 401 });
   const { id, batchId } = await params;
   const url = new URL(req.url);
   const offset = Math.max(0, Number(url.searchParams.get("offset") ?? 0) || 0);

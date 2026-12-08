@@ -51,7 +51,7 @@ export function RunBatchAudit({ runId, batchId, total, kind }: { runId: string; 
   const flagged = useMemo(() => rows.filter((r) => r.verdict && r.verdict !== "agree").sort((a, b) => (a.verdict === b.verdict ? (b.worthKeeping ?? 0) - (a.worthKeeping ?? 0) : a.verdict === "disagree" ? -1 : 1)), [rows]);
   const graded = counts.agree + counts.unsure + counts.disagree;
   const toggle = (id: string) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const restoreWord = kind === "trash" ? "Take out of Trash" : kind === "archive" ? "Put back in the inbox" : "Undo the label";
+  const restoreWord = kind === "trash" ? "Take Out of Trash" : kind === "archive" ? "Put Back in the Inbox" : "Undo the Label";
 
   async function restore() {
     const ids = [...selected].filter((id) => !restored.has(id));
@@ -78,8 +78,8 @@ export function RunBatchAudit({ runId, batchId, total, kind }: { runId: string; 
           ) : <span className="text-muted">Ask Jev whether each of these {num(total)} emails was handled right.</span>}
         </div>
         <div className="flex items-center gap-2">
-          {running ? <button type="button" className="btn btn-sm" onClick={() => { stop.current = true; }}><Loader2 size={13} className="animate-spin" aria-hidden="true" /> Grading… stop</button>
-            : !done ? <button type="button" className="btn btn-sm" onClick={grade}><Sparkles size={13} aria-hidden="true" /> {graded ? "Keep grading" : "Grade with Jev"}</button>
+          {running ? <button type="button" className="btn btn-sm" onClick={() => { stop.current = true; }}><Loader2 size={13} className="animate-spin" aria-hidden="true" /> Stop Grading</button>
+            : !done ? <button type="button" className="btn btn-sm" onClick={grade}><Sparkles size={13} aria-hidden="true" /> {graded ? "Keep Grading" : "Grade with Jev"}</button>
             : <span className="inline-flex items-center gap-1.5 text-[13px] text-muted"><CheckCircle2 size={14} aria-hidden="true" /> All graded · Jev {usd(cost)}</span>}
         </div>
       </div>
@@ -104,7 +104,7 @@ export function RunBatchAudit({ runId, batchId, total, kind }: { runId: string; 
             <button type="button" className="btn btn-sm" disabled={restoring || ![...selected].some((id) => !restored.has(id))} onClick={restore}>
               {restoring ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : <Undo2 size={13} aria-hidden="true" />} {restoreWord} · {num([...selected].filter((id) => !restored.has(id)).length)}
             </button>
-            <span className="text-[12.5px] text-muted">Disagreements are pre-selected. Everything else stays as the run left it.</span>
+            <span className="text-[12.5px] text-muted">Disagreements come preselected, and everything else stays as the run left it.</span>
           </div>
         </div>
       ) : done ? <p className="m-0 text-sm text-muted">Jev agrees with every one of them.</p> : null}

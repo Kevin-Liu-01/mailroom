@@ -105,7 +105,7 @@ export class GmailClient {
       this.accessToken = await this.refresh();
       return this.call<T>(path, init, attempt, true);
     }
-    if (res.status === 401) throw new GmailAuthError("Gmail rejected the access token");
+    if (res.status === 401) throw new GmailAuthError("Gmail rejected the access token. Reconnect Gmail from the dashboard.");
     // Gmail signals per-user quota as 403 rateLimitExceeded / userRateLimitExceeded, not only as 429.
     const body = res.status === 403 ? await res.text() : "";
     const rateLimited = res.status === 429 || (res.status === 403 && /rateLimitExceeded|userRateLimitExceeded|Quota exceeded/i.test(body));
@@ -122,7 +122,7 @@ export class GmailClient {
       await new Promise((r) => setTimeout(r, Math.max(retryAfter * 1000, 700 * 2 ** attempt + Math.random() * 300)));
       return this.call<T>(path, init, attempt + 1, refreshed);
     }
-    if (rateLimited) throw new GmailRateLimit("Gmail rate limit: try again in a minute");
+    if (rateLimited) throw new GmailRateLimit("Gmail is limiting requests. Try again in a minute.");
     if (!res.ok) throw new Error(`Gmail ${init.method ?? "GET"} ${path} failed: ${res.status} ${(body || (await res.text())).slice(0, 300)}`);
     if (res.status === 204) return undefined as T;
     return (await res.json()) as T;

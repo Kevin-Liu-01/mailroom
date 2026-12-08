@@ -17,7 +17,7 @@ export function ScheduleToggle({ enabled }: { enabled: boolean }) {
       <span className={`relative inline-flex h-[18px] w-[32px] items-center rounded-full border border-ink transition ${on ? "bg-ink" : "bg-page"}`}>
         <span className={`inline-block size-[12px] rounded-full transition ${on ? "translate-x-[15px] bg-page" : "translate-x-[2px] bg-ink"}`} />
       </span>
-      <span>{saving ? "saving…" : on ? "daily run on · 13:00 UTC" : "daily run off"}</span>
+      <span>{saving ? "Saving…" : on ? "Daily run on at 13:00 UTC" : "Daily run off"}</span>
     </button>
   );
 }

@@ -24,7 +24,7 @@ export function SavedSearches({ items }: { items: { id: string; name: string; na
             </li>
           ))}
         </ul>
-      ) : <p className="text-sm text-muted">Save any search from the results panel and it shows up here.</p>}
+      ) : <p className="text-sm text-muted">No saved searches yet.</p>}
     </aside>
   );
 }

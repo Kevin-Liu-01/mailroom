@@ -1,20 +1,19 @@
 <p align="center">
-  <img src="https://mailroom.kevinliu.studio/og.png" alt="Your Gmail, sorted. Mail rides a belt into the Jev sorter and drops into labeled buckets." width="100%">
+  <img src="https://mailroom.kevinliu.studio/og.png" alt="Sort your Gmail. Letters ride a belt into the Jev sorter and drop into labeled buckets." width="100%">
 </p>
 
 # Mailroom
 
-Rules you can read. Typed AI judgments for pennies. A straight answer to what to trash.
+Mailroom sorts a Gmail mailbox. Rules you can read do most of the work for free. They label mail on arrival, archive
+stragglers, trash expired codes and stale notifications, and mark old promotions read. Whatever the rules cannot place
+goes to [TypeSafe](https://typesafe.ai)'s Jev, a System One model that answers five typed questions per email with
+probabilities. Jev costs about $0.042 per million input tokens. Every run previews first, writes a receipt and can be
+undone. Mailroom never sends mail, never unsubscribes and never deletes anything for good.
 
-Mailroom keeps a Gmail mailbox sorted. Deterministic rules do the bulk for free: label on arrival, archive stragglers,
-trash expired codes and stale notifications, mark old promotions read. Whatever the rules cannot place goes to
-[TypeSafe](https://typesafe.ai)'s Jev, a System One model that answers five narrow typed questions per email with
-probabilities instead of prose, for about $0.042 per million input tokens. Every run previews first, writes a receipt,
-and can be undone. Nothing is ever sent, unsubscribed, or deleted for good.
-
-Live at [mailroom.kevinliu.studio](https://mailroom.kevinliu.studio). It is a personal deployment: sign-in shows
-Google's "unverified app" warning (click Advanced, then Go to mailroom), Jev is bring-your-own-key, and the project is
-capped at 100 users by Google. If that is not for you, clone it and run your own; the setup below takes an hour.
+Mailroom runs at [mailroom.kevinliu.studio](https://mailroom.kevinliu.studio) as a personal deployment. Google has not
+verified it, so sign-in shows an "unverified app" warning. Click Advanced, then Go to mailroom. Jev runs on your own
+TypeSafe key, and Google caps the project at 100 users. To avoid both limits, clone the repo and run your own copy. The
+setup below takes about an hour.
 
 ## What it does
 

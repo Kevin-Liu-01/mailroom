@@ -183,11 +183,11 @@ function ReceiptTile() {
 type Stage = { n: string; title: string; caption: string; icon: LucideIcon; art: ComponentType };
 
 const STAGES: Stage[] = [
-  { n: "01", title: "Rules", caption: "Free searches label mail on arrival.", icon: Funnel, art: RulesTile },
-  { n: "02", title: "Judge", caption: "Jev answers five typed questions, metadata only.", icon: StampIcon, art: JudgeTile },
-  { n: "03", title: "Receipt", caption: "Every change recorded, one click undoes it.", icon: ScrollText, art: ReceiptTile },
+  { n: "01", title: "Rules", caption: "Free Gmail searches label mail as it arrives.", icon: Funnel, art: RulesTile },
+  { n: "02", title: "Jev", caption: "Jev answers five typed questions from each email's metadata.", icon: StampIcon, art: JudgeTile },
+  { n: "03", title: "Receipt", caption: "Mailroom records every change, and one click undoes it.", icon: ScrollText, art: ReceiptTile },
 ];
-const LINKS = ["Primary mail no rule placed", "answers past your thresholds"];
+const LINKS = ["Primary mail no rule placed", "Answers past your thresholds"];
 
 function Connector({ label }: { label: string }) {
   return (
@@ -206,7 +206,6 @@ export function RunFlow() {
         <Fragment key={s.n}>
           {i > 0 ? <Connector label={LINKS[i - 1]} /> : null}
           <div className="card relative flex flex-col">
-            <span className="mono absolute left-4 top-3 text-[11px] font-bold text-muted">{s.n}</span>
             <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 block w-full" aria-hidden="true"><Patterns prefix={`flow-${s.n}`} /><s.art /></svg>
             <div className="mt-3 flex items-center gap-2 text-[16px] font-bold"><s.icon size={17} className="text-ink" aria-hidden="true" />{s.title}</div>
             <p className="mt-1 text-[13.5px] leading-snug text-muted">{s.caption}</p>

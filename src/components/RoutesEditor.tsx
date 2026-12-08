@@ -67,7 +67,7 @@ export function RoutesEditor({ policy, onChange }: { policy: PolicyConfig; onCha
     <div className="space-y-5">
       <label className="flex items-start gap-2.5 text-[13.5px]">
         <input type="checkbox" className="mt-0.5 size-4" checked={policy.filing.manage} onChange={(e) => onChange({ ...policy.filing, manage: e.target.checked })} />
-        <span><span className="font-semibold">Let Mailroom manage my Gmail filters</span><span className="block text-muted">Off keeps your routes but never creates, changes, or removes a filter. Search, trash, and Jev still work.</span></span>
+        <span><span className="font-semibold">Let Mailroom manage my Gmail filters</span><span className="block text-muted">When this is off, Mailroom keeps your routes but never creates, changes or removes a filter. Search, trash and Jev still work.</span></span>
       </label>
       {compiled.conflicts.length ? (
         <div className="card space-y-1.5 border-ink p-4 text-[13.5px]">
@@ -81,7 +81,7 @@ export function RoutesEditor({ policy, onChange }: { policy: PolicyConfig; onCha
       <div>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="m-0 text-[14px] font-semibold">Your routes <span className="font-normal text-muted">· {routes.length}</span></p>
-          <button type="button" className="btn btn-sm" onClick={() => { set([...routes, { category: "receipts", from: undefined }]); setKeys([...keys, nextKey]); setNextKey(nextKey + 1); }}><Plus size={13} aria-hidden="true" /> Add a route</button>
+          <button type="button" className="btn btn-sm" onClick={() => { set([...routes, { category: "receipts", from: undefined }]); setKeys([...keys, nextKey]); setNextKey(nextKey + 1); }}><Plus size={13} aria-hidden="true" /> Add Route</button>
         </div>
         {routes.length ? (
           <ul className="m-0 list-none p-0">
@@ -91,8 +91,8 @@ export function RoutesEditor({ policy, onChange }: { policy: PolicyConfig; onCha
                 onRemove={() => { set(routes.filter((_, j) => j !== i)); setKeys(keys.filter((_, j) => j !== i)); }} />
             ))}
           </ul>
-        ) : <p className="m-0 mt-2 text-[13.5px] text-muted">None yet. Add one, or adopt the filters you already have in Gmail below.</p>}
-        <p className="m-0 mt-2 text-[12.5px] text-muted">Your routes win over the built-in ones. A more specific sender always wins, and a route with subject words keeps that slice of a sender&apos;s mail.</p>
+        ) : <p className="m-0 mt-2 text-[13.5px] text-muted">No routes yet. Add one, or adopt your Gmail filters below.</p>}
+        <p className="m-0 mt-2 text-[12.5px] text-muted">Your routes win over the built-in ones. A more specific sender always wins, and a route with subject words keeps that part of a sender&apos;s mail.</p>
       </div>
 
       <details className="group">
@@ -114,7 +114,7 @@ export function RoutesEditor({ policy, onChange }: { policy: PolicyConfig; onCha
                       <span className="min-w-0">
                         <span className={on ? "" : "text-muted line-through"}>{b.name}</span>
                         <span className="block truncate font-mono text-[11.5px] text-muted" title={b.from ?? b.subject}>
-                          {n ? `${n} senders: ${senderTokens(b.from).slice(0, 4).join(", ")}${n > 4 ? ", …" : ""}` : `subject: ${b.subject?.slice(0, 60)}…`}{b.subject && n ? " · only receipts" : ""}{b.except ? " · not account mail" : ""}
+                          {n ? `${n} senders: ${senderTokens(b.from).slice(0, 4).join(", ")}${n > 4 ? ", …" : ""}` : `subject: ${b.subject?.slice(0, 60)}…`}{b.subject && n ? " · only receipts" : ""}{b.except ? (b.category === "marketing" ? " · not account mail" : " · not promotions") : ""}
                         </span>
                       </span>
                     </li>

@@ -21,10 +21,10 @@ const CHOICE: [string, number][] = [
 ];
 type Noul = { q: string; p: number; t: number | null; note: string };
 const NOULS: Noul[] = [
-  { q: "Automated?", p: 0.93, t: 0.85, note: "Past 0.85, so it archives out of Primary." },
-  { q: "Needs action?", p: 0.21, t: 0.7, note: "Below 0.70, so no Action Needed label." },
-  { q: "Time-sensitive?", p: 0.34, t: null, note: "No threshold. A dashboard signal only." },
-  { q: "Disposable?", p: 0.67, t: 0.8, note: "Below 0.80. The trash scan leaves it." },
+  { q: "Automated?", p: 0.93, t: 0.85, note: "Past 0.85, so Mailroom archives it out of Primary." },
+  { q: "Needs action?", p: 0.21, t: 0.7, note: "Below 0.70, so it gets no Action Needed label." },
+  { q: "Time-sensitive?", p: 0.34, t: null, note: "It has no threshold and only shows on the dashboard." },
+  { q: "Disposable?", p: 0.67, t: 0.8, note: "Below 0.80, so the trash scan leaves it." },
 ];
 // Measured on real mail: a state plus four questions runs 1,188 to 1,224 input tokens.
 const TOKENS = 1224;
@@ -65,7 +65,7 @@ export function JudgmentCard() {
       </div>
       <div className="border-t border-line px-4 py-3.5 sm:px-5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[13px]">
-          <span className="font-bold">Category <span className="font-normal text-muted">(Choice, top 4 of 14)</span></span>
+          <span className="font-bold">Category <span className="font-normal text-muted">· Choice, top 4 of 14</span></span>
           <span className="text-muted">Labeled at <b className="mono text-ink">0.60</b> or higher</span>
         </div>
         <ul className="m-0 mt-2.5 list-none space-y-2 p-0">
@@ -80,8 +80,7 @@ export function JudgmentCard() {
       </div>
       <div className="border-t border-line px-4 py-3.5 sm:px-5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[13px]">
-          <span className="font-bold">Four Nouls <span className="font-normal text-muted">(yes or no, as probabilities)</span></span>
-          <span className="text-muted">Tick marks the threshold</span>
+          <span className="font-bold">Four Nouls <span className="font-normal text-muted">· yes or no as a probability</span></span>
         </div>
         <ul className="m-0 mt-2.5 list-none space-y-3 p-0">
           {NOULS.map((n) => (

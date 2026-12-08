@@ -7,13 +7,13 @@ export const maxDuration = 120;
 
 export async function GET() {
   const userId = await requireUserId();
-  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!userId) return NextResponse.json({ error: "Your session ended. Sign in again." }, { status: 401 });
   return NextResponse.json({ stats: await latestSnapshot(userId) });
 }
 
 export async function POST() {
   const userId = await requireUserId();
-  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!userId) return NextResponse.json({ error: "Your session ended. Sign in again." }, { status: 401 });
   try {
     const { gmail } = await gmailFor(userId);
     return NextResponse.json({ stats: await snapshotMailbox(gmail, userId) });

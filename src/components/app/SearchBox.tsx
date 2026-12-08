@@ -26,7 +26,7 @@ export const PRESET_GROUPS: { name: string; items: Preset[] }[] = [
   {
     name: "Mailbox",
     items: [
-      { label: "Unread from people this week", q: "Unread mail from real people this week", icon: MailOpen, hint: "Humans only, not campaigns or notifications" },
+      { label: "Unread from people this week", q: "Unread mail from real people this week", icon: MailOpen, hint: "Mail that people wrote, without campaigns or notifications" },
       { label: "Security codes today", q: "Verification codes and sign-in alerts from today", icon: KeyRound, hint: "Accounts & Security mail from the last day" },
       { label: "Big attachments", q: "Large attachments older than 6 months", icon: Paperclip, hint: "Over 5 MB and at least six months old" },
       { label: "How many unread this week", q: "How many unread messages this week", icon: Hash, hint: "A count with the top senders and labels" },
@@ -66,7 +66,6 @@ export function SearchBox({ initial = "", autoFocus = false, compact = false }: 
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {PRESET_GROUPS.map((g) => (
             <div key={g.name} className="min-w-0">
-              <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[.12em] text-muted">{g.name}</div>
               <div className="flex flex-wrap gap-1.5">
                 {g.items.map(({ q: preset, label, icon: Icon, hint }) => (
                   <button key={preset} type="button" className="chip py-1 hover:border-ink hover:text-ink" title={hint} onClick={() => go(preset)}><Icon size={12} aria-hidden="true" />{label}</button>

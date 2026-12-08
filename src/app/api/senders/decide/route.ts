@@ -14,15 +14,15 @@ const DECISIONS: SenderDecision[] = ["protect", "trash-old", "trash-all", "heavy
 /** Record a standing decision about a sender, mirror it into the policy, and optionally act on the backlog now. */
 export async function POST(req: Request) {
   const userId = await requireUserId();
-  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!userId) return NextResponse.json({ error: "Your session ended. Sign in again." }, { status: 401 });
   const body = (await req.json().catch(() => ({}))) as { domain?: string; decision?: SenderDecision; trashAfterDays?: number; applyNow?: boolean };
   if (!body.domain || !DECISIONS.includes(body.decision ?? null)) return NextResponse.json({ error: "domain and decision required" }, { status: 400 });
   const domain = body.domain.trim().toLowerCase();
   // it lands in Gmail searches (`from:${domain}`), so a hostname only (security audit 2026-10)
-  if (!SENDER_DOMAIN.test(domain)) return NextResponse.json({ error: "That does not look like a sender domain" }, { status: 400 });
+  if (!SENDER_DOMAIN.test(domain)) return NextResponse.json({ error: "That does not look like a sender domain." }, { status: 400 });
   const days = Math.min(Math.max(body.trashAfterDays ?? 30, 1), 3650);
   const [mb] = await db.select().from(schema.mailboxes).where(eq(schema.mailboxes.userId, userId)).limit(1);
-  if (!mb) return NextResponse.json({ error: "no mailbox" }, { status: 404 });
+  if (!mb) return NextResponse.json({ error: "Connect Gmail first." }, { status: 404 });
   const policy: PolicyConfig = JSON.parse(JSON.stringify(mb.policy));
   const s = policy.senders;
   const drop = (arr: string[]) => arr.filter((d) => d !== domain);

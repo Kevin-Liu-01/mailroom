@@ -23,7 +23,7 @@ export function UndoButton({ runId, disabled }: { runId: string; disabled?: bool
         armedClassName="btn-primary btn-sm"
         icon={<Undo2 size={13} aria-hidden="true" />}
         label="Undo"
-        confirmLabel="Undo this run"
+        confirmLabel="Undo This Run"
         message="Labels it added come off, archived mail returns, trashed mail comes back."
         onConfirm={undo}
         disabled={disabled}

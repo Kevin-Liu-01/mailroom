@@ -17,7 +17,7 @@ type BatchRow = { ruleId: string; messageIds: string[]; addLabelIds: string[]; r
 
 async function loadMailbox(userId: string) {
   const [mb] = await db.select().from(schema.mailboxes).where(eq(schema.mailboxes.userId, userId)).limit(1);
-  if (!mb) throw new MailboxError("Mailbox is not set up");
+  if (!mb) throw new MailboxError("Connect Gmail first.");
   return mb;
 }
 
@@ -127,7 +127,7 @@ export async function adoptFilters(userId: string): Promise<{ runId: string | nu
 export async function fileSender(userId: string, sender: string, category: FileCategory): Promise<{ runId: string | null; created: number; deleted: number }> {
   const started = Date.now();
   const token = sender.trim().toLowerCase();
-  if (!/^[^\s,()"]{3,}$/.test(token)) throw new MailboxError("That does not look like a sender");
+  if (!/^[^\s,()"]{3,}$/.test(token)) throw new MailboxError("That does not look like a sender.");
   const mb = await loadMailbox(userId);
   const before = mb.policy;
   const plain = (r: Route) => !r.sub && !r.subject && !r.except && !r.star;

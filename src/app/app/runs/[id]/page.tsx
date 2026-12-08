@@ -39,7 +39,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
       <PageHead icon={run.mode === "apply" ? <Play size={26} /> : <Eye size={26} />} title={`${run.mode === "apply" ? "Run" : "Preview"} on ${when(run.startedAt)}`} actions={<Link href="/app" className="btn"><ArrowLeft size={15} aria-hidden="true" /> Overview</Link>}>
         <Meta icon={Zap}>{run.trigger}</Meta>
         <Meta icon={CheckCircle2}>{run.status}</Meta>
-        {run.finishedAt ? <Meta icon={Flag}>finished {when(run.finishedAt)}</Meta> : null}
+        {run.finishedAt ? <Meta icon={Flag}>Finished {when(run.finishedAt)}</Meta> : null}
       </PageHead>
       {run.error ? <p className="m-0 rounded-md border border-ink p-3 text-sm">{run.error}</p> : null}
       {run.summary ? <div className="card"><SummaryView summary={run.summary} /></div> : null}

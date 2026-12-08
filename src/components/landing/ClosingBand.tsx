@@ -23,11 +23,11 @@ export function ClosingBand({ cta }: { cta: ReactNode }) {
     <div style={outer}>
       <section id="connect" className="section flex flex-col items-center text-center" style={inner}>
         <BrandMark size={56} />
-        <FitLine as="h2" text="Connect Gmail. Preview the first run." min={17} max={64} className="mt-6 text-center font-semibold tracking-[-0.02em]" />
+        <FitLine as="h2" text="Preview your first run." min={17} max={64} className="mt-6 text-center font-semibold tracking-[-0.02em]" />
         <p className="mt-5 max-w-[520px] text-[17px] text-muted">Nothing changes until you press Apply. Every change after that has a receipt and an undo.</p>
         <div className="mt-7 flex flex-wrap justify-center gap-2.5">
           {cta}
-          <a href="https://github.com/Kevin-Liu-01/mailroom" className="btn" target="_blank" rel="noreferrer">Read the source <ArrowUpRight size={16} aria-hidden="true" /></a>
+          <a href="https://github.com/Kevin-Liu-01/mailroom" className="btn" target="_blank" rel="noreferrer">Read the Source <ArrowUpRight size={16} aria-hidden="true" /></a>
         </div>
       </section>
     </div>

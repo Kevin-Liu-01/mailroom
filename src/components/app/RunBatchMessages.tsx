@@ -65,7 +65,7 @@ export function RunBatchMessages({ runId, batchId, total }: { runId: string; bat
       </ul>
       {error ? <p className="m-0 mt-2 text-sm text-muted">{error}</p> : null}
       {loading ? <p className="m-0 mt-2 flex items-center gap-2 text-sm text-muted"><Loader2 size={14} className="animate-spin" aria-hidden="true" /> Reading from Gmail…</p> : null}
-      {!loading && remaining > 0 ? <button type="button" className="btn btn-sm mt-3" onClick={() => load(rows.length, 30)}>Show {Math.min(remaining, 30)} more · {remaining} left</button> : null}
+      {!loading && remaining > 0 ? <button type="button" className="btn btn-sm mt-3" onClick={() => load(rows.length, 30)}>Show {Math.min(remaining, 30)} More of {remaining}</button> : null}
     </div>
   );
 }

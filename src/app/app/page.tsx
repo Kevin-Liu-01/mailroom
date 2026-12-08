@@ -77,7 +77,6 @@ export default async function Dashboard() {
   const trashCandidates = senders.filter((s) => s.recommendation.rec.startsWith("trash") && !s.decision);
   const reclaimable = trashCandidates.reduce((n, s) => n + s.messages, 0);
   const decided = senders.filter((s) => s.decision).length;
-  const firstTime = runs.length === 0;
   const spend = usd(Number(agg?.tokens ?? 0) * USD_PER_INPUT_TOKEN);
   const judged = num(Number(agg?.judged ?? 0));
 
@@ -105,22 +104,20 @@ export default async function Dashboard() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat icon={Inbox} value={stats ? num(stats.inbox.threads) : "—"} label="In your inbox" />
         <Stat icon={MailOpen} value={stats ? num(stats.inbox.unread) : "—"} label="Unread" />
-        <Stat icon={Trash2} value={stats ? num(stats.system.TRASH?.threads ?? 0) : "—"} label="In trash" hint="30-day recovery" />
+        <Stat icon={Trash2} value={stats ? num(stats.system.TRASH?.threads ?? 0) : "—"} label="In Trash" hint="30-day recovery" />
         <Stat icon={Coins} value={spend} label="Spent on Jev" hint={`${judged} judged`} />
       </div>
 
       <section className="space-y-5">
-        <SectionTitle icon={Sparkles} tone="blue" sub="Plain words in. A Gmail query and ranked conversations out.">Ask</SectionTitle>
+        <SectionTitle icon={Sparkles} tone="blue">Search</SectionTitle>
         <SearchBox />
       </section>
-
-      {firstTime ? <Empty icon={Eye}>Preview first. Apply when it reads right. Undo anytime.</Empty> : null}
 
       <RunControls disabled={needsReauth} />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <section className="card space-y-5 lg:col-span-2">
-          <CardTitle icon={Inbox} action={<RefreshStats label={stats ? "Refresh" : "Count my mailbox"} />}>Map</CardTitle>
+          <CardTitle icon={Inbox} action={<RefreshStats label={stats ? "Refresh" : "Count My Mailbox"} />}>Mailbox</CardTitle>
           {stats ? (
             <div className="grid gap-6 sm:grid-cols-2">
               <div className="space-y-5">
@@ -129,7 +126,7 @@ export default async function Dashboard() {
               </div>
               <div><p className={label}>Largest labels · unread</p><LabelBars labels={stats.labels} /></div>
             </div>
-          ) : <p className="m-0 text-sm text-muted">No numbers yet. Counting takes ten seconds.</p>}
+          ) : <p className="m-0 text-sm text-muted">Counting takes about ten seconds.</p>}
           {stats ? <p className="m-0 text-[12px] text-muted">Counted {when(stats.takenAt)} · {num(stats.profile.messagesTotal)} messages in all</p> : null}
         </section>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
@@ -140,7 +137,7 @@ export default async function Dashboard() {
                 <p className="num m-0 text-[34px] leading-none">{num(reclaimable)}</p>
                 <p className="m-0 text-[13.5px] text-muted">messages from {trashCandidates.length} senders you never open</p>
               </>
-            ) : <p className="m-0 text-[13.5px] text-muted">Scan senders to see what is safe to throw away.</p>}
+            ) : <p className="m-0 text-[13.5px] text-muted">Scan senders to see what is safe to trash.</p>}
           </Link>
           <Link href="/app/senders" className="card block space-y-3 no-underline transition hover:border-ink">
             <CardTitle icon={Users} action={<ArrowRight size={16} className="text-muted" aria-hidden="true" />}>Senders</CardTitle>
@@ -149,15 +146,15 @@ export default async function Dashboard() {
                 <p className="num m-0 text-[34px] leading-none">{num(senders.length)}</p>
                 <p className="m-0 text-[13.5px] text-muted">senders in 90 days · {decided} decided</p>
               </>
-            ) : <p className="m-0 text-[13.5px] text-muted">Volume, read rate, one decision each.</p>}
+            ) : <p className="m-0 text-[13.5px] text-muted">Scan senders to see volume and read rate.</p>}
           </Link>
         </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <section className="space-y-4 lg:col-span-2">
-          <SectionTitle icon={Flag} tone="red" sub={needed.length ? `${unseen} you haven't opened · ${needed.length - unseen} seen, not answered` : "Threads still waiting on you"} action={<Link href="/app/search?q=mail%20from%20real%20people%20that%20still%20needs%20my%20reply" className="btn btn-sm"><Search size={13} aria-hidden="true" /> Find more</Link>}>
-            Needed
+          <SectionTitle icon={Flag} tone="red" sub={needed.length ? `${unseen} unopened · ${needed.length - unseen} opened but not answered` : undefined} action={<Link href="/app/search?q=mail%20from%20real%20people%20that%20still%20needs%20my%20reply" className="btn btn-sm"><Search size={13} aria-hidden="true" /> Find More</Link>}>
+            Waiting on you
           </SectionTitle>
           {needed.length ? (
             <ul className="card m-0 list-none divide-y divide-line p-0">
@@ -185,10 +182,10 @@ export default async function Dashboard() {
           ) : <Empty icon={Flag}>Nothing is waiting on you.</Empty>}
         </section>
         <section className="card space-y-4 self-start">
-          <CardTitle icon={Sparkles}>Jev, two weeks</CardTitle>
+          <CardTitle icon={Sparkles}>Jev</CardTitle>
           {recent.length ? (
             <>
-              <p className="m-0 text-[13.5px] text-muted"><b className="text-ink">{num(recent.length)}</b> judged · <b className="text-ink">{num(needed.length)}</b> still need you</p>
+              <p className="m-0 text-[13.5px] text-muted"><b className="text-ink">{num(recent.length)}</b> judged in 14 days · <b className="text-ink">{num(needed.length)}</b> still need you</p>
               <Bars rows={categoryRows} tones={categoryRows.map((r) => CATEGORY_TONE[[...byCategory.entries()].find(([id]) => (LABEL_BY_CATEGORY[id as CategoryId] ?? id) === r.label)?.[0] ?? "other"] ?? "ink")} />
               <div className="grid gap-1.5 border-t border-line pt-3">
                 <TonedMeter value={avg("categoryConfidence")} label="category confidence" tone="blue" width={70} />
@@ -197,12 +194,12 @@ export default async function Dashboard() {
                 <TonedMeter value={avg("disposable")} label="disposable" tone="amber" width={70} />
               </div>
             </>
-          ) : <p className="m-0 text-[13.5px] text-muted">No judgments yet. Run a preview.</p>}
+          ) : <p className="m-0 text-[13.5px] text-muted">Run a preview to see Jev&apos;s first judgments.</p>}
         </section>
       </div>
 
       <section className="space-y-5">
-        <SectionTitle icon={History} sub="Every run has a receipt. Apply runs can be undone.">Runs</SectionTitle>
+        <SectionTitle icon={History}>Runs</SectionTitle>
         {runs.length ? (
           <div className="card overflow-x-auto p-0">
             <table className="table">
@@ -234,8 +231,8 @@ export default async function Dashboard() {
         <div className="flex items-start gap-4">
           <span className="tile tile--sm" aria-hidden="true"><LogOut size={16} /></span>
           <div>
-            <h2 className="m-0 text-[15px] font-semibold tracking-normal">Leave</h2>
-            <p className="m-0 mt-1 text-[13.5px] text-muted">Revokes the token and deletes your data. Gmail keeps its labels and filters.</p>
+            <h2 className="m-0 text-[15px] font-semibold tracking-normal">Leave Mailroom</h2>
+            <p className="m-0 mt-1 text-[13.5px] text-muted">Disconnecting revokes Google access and deletes your data. Gmail keeps its labels and filters.</p>
           </div>
         </div>
         <DisconnectButton />

@@ -23,15 +23,15 @@ export function DisposableList({ items }: { items: Item[] }) {
     setBusy(true);
     const res = await fetch("/api/messages/modify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids, action: "trash" }) });
     const json = (await res.json()) as { runId?: string; messages?: number; error?: string };
-    setMsg(json.error ?? `Trashed ${json.messages}.`); setLastRun(json.runId ?? null); setBusy(false); router.refresh();
+    setMsg(json.error ?? `Trashed ${json.messages} messages.`); setLastRun(json.runId ?? null); setBusy(false); router.refresh();
   }
   async function undo() { if (!lastRun) return; await fetch(`/api/runs/${lastRun}/undo`, { method: "POST" }); setLastRun(null); setMsg("Undone."); router.refresh(); }
-  if (!items.length) return <p className="card text-sm text-muted">Nothing judged disposable yet. Run the policy once and this fills in.</p>;
+  if (!items.length) return <p className="card text-sm text-muted">Nothing is judged disposable yet. This list fills in after the first run.</p>;
   return (
     <div className="card p-0">
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5 text-sm">
         <label className="flex items-center gap-2"><input type="checkbox" checked={selected.size === items.length} onChange={() => setSelected(selected.size === items.length ? new Set() : new Set(items.map((i) => i.id)))} /> {selected.size} selected</label>
-        <ConfirmButton className="btn btn-sm btn-danger" armedClassName="btn-danger btn-sm" disabled={busy || !selected.size} busy={busy} busyLabel="Trashing…" icon={<Trash2 size={14} aria-hidden="true" />} label="Trash selected" confirmLabel={`Trash ${selected.size}`} message="Recoverable for 30 days, undoable." onConfirm={trash} />
+        <ConfirmButton className="btn btn-sm btn-danger" armedClassName="btn-danger btn-sm" disabled={busy || !selected.size} busy={busy} busyLabel="Trashing…" icon={<Trash2 size={14} aria-hidden="true" />} label="Trash Selected" confirmLabel={`Trash ${selected.size}`} message="Gmail keeps them in Trash for 30 days, and Undo brings them back." onConfirm={trash} />
         <span className="ml-auto text-xs text-muted">{msg}</span>
         {lastRun ? <button className="btn btn-sm" onClick={undo}><Undo2 size={13} /> Undo</button> : null}
       </div>

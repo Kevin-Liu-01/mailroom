@@ -12,10 +12,10 @@ const padding = { padding: "26px 24px 24px" };
 
 function tagFor(id: CategoryId, policy: PolicyConfig): string {
   const { skipInbox, protected: protectedIds, neverImportant } = policy.categories;
-  if (skipInbox.includes(id)) return "skips inbox";
-  if (protectedIds.includes(id)) return "protected";
-  if (neverImportant.includes(id)) return "not important";
-  return "stays";
+  if (skipInbox.includes(id)) return "Skips inbox";
+  if (protectedIds.includes(id)) return "Protected";
+  if (neverImportant.includes(id)) return "Not important";
+  return "Stays in inbox";
 }
 
 // Five tiles must fit a card at 320px wide, so they grow only where the card does.
@@ -33,7 +33,7 @@ export function LabelGrid({ policy }: { policy: PolicyConfig }) {
           <li key={c.id} className="card flex min-w-0 flex-col gap-5" style={padding}>
             <div className="flex items-start justify-between gap-3">
               <span className="display min-w-0 text-[22px] leading-tight">{c.label}</span>
-              <span className={`chip shrink-0 ${tag === "skips inbox" ? "chip--accent" : ""}`}>{tag}</span>
+              <span className={`chip shrink-0 ${tag === "Skips inbox" ? "chip--accent" : ""}`}>{tag}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2 sm:gap-1.5 lg:gap-2" aria-label={c.id === "personal" ? "People who write to you" : `Senders labeled ${c.label}`}>
               {c.id === "personal"

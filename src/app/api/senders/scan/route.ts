@@ -8,7 +8,7 @@ export const maxDuration = 300;
 
 export async function POST(req: Request) {
   const userId = await requireUserId();
-  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!userId) return NextResponse.json({ error: "Your session ended. Sign in again." }, { status: 401 });
   const body = (await req.json().catch(() => ({}))) as { days?: number; maxMessages?: number };
   try {
     const { gmail } = await gmailFor(userId);

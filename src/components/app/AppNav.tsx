@@ -6,7 +6,7 @@ import { LayoutDashboard, Search, SlidersHorizontal, Trash2, Users } from "lucid
 const TABS = [
   { href: "/app", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/app/search", label: "Search", icon: Search },
-  { href: "/app/trash", label: "What to trash", icon: Trash2 },
+  { href: "/app/trash", label: "What to Trash", icon: Trash2 },
   { href: "/app/senders", label: "Senders", icon: Users },
   { href: "/app/policy", label: "Policy", icon: SlidersHorizontal },
 ];

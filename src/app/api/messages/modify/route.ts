@@ -7,7 +7,7 @@ const ACTIONS: ManualAction[] = ["archive", "trash", "read", "unread", "star", "
 
 export async function POST(req: Request) {
   const userId = await requireUserId();
-  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!userId) return NextResponse.json({ error: "Your session ended. Sign in again." }, { status: 401 });
   const body = (await req.json().catch(() => ({}))) as { ids?: string[]; action?: ManualAction; label?: string };
   if (!Array.isArray(body.ids) || !body.action || !ACTIONS.includes(body.action)) return NextResponse.json({ error: "ids and a valid action are required" }, { status: 400 });
   try {

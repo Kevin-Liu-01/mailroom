@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Link from "next/link";
 import Script from "next/script";
-import { Database, Lock, ShieldOff, Undo2 } from "lucide-react";
 import { auth, signOut } from "@/auth";
 import { BrandMark, Wordmark } from "@/components/BrandMark";
 import { GmailMark } from "@/components/GmailMark";
@@ -39,10 +38,10 @@ const url = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   title: "Mailroom",
   verification: { google: "3rhZfQGUOEb4MxiPhacvNbcB513B-hB2IxA-UPef4TY" },
-  description: "A sorting room for your Gmail. Rules you can read, typed AI judgments that cost pennies, natural-language search, and a straight answer to what to trash. Every run previews first and can be undone.",
+  description: "Mailroom sorts your Gmail with rules you can read and AI judgments that cost cents. Every run previews first and can be undone.",
   metadataBase: new URL(url),
-  openGraph: { title: "Mailroom", description: "Your Gmail, sorted. Rules you can read, typed AI judgments for pennies, a straight answer to what to trash.", url, siteName: "Mailroom", images: [{ url: "/og.png", width: 1200, height: 630, alt: "Your Gmail, sorted. Mail rides a belt into the Jev sorter and drops into labeled buckets." }] },
-  twitter: { card: "summary_large_image", title: "Mailroom", description: "Your Gmail, sorted.", images: ["/og.png"] },
+  openGraph: { title: "Mailroom", description: "Mailroom sorts your Gmail with rules you can read. Every run previews first and can be undone.", url, siteName: "Mailroom", images: [{ url: "/og.png", width: 1200, height: 630, alt: "Sort your Gmail. Letters ride a belt into the Jev sorter and drop into labeled buckets." }] },
+  twitter: { card: "summary_large_image", title: "Mailroom", description: "Mailroom sorts your Gmail.", images: ["/og.png"] },
 };
 
 const themeInit = `try{var t=localStorage.getItem('mailroom-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}`;
@@ -62,13 +61,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="flex min-h-screen flex-col antialiased">
         <Script id="mailroom-theme-init" strategy="beforeInteractive">{themeInit}</Script>
         <header className="frame sticky top-0 z-50 flex min-h-[68px] flex-wrap items-center justify-between gap-3 border-b border-line bg-page px-4 py-2 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5 no-underline" aria-label="mailroom home">
+          <Link href="/" className="flex items-center gap-2.5 no-underline" aria-label="Mailroom home">
             <BrandMark size={28} /> <Wordmark />
           </Link>
           <nav className="hidden items-center gap-6 font-mono text-[12px] font-bold uppercase tracking-[.14em] text-muted md:flex">
-            <Link href="/#how" className="no-underline hover:text-ink">How it works</Link>
+            <Link href="/#how" className="no-underline hover:text-ink">How It Works</Link>
             <Link href="/#search" className="no-underline hover:text-ink">Search</Link>
-            <Link href="/#trash" className="no-underline hover:text-ink">What to trash</Link>
+            <Link href="/#trash" className="no-underline hover:text-ink">What to Trash</Link>
             <Link href="/#policy" className="no-underline hover:text-ink">Policy</Link>
           </nav>
           <div className="flex flex-wrap items-center gap-2">
@@ -78,7 +77,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <>
                 <Link href="/app" className="btn-primary"><GmailMark size={16} /> Dashboard</Link>
                 <form action={async () => { "use server"; await signOut({ redirectTo: "/" }); }}>
-                  <button className="btn" type="submit">Sign out</button>
+                  <button className="btn" type="submit">Sign Out</button>
                 </form>
               </>
             ) : (
@@ -88,14 +87,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
         <main className="frame flex-1">{children}</main>
         <footer className="frame font-mono flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line px-6 py-5 text-[12.5px] text-muted">
-          <ul className="m-0 flex list-none flex-wrap items-center gap-x-5 gap-y-2 p-0">
-            <li className={claim}><BrandMark size={16} /> mailroom</li>
-            <li className={claim}><Database size={13} aria-hidden="true" /> Metadata only</li>
-            <li className={claim}><Lock size={13} aria-hidden="true" /> Tokens encrypted at rest</li>
-            <li className={claim}><Undo2 size={13} aria-hidden="true" /> Every run undoable</li>
-            <li className={claim}><ShieldOff size={13} aria-hidden="true" /> Never sent, never deleted for good</li>
-          </ul>
-          <span className="flex flex-wrap items-center gap-3"><Link href="/privacy" className="hover:text-ink">Privacy</Link><Link href="/terms" className="hover:text-ink">Terms</Link><span className={claim}><TypeSafeMark size={13} /> Judgments by TypeSafe Jev · Built by Kevin Liu</span></span>
+          <span className={claim}><BrandMark size={16} /> mailroom</span>
+          <span className="flex flex-wrap items-center gap-3"><Link href="/privacy" className="hover:text-ink">Privacy</Link><Link href="/terms" className="hover:text-ink">Terms</Link><span className={claim}><TypeSafeMark size={13} /> Kevin Liu built Mailroom with TypeSafe Jev.</span></span>
         </footer>
       </body>
     </html>

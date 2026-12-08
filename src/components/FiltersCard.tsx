@@ -55,14 +55,14 @@ export function FiltersCard({ refreshKey, onPolicyChanged }: { refreshKey: numbe
     setBusy(apply ? "apply" : "preview"); setMsg(null);
     const r = await post<Reconcile>("/api/filters/reconcile", { days, apply });
     if (r.error) setMsg({ text: r.error });
-    else if (apply) { setPlan(null); setMsg({ text: `Filed ${num(r.added.reduce((a, b) => a + b.messages, 0))} labels and removed ${num(r.removed.reduce((a, b) => a + b.messages, 0))}.`, runId: r.runId }); }
+    else if (apply) { setPlan(null); setMsg({ text: `Added ${num(r.added.reduce((a, b) => a + b.messages, 0))} labels and removed ${num(r.removed.reduce((a, b) => a + b.messages, 0))}.`, runId: r.runId }); }
     else setPlan(r);
     setBusy(null);
   }
 
   if (!status) return <section className="card flex items-center gap-2 text-[13.5px] text-muted"><Loader2 size={14} className="animate-spin" aria-hidden="true" /> Reading your Gmail filters…</section>;
   if (status.error) return <section className="card text-[13.5px] text-muted">{status.error}</section>;
-  if (!status.manage) return <section className="card flex items-center gap-3 text-[13.5px] text-muted"><span className="tile" aria-hidden="true"><Filter size={20} strokeWidth={2.2} /></span>Mailroom is not managing your Gmail filters. Your routes are saved; turn management on in Filing to apply them.</section>;
+  if (!status.manage) return <section className="card flex items-center gap-3 text-[13.5px] text-muted"><span className="tile" aria-hidden="true"><Filter size={20} strokeWidth={2.2} /></span>Mailroom is not managing your Gmail filters. Turn management on in Filing to apply your saved routes.</section>;
   const drift = status.toCreate + status.toRemove;
   const planTotal = plan ? plan.added.reduce((a, b) => a + b.messages, 0) + plan.removed.reduce((a, b) => a + b.messages, 0) : 0;
 
@@ -79,17 +79,17 @@ export function FiltersCard({ refreshKey, onPolicyChanged }: { refreshKey: numbe
             </p>
           </div>
         </div>
-        {drift ? <button type="button" className="btn btn-sm" disabled={busy !== null} onClick={sync}>{busy === "sync" ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : <RefreshCw size={13} aria-hidden="true" />} Sync now</button> : null}
+        {drift ? <button type="button" className="btn btn-sm" disabled={busy !== null} onClick={sync}>{busy === "sync" ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : <RefreshCw size={13} aria-hidden="true" />} Sync Now</button> : null}
       </div>
 
       {status.adoptable.length ? (
         <div className="space-y-2 border-t border-line pt-4">
           <p className="m-0 text-[14px] font-semibold">{status.adoptable.length} of your own filters can become routes</p>
-          <p className="m-0 text-[13px] text-muted">One system then owns filing: a policy change reaches every sender, overlaps resolve by rule, and Undo covers it.</p>
+          <p className="m-0 text-[13px] text-muted">Adopting them lets one system own filing, so a policy change reaches every sender and Undo covers it.</p>
           <ul className="m-0 list-none space-y-1 p-0 text-[13px]">
             {status.adoptable.map((a) => <li key={a.id} className="flex flex-wrap gap-x-2"><span className="font-medium">{a.labels.filter((l) => !/^[A-Z_]+$/.test(l)).join(", ")}</span><span className="min-w-0 truncate font-mono text-[12px] text-muted">{mask(preview(a.senders))}</span></li>)}
           </ul>
-          <ConfirmButton className="btn-primary btn-sm" armedClassName="btn-danger btn-sm" label={`Adopt ${status.adoptable.length} filters`} confirmLabel="Adopt them" message="Creates Mailroom's filters first, then removes these. One Undo puts everything back." onConfirm={adopt} busy={busy === "adopt"} busyLabel="Adopting…" disabled={busy !== null} icon={<Shuffle size={13} aria-hidden="true" />} />
+          <ConfirmButton className="btn-primary btn-sm" armedClassName="btn-danger btn-sm" label={`Adopt ${status.adoptable.length} Filters`} confirmLabel="Adopt Them" message="Mailroom creates its filters before it removes these. One Undo puts everything back." onConfirm={adopt} busy={busy === "adopt"} busyLabel="Adopting…" disabled={busy !== null} icon={<Shuffle size={13} aria-hidden="true" />} />
         </div>
       ) : null}
 
@@ -104,7 +104,7 @@ export function FiltersCard({ refreshKey, onPolicyChanged }: { refreshKey: numbe
 
       <div className="space-y-3 border-t border-line pt-4">
         <p className="m-0 text-[14px] font-semibold">File existing mail</p>
-        <p className="m-0 text-[13px] text-muted">Filters only see new mail. This files recent mail the way your routes would today. Missing labels go on. A label comes off only where a filter Mailroom replaced could have put it and your routes now file the message elsewhere, so labels you or Jev applied stay. Nothing older than a category&apos;s trash age is newly filed into it.</p>
+        <p className="m-0 text-[13px] text-muted">Filters only see new mail, so this files recent mail the way your routes would today. It adds missing labels and removes a label only where a filter Mailroom replaced could have put it. Labels you or Jev applied stay, and mail older than a category&apos;s trash age is never filed into it.</p>
         <div className="flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-2 text-[13.5px]">Last
             <select className="input w-auto py-1 text-[13.5px]" style={{ minHeight: 34 }} value={days} onChange={(e) => { setDays(Number(e.target.value)); setPlan(null); }}>
@@ -112,7 +112,7 @@ export function FiltersCard({ refreshKey, onPolicyChanged }: { refreshKey: numbe
             </select>
           </label>
           <button type="button" className="btn btn-sm" disabled={busy !== null} onClick={() => reconcile(false)}>{busy === "preview" ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : null} Preview</button>
-          {plan && planTotal ? <ConfirmButton className="btn-primary btn-sm" armedClassName="btn-danger btn-sm" label={`Apply ${num(planTotal)} changes`} confirmLabel="Apply" message="Recorded as a run. Undo reverses every label." onConfirm={() => reconcile(true)} busy={busy === "apply"} busyLabel="Filing…" disabled={busy !== null} /> : null}
+          {plan && planTotal ? <ConfirmButton className="btn-primary btn-sm" armedClassName="btn-danger btn-sm" label={`Apply ${num(planTotal)} Changes`} confirmLabel="Apply" message="Mailroom records this as a run, and Undo reverses every label." onConfirm={() => reconcile(true)} busy={busy === "apply"} busyLabel="Filing…" disabled={busy !== null} /> : null}
         </div>
         {plan ? (
           planTotal ? (
@@ -134,7 +134,7 @@ export function FiltersCard({ refreshKey, onPolicyChanged }: { refreshKey: numbe
         ) : null}
         {plan?.ambiguous?.length ? (
           <p className="m-0 text-[12.5px] text-muted">
-            Kept as they are, because their own route names the sender but its subject words did not match: {mask(plan.ambiguous.map((a) => `${a.label} ${num(a.messages)}${a.samples?.length ? ` (e.g. ${a.samples[0].from}: ${a.samples[0].subject})` : ""}`).join("; "))}. Search for them to file by hand.
+            These stay as they are because their route names the sender but not the subject: {mask(plan.ambiguous.map((a) => `${a.label} ${num(a.messages)}${a.samples?.length ? ` (e.g. ${a.samples[0].from}: ${a.samples[0].subject})` : ""}`).join("; "))}. Search for them to file them by hand.
           </p>
         ) : null}
       </div>

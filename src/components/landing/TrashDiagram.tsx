@@ -16,9 +16,9 @@ const ROWS: Row[] = [
 ];
 
 const VERDICTS: Record<Verdict, { label: string; icon: LucideIcon }> = {
-  trash: { label: "trash after 30d", icon: Trash2 },
-  keep: { label: "keep: records", icon: Landmark },
-  protect: { label: "protect", icon: Shield },
+  trash: { label: "Trash after 30 days", icon: Trash2 },
+  keep: { label: "Keep", icon: Landmark },
+  protect: { label: "Protect", icon: Shield },
 };
 
 const total = ROWS.reduce((n, r) => n + r.messages, 0);
@@ -26,8 +26,9 @@ const reclaimable = ROWS.filter((r) => r.verdict === "trash").reduce((n, r) => n
 const rules = ROWS.filter((r) => r.verdict === "trash").length;
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 
-// One template for the header row and every sender row, so the columns line up like a table.
-const COLS = "md:grid-cols-[minmax(150px,1.6fr)_56px_minmax(84px,1fr)_minmax(84px,1fr)_auto]";
+// One template for the header row and every sender row, so the columns line up like a table. The verdict column is a
+// fixed width, as wide as the longest chip, because an auto column sizes to each row's own chip and breaks the line-up.
+const COLS = "md:grid-cols-[minmax(150px,1.6fr)_56px_minmax(84px,1fr)_minmax(84px,1fr)_9.5rem]";
 // Narrow screens read "96% disposable" then the meter; the table reads the meter, then the label under it.
 const stat = "grid grid-cols-[118px_minmax(0,1fr)] items-center gap-x-3 md:flex md:flex-col-reverse md:items-stretch md:gap-1";
 const flush = { padding: 0 };
@@ -52,7 +53,7 @@ export function TrashDiagram() {
         </span>
       </div>
       <div className={`hidden border-y border-line bg-panel px-5 py-2 text-[11.5px] text-muted md:grid md:gap-x-4 ${COLS}`} aria-hidden="true">
-        <span>Sender</span><span className="text-right">Msgs</span><span>Unread</span><span>Jev: disposable</span><span>Verdict</span>
+        <span>Sender</span><span className="text-right">Msgs</span><span>Unread</span><span>Jev&apos;s score</span><span>Verdict</span>
       </div>
       <ul className="m-0 list-none border-t border-line bg-panel p-0 md:border-t-0">
         {ROWS.map((r) => {
@@ -74,7 +75,7 @@ export function TrashDiagram() {
                   <span className="mono whitespace-nowrap text-[11.5px] text-muted">{pct(r.unread)} unread</span>
                   <span className="meter block"><i style={{ width: `${Math.max(r.unread * 100, 1.5)}%` }} /></span>
                 </span>
-                <span className={stat} title={`Jev: disposable ${pct(r.disposable)}`}>
+                <span className={stat} title={`Jev rates it ${pct(r.disposable)} disposable`}>
                   <span className="mono whitespace-nowrap text-[11.5px] text-muted">{pct(r.disposable)} disposable</span>
                   <span className="meter meter--warn block"><i style={{ width: `${Math.max(r.disposable * 100, 1.5)}%` }} /></span>
                 </span>
@@ -84,9 +85,9 @@ export function TrashDiagram() {
         })}
       </ul>
       <div className="flex flex-wrap items-center gap-2 bg-panel px-4 py-3 md:px-5">
-        <span className="btn-primary btn-sm" aria-hidden="true"><Check size={14} />Apply {rules} rules</span>
+        <span className="btn-primary btn-sm" aria-hidden="true"><Check size={14} />Apply {rules} Rules</span>
         <span className="btn btn-sm" aria-hidden="true"><Undo2 size={14} />Undo</span>
-        <span className="text-[12.5px] leading-snug text-muted sm:ml-auto">Nothing happens until you click. Trash keeps 30 days.</span>
+        <span className="text-[12.5px] leading-snug text-muted sm:ml-auto">Nothing changes until you click Apply, and Trash keeps mail for 30 days.</span>
       </div>
     </figure>
   );

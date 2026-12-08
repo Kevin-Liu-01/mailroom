@@ -24,21 +24,20 @@ export default function OgPage() {
           <span className="font-mono text-[22px] font-bold tracking-[.02em]">mailroom</span>
         </div>
         <h1 className="absolute m-0 font-semibold" style={{ left: 66, top: 126, fontSize: 108, lineHeight: 0.98, letterSpacing: "0.005em", whiteSpace: "nowrap" }}>
-          Your
+          Sort
           <br />
-          <GmailMark className="mr-[.14em] inline-block h-[.84em] w-[.84em] align-[-.08em]" /><span className="gmail-word">Gmail,</span>
+          your
           <br />
-          sorted.
+          <GmailMark className="mr-[.14em] inline-block h-[.84em] w-[.84em] align-[-.08em]" /><span className="gmail-word">Gmail</span>.
         </h1>
         <p className="absolute m-0 text-muted" style={{ left: 72, top: 474, width: 470, fontSize: 23, lineHeight: 1.3 }}>
-          Rules you can read. Typed AI judgments for pennies. A straight answer to what to trash.
+          Rules sort most mail for free, and Jev judges the rest for cents.
         </p>
         <div className="absolute font-mono text-[17px] text-muted" style={{ left: 72, bottom: 42 }}>mailroom.kevinliu.studio</div>
-        {/* right: the machine, with the three beats under it */}
+        {/* right: the machine */}
         <div className="absolute" style={{ left: 612, top: 150, width: 556 }}>
           <HeroScene />
         </div>
-        <div className="absolute font-mono text-[12px] font-bold uppercase tracking-[.16em] text-muted" style={{ right: 72, bottom: 46 }}>Rules · Jev · Receipt</div>
       </div>
     </div>
   );

@@ -6,7 +6,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { choice, noul } from "@typesafe-ai/sdk";
 import { jev } from "@/lib/ai/client";
 import { db, schema } from "@/db";
-import { CATEGORIES, type CategoryId, type PolicyConfig } from "@/lib/policy/schema";
+import { CATEGORIES, LABEL_BY_CATEGORY, type CategoryId, type PolicyConfig } from "@/lib/policy/schema";
 import { mapLimit, type GmailClient } from "@/lib/gmail/client";
 import { USD_PER_INPUT_TOKEN } from "@/lib/ai/triage";
 import type { SenderDecision, SenderJudgment } from "@/db/schema";
@@ -110,19 +110,19 @@ async function judgeSender(a: Agg): Promise<SenderJudgment> {
 export type Recommendation = "protect" | "trash-old" | "trash-all" | "keep";
 
 export function recommend(p: { messages: number; unread: number; judgment: SenderJudgment | null; decision: SenderDecision; domain: string }, policy: PolicyConfig): { rec: Recommendation; reason: string } {
-  if (p.decision === "protect" || p.decision === "work" || p.decision === "family") return { rec: "protect", reason: "your decision" };
-  if (p.decision === "trash-old") return { rec: "trash-old", reason: "your decision" };
-  if (p.decision === "trash-all") return { rec: "trash-all", reason: "your decision" };
-  if (policy.senders.protected.includes(p.domain) || policy.senders.work.includes(p.domain) || policy.senders.family.includes(p.domain)) return { rec: "protect", reason: "listed in your policy" };
+  if (p.decision === "protect" || p.decision === "work" || p.decision === "family") return { rec: "protect", reason: "You decided this." };
+  if (p.decision === "trash-old") return { rec: "trash-old", reason: "You decided this." };
+  if (p.decision === "trash-all") return { rec: "trash-all", reason: "You decided this." };
+  if (policy.senders.protected.includes(p.domain) || policy.senders.work.includes(p.domain) || policy.senders.family.includes(p.domain)) return { rec: "protect", reason: "Your policy lists this sender." };
   const j = p.judgment;
-  if (!j) return { rec: "keep", reason: "not judged yet" };
+  if (!j) return { rec: "keep", reason: "Jev has not judged this sender yet." };
   const unreadRatio = p.messages ? p.unread / p.messages : 0;
-  if (j.human >= 0.6) return { rec: "protect", reason: `a person writes these (${Math.round(j.human * 100)}%)` };
-  if (j.transactional >= 0.6) return { rec: "protect", reason: `records worth keeping (${Math.round(j.transactional * 100)}%)` };
-  if (policy.categories.protected.includes(j.category as CategoryId)) return { rec: "protect", reason: `${j.category} is a protected category` };
-  if (j.safeToTrashOld >= 0.9 && unreadRatio >= 0.9 && p.messages >= 5) return { rec: "trash-all", reason: `you never open these (${Math.round(unreadRatio * 100)}% unread), disposable ${Math.round(j.safeToTrashOld * 100)}%` };
-  if (j.safeToTrashOld >= 0.75 && p.messages >= 3) return { rec: "trash-old", reason: `disposable after a month (${Math.round(j.safeToTrashOld * 100)}%), ${Math.round(unreadRatio * 100)}% unread` };
-  return { rec: "keep", reason: `keep value unclear (disposable ${Math.round(j.safeToTrashOld * 100)}%)` };
+  if (j.human >= 0.6) return { rec: "protect", reason: `Jev is ${Math.round(j.human * 100)}% sure a person writes these.` };
+  if (j.transactional >= 0.6) return { rec: "protect", reason: `Jev is ${Math.round(j.transactional * 100)}% sure these are records worth keeping.` };
+  if (policy.categories.protected.includes(j.category as CategoryId)) return { rec: "protect", reason: `${LABEL_BY_CATEGORY[j.category as CategoryId] ?? j.category} is a protected category.` };
+  if (j.safeToTrashOld >= 0.9 && unreadRatio >= 0.9 && p.messages >= 5) return { rec: "trash-all", reason: `You leave ${Math.round(unreadRatio * 100)}% unread, and Jev rates them ${Math.round(j.safeToTrashOld * 100)}% disposable.` };
+  if (j.safeToTrashOld >= 0.75 && p.messages >= 3) return { rec: "trash-old", reason: `Jev rates them ${Math.round(j.safeToTrashOld * 100)}% disposable after a month, and ${Math.round(unreadRatio * 100)}% are unread.` };
+  return { rec: "keep", reason: `Jev rates them ${Math.round(j.safeToTrashOld * 100)}% disposable, too low to suggest trash.` };
 }
 
 export async function senderOverview(userId: string, policy: PolicyConfig) {

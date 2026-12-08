@@ -64,8 +64,8 @@ function Reading({ c }: { c: CompiledQuery }) {
           <TonedMeter value={j.intents.count} label="Wants a count" tone="blue" width={60} />
         </div>
         <div className="text-muted">
-          <div className="font-bold text-ink">Then code</div>
-          <p className="m-0 mt-1 leading-snug">Words you typed always win over the model. Who spoke last in a thread is read from Gmail, not judged. Everything below 12% on the main signal is left out.</p>
+          <div className="font-bold text-ink">What code decides</div>
+          <p className="m-0 mt-1 leading-snug">Words you typed always win over the model. Gmail says who spoke last in a thread, so Jev never guesses it. Results below 12% on the main signal are left out.</p>
           {c.model ? <p className="m-0 mt-1">model {c.model}</p> : null}
         </div>
       </div>
@@ -164,7 +164,7 @@ export function SearchResults({ q }: { q: string }) {
 
   return (
     <div className="space-y-4">
-      {loading && !data ? <p className="flex items-center gap-2 text-sm text-muted"><Sparkles size={14} className="animate-pulse" aria-hidden="true" /> Compiling with Jev, searching Gmail, reading threads, ranking…</p> : null}
+      {loading && !data ? <p className="flex items-center gap-2 text-sm text-muted"><Sparkles size={14} className="animate-pulse" aria-hidden="true" /> Searching Gmail and ranking with Jev…</p> : null}
       {errorText ? <p className="card text-sm" style={{ borderColor: "var(--ink)" }}>{errorText}</p> : null}
       {data?.notice && !errorText ? <p className="card text-sm text-muted">{data.notice}</p> : null}
 
@@ -191,7 +191,7 @@ export function SearchResults({ q }: { q: string }) {
             ) : null}
             {n?.senders.length && (countMode || aggregate) ? (
               <div className="min-w-[260px] flex-1">
-                <div className="mb-1.5 text-[12px] text-muted">top senders in the {num(n.sampled)} read</div>
+                <div className="mb-1.5 text-[12px] text-muted">Top senders in the {num(n.sampled)} read</div>
                 <Bars rows={n.senders.slice(0, aggregate ? 8 : 5).map((s) => ({ label: s.domain, value: s.count }))} />
               </div>
             ) : n?.senders.length ? (
@@ -232,7 +232,7 @@ export function SearchResults({ q }: { q: string }) {
                 <button className="btn btn-sm" type="button" onClick={() => setRawMode(true)}>Edit</button>
                 {naming ? (
                   <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); void save(); }}>
-                    <input className="input" style={{ minHeight: 32, width: 220, fontSize: 12.5 }} value={name} onChange={(e) => setName(e.target.value)} placeholder="name this search" autoFocus />
+                    <input className="input" style={{ minHeight: 32, width: 220, fontSize: 12.5 }} value={name} onChange={(e) => setName(e.target.value)} placeholder="Name this search" autoFocus />
                     <button className="btn-primary btn-sm" type="submit" disabled={!name.trim()}>Save</button>
                     <button className="btn btn-sm" type="button" onClick={() => setNaming(false)}>Cancel</button>
                   </form>
@@ -250,24 +250,24 @@ export function SearchResults({ q }: { q: string }) {
       {results.length || (data?.results?.length && (onlyLikely || readFilter !== "all")) ? (
         <div className="card p-0">
           <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5">
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={allSelected} onChange={toggleAll} /> {selected.size ? `${selected.size} selected` : "select all"}</label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={allSelected} onChange={toggleAll} /> {selected.size ? `${selected.size} selected` : "Select all"}</label>
             <div className="flex flex-wrap items-center gap-1.5">
               <button className="btn btn-sm" disabled={!selected.size || loading} onClick={() => act("archive")}><Archive size={13} /> Archive</button>
-              <button className="btn btn-sm" disabled={!selected.size || loading} onClick={() => act("read")}><MailOpen size={13} /> Read</button>
+              <button className="btn btn-sm" disabled={!selected.size || loading} onClick={() => act("read")}><MailOpen size={13} /> Mark Read</button>
               <button className="btn btn-sm" disabled={!selected.size || loading} onClick={() => act("star")}><Star size={13} /> Star</button>
-              <button className="btn btn-sm" disabled={!selected.size || loading} onClick={() => act("inbox")}><Inbox size={13} /> Inbox</button>
+              <button className="btn btn-sm" disabled={!selected.size || loading} onClick={() => act("inbox")}><Inbox size={13} /> Move to Inbox</button>
               <span className="inline-flex items-center gap-1">
-                <input className="input" style={{ minHeight: 32, width: 150, padding: "2px 8px", fontSize: 12.5 }} placeholder="label name" value={labelName} onChange={(e) => setLabelName(e.target.value)} />
+                <input className="input" style={{ minHeight: 32, width: 150, padding: "2px 8px", fontSize: 12.5 }} placeholder="Label name" value={labelName} onChange={(e) => setLabelName(e.target.value)} />
                 <button className="btn btn-sm" disabled={!selected.size || loading || !labelName.trim()} onClick={() => act("label", labelName.trim())}><Tag size={13} /> Label</button>
               </span>
-              <ConfirmButton className="btn btn-sm" armedClassName="btn-primary btn-sm" disabled={!selected.size || loading} icon={<Trash2 size={13} aria-hidden="true" />} label="Trash" confirmLabel={`Trash ${selectedMessageIds.length} messages`} message="Gmail keeps them 30 days, undoable here." onConfirm={() => act("trash")} />
+              <ConfirmButton className="btn btn-sm" armedClassName="btn-primary btn-sm" disabled={!selected.size || loading} icon={<Trash2 size={13} aria-hidden="true" />} label="Trash" confirmLabel={`Trash ${selectedMessageIds.length} Messages`} message="Gmail keeps them in Trash for 30 days, and Undo brings them back." onConfirm={() => act("trash")} />
             </div>
             <div className="ml-auto flex flex-wrap items-center gap-2 text-xs text-muted">
               <span className="inline-flex overflow-hidden rounded-[4px] border border-line">
-                {(["all", "unread", "read"] as const).map((f) => <button key={f} type="button" className={`px-2 py-1 text-[12px] ${readFilter === f ? "bg-ink text-page" : "text-muted hover:text-ink"}`} onClick={() => setReadFilter(f)}>{f}</button>)}
+                {(["all", "unread", "read"] as const).map((f) => <button key={f} type="button" className={`px-2 py-1 text-[12px] ${readFilter === f ? "bg-ink text-page" : "text-muted hover:text-ink"}`} onClick={() => setReadFilter(f)}>{f[0].toUpperCase() + f.slice(1)}</button>)}
               </span>
-              {primary ? <label className="flex items-center gap-1.5"><input type="checkbox" checked={onlyLikely} onChange={(e) => setOnlyLikely(e.target.checked)} /> Only likely (≥70%)</label> : null}
-              {primary ? <button className="btn btn-sm" type="button" onClick={() => setSort(sort === "jev" ? "newest" : "jev")}><ArrowDownUp size={13} /> {sort === "jev" ? "by Jev" : "newest"}</button> : null}
+              {primary ? <label className="flex items-center gap-1.5"><input type="checkbox" checked={onlyLikely} onChange={(e) => setOnlyLikely(e.target.checked)} /> Only likely, 70% or more</label> : null}
+              {primary ? <button className="btn btn-sm" type="button" onClick={() => setSort(sort === "jev" ? "newest" : "jev")}><ArrowDownUp size={13} /> {sort === "jev" ? "By Jev" : "Newest"}</button> : null}
               {msg ? <span className="flex items-center gap-1"><Check size={13} /> {msg}</span> : null}
               {lastRun ? <button className="btn btn-sm" onClick={undo}><Undo2 size={13} /> Undo</button> : null}
             </div>
@@ -279,13 +279,13 @@ export function SearchResults({ q }: { q: string }) {
               const order = primary ? [primary, ...SIGNAL_ORDER.filter((k) => k !== primary)] : SIGNAL_ORDER;
               return (
                 <li key={r.threadId} className={`grid grid-cols-[20px_34px_minmax(0,1fr)_auto] gap-x-3 px-4 py-3.5 ${selected.has(r.threadId) ? "bg-surface" : ""}`}>
-                  <input type="checkbox" className="mt-2" checked={selected.has(r.threadId)} onChange={() => toggle(r.threadId)} aria-label={`select ${i + 1}`} />
+                  <input type="checkbox" className="mt-2" checked={selected.has(r.threadId)} onChange={() => toggle(r.threadId)} aria-label={`Select result ${i + 1}`} />
                   <SenderMark from={r.from} />
                   <div className="min-w-0">
                     <div className="flex min-w-0 items-baseline gap-2">
                       <span className={`truncate text-[14px] ${r.unread ? "font-bold" : "font-medium"}`}>{s.name}</span>
                       <span className="truncate text-[12px] text-muted">{s.domain}</span>
-                      {r.latestUnread ? <TonedChip tone="blue" className="py-0">{r.unread > 1 ? `${r.unread} unread` : "unread"}</TonedChip> : <span className="chip py-0">Read</span>}
+                      {r.latestUnread ? <TonedChip tone="blue" className="py-0">{r.unread > 1 ? `${r.unread} unread` : "Unread"}</TonedChip> : <span className="chip py-0">Read</span>}
                     </div>
                     <div className={`truncate text-[14.5px] ${r.unread ? "font-bold" : ""}`}>{mask(r.subject)}</div>
                     <div className="truncate text-[13px] text-muted">{mask(r.snippet)}</div>
@@ -308,7 +308,7 @@ export function SearchResults({ q }: { q: string }) {
                 </li>
               );
             })}
-            {!results.length ? <li className="px-4 py-3 text-sm text-muted">Nothing matches these filters. Widen “only likely” or the read filter to see the rest.</li> : null}
+            {!results.length ? <li className="px-4 py-3 text-sm text-muted">Nothing matches these filters. Turn off Only likely, or set the read filter to All.</li> : null}
           </ol>
         </div>
       ) : data && !errorText && !loading ? <p className="card text-sm text-muted">Nothing matched. Loosen the question, or edit the Gmail query.</p> : null}
