@@ -84,25 +84,27 @@
   /* The one word not set in Camber: "Gmail", in Google's own typeface, beside its four-color M. */
   .gmail-word { font-family: var(--font-google-sans), "Google Sans", "Product Sans", system-ui, sans-serif; font-weight: 560; letter-spacing: -0.005em; }
   /*
-   * The hero's "sorted" sorts itself (src/components/landing/SortedWord.tsx). It first paints as "tedsor". After a beat
-   * "sor" dims and glides left behind "ted" while "ted" glides right, both on one spring, and "sor" is back to full ink
-   * as it lands. Each letter carries its offset from its place at the start (--from, in em). The markup paints "sor"
-   * first, so it passes behind.
+   * The hero's "sorted" sorts itself (src/components/landing/SortedWord.tsx). It first paints as "otsdre". After a beat
+   * the letters bound right rise a lane and the letters bound left drop one, the lanes glide on one spring until every
+   * letter stands over its place, and the letters close into the line from left to right. Each letter carries its
+   * offset from its place at the start (--from, in em) and its turn to close (--i). A lane sits .34em off the line,
+   * which clears an x-height letter in the other lane by .12em.
    */
   .sort-word { position: relative; display: inline-block; }
-  .sort-word > span { display: inline-block; animation: sort-glide 600ms var(--ease-spring) 510ms both; }
-  .sort-word > [data-back] { animation: sort-glide 600ms var(--ease-spring) 510ms both, sort-recede 570ms 450ms both; }
-  .sort-word[data-still] > span, .sort-word[data-still] > [data-back] { animation: none; }
-  @keyframes sort-glide { from { transform: translateX(var(--from)); } }
-  @keyframes sort-recede {
-    0% { opacity: 1; animation-timing-function: var(--ease-out); }
-    20%, 53% { opacity: .2; animation-timing-function: var(--ease-in-out); }
-    100% { opacity: 1; }
+  .sort-word > span {
+    --lane: .34em;
+    display: inline-block;
+    animation: sort-part 120ms var(--ease-out) 450ms both, sort-glide 520ms var(--ease-spring) 510ms both, sort-close 280ms var(--ease-spring) calc(760ms + var(--i) * 30ms) forwards;
   }
+  .sort-word > [data-up] { --lane: -.34em; }
+  .sort-word[data-still] > span { animation: none; }
+  @keyframes sort-part { to { translate: 0 var(--lane); } }
+  @keyframes sort-glide { from { transform: translateX(var(--from)); } }
+  @keyframes sort-close { from { translate: 0 var(--lane); } to { translate: none; } }
   /* The steel (src/components/landing/metal.ts): a canvas over the word whose light blends with the ink under it. */
   .sort-metal { position: absolute; left: -.08em; top: -.08em; width: calc(100% + .16em); height: calc(100% + .16em); pointer-events: none; mix-blend-mode: var(--metal-blend); }
   @media (prefers-reduced-motion: reduce) {
-    .sort-word > span, .sort-word > [data-back] { animation: none; }
+    .sort-word > span { animation: none; }
     /* Without the pass, the steel fades in at rest. */
     .sort-metal { opacity: 0; transition: opacity 400ms var(--ease-out); }
     .sort-metal[data-cast] { opacity: 1; }
