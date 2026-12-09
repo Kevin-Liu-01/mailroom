@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://mailroom.kevinliu.studio/og.png" alt="Your Gmail stays sorted. Letters ride a belt into the Jev sorter and drop into labeled buckets." width="100%">
+  <img src="https://mailroom.kevinliu.studio/og.png" alt="Your Gmail, now sorted. Letters ride a belt into the Jev sorter and drop into labeled buckets." width="100%">
 </p>
 
 # Mailroom

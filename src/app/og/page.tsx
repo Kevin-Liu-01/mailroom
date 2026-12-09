@@ -26,9 +26,9 @@ export default function OgPage() {
         <h1 className="absolute m-0 font-semibold" style={{ left: 66, top: 150, fontSize: 84, lineHeight: 0.98, letterSpacing: "0.005em", whiteSpace: "nowrap" }}>
           Your
           <br />
-          <GmailMark className="mr-[.14em] inline-block h-[.84em] w-[.84em] align-[-.08em]" /><span className="gmail-word">Gmail</span>
+          <GmailMark className="mr-[.14em] inline-block h-[.84em] w-[.84em] align-[-.08em]" /><span className="gmail-word">Gmail</span>,
           <br />
-          stays sorted.
+          now sorted.
         </h1>
         <p className="absolute m-0 text-muted" style={{ left: 72, top: 474, width: 470, fontSize: 23, lineHeight: 1.3 }}>
           Rules sort most mail for free, and Jev judges the rest for cents.

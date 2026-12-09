@@ -41,8 +41,8 @@ export const metadata: Metadata = {
   verification: { google: "3rhZfQGUOEb4MxiPhacvNbcB513B-hB2IxA-UPef4TY" },
   description: "Mailroom sorts your Gmail with rules you can read and AI judgments that cost cents. Every run previews first and can be undone.",
   metadataBase: new URL(url),
-  openGraph: { title: "Mailroom", description: "Mailroom sorts your Gmail with rules you can read. Every run previews first and can be undone.", url, siteName: "Mailroom", images: [{ url: "/og.png", width: 1200, height: 630, alt: "Your Gmail stays sorted. Letters ride a belt into the Jev sorter and drop into labeled buckets." }] },
-  twitter: { card: "summary_large_image", title: "Mailroom", description: "Your Gmail stays sorted.", images: ["/og.png"] },
+  openGraph: { title: "Mailroom", description: "Mailroom sorts your Gmail with rules you can read. Every run previews first and can be undone.", url, siteName: "Mailroom", images: [{ url: "/og.png", width: 1200, height: 630, alt: "Your Gmail, now sorted. Letters ride a belt into the Jev sorter and drop into labeled buckets." }] },
+  twitter: { card: "summary_large_image", title: "Mailroom", description: "Your Gmail, now sorted.", images: ["/og.png"] },
 };
 
 const themeInit = `try{var t=localStorage.getItem('mailroom-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}`;
