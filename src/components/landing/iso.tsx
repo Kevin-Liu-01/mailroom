@@ -189,14 +189,18 @@ export function Socket({ at }: { at: Pt }) {
   );
 }
 
+/** A plate's size: its stenciled text plus a margin at each end, and 1.65 times the type size tall. */
+export function plateSize(text: string, size = 12) {
+  const track = size * 0.117;
+  return { w: Math.round(monoWidth(text, size, track) + size * 1.7), h: Math.round(size * 1.65), track };
+}
+
 /**
  * An upright plate, centered on (x, y): the name of a bin, a label or a rule, stenciled. Ink plates name things;
  * paper plates add a note to the ink plate above them.
  */
 export function Plate({ x, y, text, tone = "ink", size = 12 }: { x: number; y: number; text: string; tone?: "ink" | "paper"; size?: number }) {
-  const track = size * 0.117;
-  const w = Math.round(monoWidth(text, size, track) + size * 1.7);
-  const h = Math.round(size * 1.65);
+  const { w, h, track } = plateSize(text, size);
   const ink_ = tone === "ink";
   return (
     <g transform={`translate(${r(x)} ${r(y)})`}>
@@ -204,6 +208,38 @@ export function Plate({ x, y, text, tone = "ink", size = 12 }: { x: number; y: n
       <text x={0} y={size * 0.36} textAnchor="middle" style={{ ...svgText, fill: ink_ ? "var(--page)" : "var(--ink)", fontSize: size, letterSpacing: track }}>{text}</text>
     </g>
   );
+}
+
+/** What a thing is called where it stands: its name on an ink plate, and a paper tag under it when it has one. */
+export type Sign = { at: Pt; text: string; tag?: string };
+const TAG_SIZE = 10;
+const signRows = ({ text, tag }: Sign) => ({ name: tag ? -11 : 0, tag: 10, pivot: tag ? 10 : 0, nameSize: plateSize(text), tagSize: tag ? plateSize(tag, TAG_SIZE) : null });
+
+/**
+ * A sign, centered on `at`. `grow` draws it larger, plate, type and edge alike, for a drawing shown so small that its
+ * signs would not read. It grows about its bottom row, so a tag stays where it hangs and its name rises above it,
+ * away from any sign below.
+ */
+export function NamePlate({ at, text, tag, grow = 1 }: Sign & { grow?: number }) {
+  const rows = signRows({ at, text, tag });
+  const [x, y] = grow === 1 ? at : [0, -rows.pivot];
+  const sign = (
+    <g>
+      <Plate x={x} y={y + rows.name} text={text} />
+      {tag ? <Plate x={x} y={y + rows.tag} text={tag} tone="paper" size={TAG_SIZE} /> : null}
+    </g>
+  );
+  return grow === 1 ? sign : <g transform={`translate(${r(at[0])} ${r(at[1] + rows.pivot)}) scale(${grow})`}>{sign}</g>;
+}
+
+/** The top left and bottom right corners of a sign drawn at `grow`. */
+export function signCorners(sign: Sign, grow = 1): Pt[] {
+  const { name, tag, pivot, nameSize, tagSize } = signRows(sign);
+  const half = (Math.max(nameSize.w, tagSize?.w ?? 0) / 2) * grow;
+  const top = name - nameSize.h / 2;
+  const bottom = tagSize ? tag + tagSize.h / 2 : nameSize.h / 2;
+  const [x, y] = [sign.at[0], sign.at[1] + pivot];
+  return [[x - half, y + (top - pivot) * grow], [x + half, y + (bottom - pivot) * grow]];
 }
 
 /** A flat envelope lying on the plane at height z, with its flap drawn on the top face. `mark` is drawn on that face too, in plane-local coordinates (x along u, y along v). */

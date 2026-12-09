@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { IsoBox, Plate, Stamp, StandingLetter, ink, iso, path, plane, poly, type Pt } from "./iso";
+import { IsoBox, NamePlate, Stamp, StandingLetter, ink, iso, path, plane, poly, type Pt } from "./iso";
 import type { BrandId } from "./Brand";
 
 /*
@@ -25,6 +25,11 @@ export type BinProps = {
   plateAt?: "face" | "above" | "none";
 };
 
+/** Where a bin's name plate stands: on the middle of its near right face, or above the bin. */
+export function binPlateAt({ cu, cv, half = 38, h = 52, plateAt = "face" }: Pick<BinProps, "cu" | "cv" | "half" | "h"> & { plateAt?: "face" | "above" }): Pt {
+  return plateAt === "face" ? iso(cu + half, cv, h / 2 + 2) : iso(cu, cv, h + 34);
+}
+
 /** An open bin with letters standing in it, stamped with their senders' marks, and its name on an ink plate. */
 export function Bin({ cu, cv, half = 38, h = 52, brands = [], trash = false, prefix, label, tag, plateAt = "face" }: BinProps) {
   const RIM = 4;
@@ -33,7 +38,7 @@ export function Bin({ cu, cv, half = 38, h = 52, brands = [], trash = false, pre
   const wallFillR = trash ? `url(#${prefix}-hatch)` : ink(24, "var(--panel)");
   const span = 2 * half - 2 * RIM;
   const letters = brands.map((brand, k) => ({ brand, u: u0 + RIM + 5 + k * 10, v: v0 + RIM + 12 + k * 8, w: span - 14 - k * 10, h: h + 5 + (k % 2) * 4 - k }));
-  const plate = label && plateAt !== "none" ? (plateAt === "face" ? iso(u1, cv, h / 2 + 2) : iso(cu, cv, h + 34)) : null;
+  const plate = label && plateAt !== "none" ? binPlateAt({ cu, cv, half, h, plateAt }) : null;
   return (
     <g>
       <polygon points={poly([iso(u0 + 6, v0 + 6), iso(u1 + 13, v0 + 6), iso(u1 + 13, v1 + 13), iso(u0 + 6, v1 + 13)])} style={{ fill: ink(12) }} />
@@ -47,12 +52,7 @@ export function Bin({ cu, cv, half = 38, h = 52, brands = [], trash = false, pre
         d={`${path([iso(u0, v0, h), iso(u1, v0, h), iso(u1, v1, h), iso(u0, v1, h)])} Z ${path([iso(u0 + RIM, v0 + RIM, h), iso(u1 - RIM, v0 + RIM, h), iso(u1 - RIM, v1 - RIM, h), iso(u0 + RIM, v1 - RIM, h)])} Z`}
         fillRule="evenodd" style={{ fill: "var(--panel)", stroke: ink(85) }} {...edge()}
       />
-      {plate ? (
-        <g>
-          <Plate x={plate[0]} y={plate[1] - (tag ? 11 : 0)} text={label!} />
-          {tag ? <Plate x={plate[0]} y={plate[1] + 10} text={tag} tone="paper" size={10} /> : null}
-        </g>
-      ) : null}
+      {plate ? <NamePlate at={plate} text={label!} tag={tag} /> : null}
     </g>
   );
 }
