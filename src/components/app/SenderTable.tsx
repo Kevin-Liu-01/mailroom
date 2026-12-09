@@ -4,7 +4,7 @@ import { ConfirmButton } from "@/components/Confirm";
 import { Bars } from "@/components/app/Bits";
 import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Check, RefreshCw } from "lucide-react";
+import { Check, ExternalLink, RefreshCw, Shield, Trash2, Undo2, UserRound } from "lucide-react";
 import type { SenderDecision, SenderJudgment } from "@/db/schema";
 import { num, pct, usd, when } from "@/lib/format";
 import { CATEGORIES } from "@/lib/policy/schema";
@@ -88,7 +88,7 @@ export function SenderTable({ rows, mode }: { rows: SenderRow[]; mode: "trash" |
         <input className="input h-8 text-[13.5px] sm:ml-auto sm:w-[260px]" placeholder="Filter senders" aria-label="Filter senders" value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
       {mode === "trash" ? <p className="text-[14px] text-muted">The recommended senders sent <span className="font-mono text-ink">{num(reclaimable)}</span> messages. Nothing changes until you pick an action.</p> : null}
-      <div className="flex min-h-8 flex-wrap items-center gap-3 text-[14px]">{msg ? <span className="flex items-center gap-1.5"><Check size={14} aria-hidden="true" /> {msg}</span> : null}{lastRun ? <button className="btn btn-sm" onClick={undo}>Undo</button> : null}</div>
+      <div className="flex min-h-8 flex-wrap items-center gap-3 text-[14px]">{msg ? <span className="flex items-center gap-1.5"><Check size={14} aria-hidden="true" /> {msg}</span> : null}{lastRun ? <button className="btn btn-sm" onClick={undo}><Undo2 size={14} aria-hidden="true" />Undo</button> : null}</div>
       <div className="panel-flush overflow-x-auto">
         <table className="table table--stack">
           <thead><tr><th>Sender</th><th className="text-right">Messages</th><th>Unread</th><th>Jev</th><th>Recommendation</th><th></th></tr></thead>
@@ -125,16 +125,16 @@ export function SenderTable({ rows, mode }: { rows: SenderRow[]; mode: "trash" |
                   </td>
                   <td className="md:min-w-[300px] md:text-right">
                     <div className="flex flex-wrap gap-1.5 md:justify-end">
-                      <button className="btn btn-sm" disabled={busy !== null} title="Never trash or archive this sender" onClick={() => decide(r.domain, "protect")}>Protect</button>
-                      <ConfirmButton className="btn btn-sm" armedClassName="btn-primary btn-sm" disabled={busy !== null} label="Trash Older" confirmLabel="Trash Older Than 30 Days" onConfirm={() => decide(r.domain, "trash-old", true)} />
-                      <ConfirmButton className="btn btn-sm btn-danger" armedClassName="btn-danger btn-sm" disabled={busy !== null} label="Trash All" confirmLabel="Trash All from This Sender" onConfirm={() => decide(r.domain, "trash-all", true)} />
-                      {mode === "all" ? <button className="btn btn-sm" disabled={busy !== null} title="Mark as a person, which labels their mail Personal and keeps it important" onClick={() => decide(r.domain, "family")}>Person</button> : null}
+                      <button className="btn btn-sm" disabled={busy !== null} title="Never trash or archive this sender" onClick={() => decide(r.domain, "protect")}><Shield size={14} aria-hidden="true" />Protect</button>
+                      <ConfirmButton className="btn btn-sm" armedClassName="btn-primary btn-sm" disabled={busy !== null} icon={<Trash2 size={14} aria-hidden="true" />} label="Trash Older" confirmLabel="Trash Older Than 30 Days" onConfirm={() => decide(r.domain, "trash-old", true)} />
+                      <ConfirmButton className="btn btn-sm btn-danger" armedClassName="btn-danger btn-sm" disabled={busy !== null} icon={<Trash2 size={14} aria-hidden="true" />} label="Trash All" confirmLabel="Trash All from This Sender" onConfirm={() => decide(r.domain, "trash-all", true)} />
+                      {mode === "all" ? <button className="btn btn-sm" disabled={busy !== null} title="Mark as a person, which labels their mail Personal and keeps it important" onClick={() => decide(r.domain, "family")}><UserRound size={14} aria-hidden="true" />Person</button> : null}
                       <select className="input h-8 w-auto py-0 text-[13px]" value="" disabled={busy !== null} aria-label={`File ${r.domain} as`} title="File this sender's mail with a Gmail filter"
                         onChange={(e) => void fileAs(r.domain, e.target.value)}>
                         <option value="">File as…</option>
                         {CATS.map((c) => <option key={c.id} value={c.id}>{c.label}{r.judgment?.category === c.id ? " · Jev" : ""}</option>)}
                       </select>
-                      {unsub ? <a className="btn btn-sm" href={unsub} target="_blank" rel="noreferrer" title="Open the sender's unsubscribe page. Mailroom never unsubscribes for you.">Unsubscribe Page <ArrowUpRight size={13} aria-hidden="true" /></a> : null}
+                      {unsub ? <a className="btn btn-sm" href={unsub} target="_blank" rel="noreferrer" title="Open the sender's unsubscribe page. Mailroom never unsubscribes for you.">Unsubscribe Page <ExternalLink size={14} aria-hidden="true" /></a> : null}
                     </div>
                   </td>
                 </tr>
@@ -162,7 +162,7 @@ export function ScanButton({ label = "Scan Senders" }: { label?: string }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       {msg ? <span className="text-[14px] text-muted">{msg}</span> : null}
-      <button className="btn-primary" disabled={busy} onClick={scan}>{busy ? <RefreshCw size={15} className="animate-spin" aria-hidden="true" /> : null}{busy ? "Scanning the Last 90 Days…" : label}</button>
+      <button className="btn-primary" disabled={busy} onClick={scan}><RefreshCw size={16} className={busy ? "animate-spin" : ""} aria-hidden="true" />{busy ? "Scanning the Last 90 Days…" : label}</button>
     </div>
   );
 }

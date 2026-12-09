@@ -2,7 +2,7 @@
 import { useMask } from "@/components/app/Privacy";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ChevronDown, Loader2 } from "lucide-react";
+import { ArrowRight, ChevronDown, Filter, Loader2, RefreshCw, Shuffle } from "lucide-react";
 import { ConfirmButton } from "@/components/Confirm";
 import { num } from "@/lib/format";
 
@@ -62,21 +62,24 @@ export function FiltersCard({ refreshKey, onPolicyChanged }: { refreshKey: numbe
 
   if (!status) return <section className="panel flex items-center gap-2 text-[15px] text-muted"><Loader2 size={15} className="animate-spin" aria-hidden="true" /> Reading your Gmail filters…</section>;
   if (status.error) return <section className="panel text-[15px] text-muted">{status.error}</section>;
-  if (!status.manage) return <section className="panel space-y-1.5"><h2 className="text-[18px] leading-tight">Gmail filters</h2><p className="text-[14px] text-muted">Mailroom is not managing your Gmail filters. Turn management on in Filing to apply your saved routes.</p></section>;
+  if (!status.manage) return <section className="panel flex items-center gap-3"><span className="tile" aria-hidden="true"><Filter size={20} strokeWidth={2.2} aria-hidden="true" /></span><div className="min-w-0 space-y-1.5"><h2 className="text-[18px] leading-tight">Gmail filters</h2><p className="text-[14px] text-muted">Mailroom is not managing your Gmail filters. Turn management on in Filing to apply your saved routes.</p></div></section>;
   const drift = status.toCreate + status.toRemove;
   const planTotal = plan ? plan.added.reduce((a, b) => a + b.messages, 0) + plan.removed.reduce((a, b) => a + b.messages, 0) : 0;
 
   return (
     <section className="panel space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="text-[18px] leading-tight">Gmail filters</h2>
-          <p className="mt-1.5 text-[14px] text-muted">
-            {drift ? `${num(status.managed)} of ${num(status.wanted)} in place · ${status.toCreate} to create, ${status.toRemove} to remove` : `All ${num(status.wanted)} in place`}
-            {status.kept.length ? ` · ${status.kept.length} of yours left alone` : ""}
-          </p>
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="tile" aria-hidden="true"><Filter size={20} strokeWidth={2.2} aria-hidden="true" /></span>
+          <div className="min-w-0">
+            <h2 className="text-[18px] leading-tight">Gmail filters</h2>
+            <p className="mt-1.5 text-[14px] text-muted">
+              {drift ? `${num(status.managed)} of ${num(status.wanted)} in place · ${status.toCreate} to create, ${status.toRemove} to remove` : `All ${num(status.wanted)} in place`}
+              {status.kept.length ? ` · ${status.kept.length} of yours left alone` : ""}
+            </p>
+          </div>
         </div>
-        {drift ? <button type="button" className="btn btn-sm" disabled={busy !== null} onClick={sync}>{busy === "sync" ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : null} Sync Now</button> : null}
+        {drift ? <button type="button" className="btn btn-sm" disabled={busy !== null} onClick={sync}>{busy === "sync" ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <RefreshCw size={14} aria-hidden="true" />} Sync Now</button> : null}
       </div>
 
       {status.adoptable.length ? (
@@ -86,7 +89,7 @@ export function FiltersCard({ refreshKey, onPolicyChanged }: { refreshKey: numbe
           <ul className="list-none space-y-1 p-0 text-[14px]">
             {status.adoptable.map((a) => <li key={a.id} className="flex flex-wrap gap-x-2"><span className="font-medium">{a.labels.filter((l) => !/^[A-Z_]+$/.test(l)).join(", ")}</span><span className="min-w-0 truncate font-mono text-[12.5px] text-muted">{mask(preview(a.senders))}</span></li>)}
           </ul>
-          <ConfirmButton className="btn-primary btn-sm" armedClassName="btn-danger btn-sm" label={`Adopt ${status.adoptable.length} Filters`} confirmLabel="Adopt Them" message="Mailroom creates its filters before it removes these. One Undo puts everything back." onConfirm={adopt} busy={busy === "adopt"} busyLabel="Adopting…" disabled={busy !== null} />
+          <ConfirmButton className="btn-primary btn-sm" armedClassName="btn-danger btn-sm" label={`Adopt ${status.adoptable.length} Filters`} confirmLabel="Adopt Them" message="Mailroom creates its filters before it removes these. One Undo puts everything back." onConfirm={adopt} busy={busy === "adopt"} busyLabel="Adopting…" disabled={busy !== null} icon={<Shuffle size={14} aria-hidden="true" />} />
         </div>
       ) : null}
 
@@ -138,7 +141,7 @@ export function FiltersCard({ refreshKey, onPolicyChanged }: { refreshKey: numbe
 
       {msg ? (
         <p className="flex flex-wrap items-center gap-2 text-[14px]">{msg.text}
-          {msg.runId ? <Link href={`/app/runs/${msg.runId}`} className="underline">Receipt</Link> : null}
+          {msg.runId ? <Link href={`/app/runs/${msg.runId}`} className="inline-flex items-center gap-1 underline">Receipt <ArrowRight size={14} aria-hidden="true" /></Link> : null}
         </p>
       ) : null}
     </section>

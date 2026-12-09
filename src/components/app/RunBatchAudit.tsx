@@ -1,7 +1,7 @@
 "use client";
 import { useMask } from "@/components/app/Privacy";
 import { useMemo, useRef, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2, Sparkles, Undo2 } from "lucide-react";
 import { Meter, SenderMark } from "@/components/app/Bits";
 import { num, when } from "@/lib/format";
 import type { RuleKind, Verdict } from "@/lib/ai/grade";
@@ -79,8 +79,8 @@ export function RunBatchAudit({ runId, batchId, total, kind }: { runId: string; 
         </div>
         <div className="flex items-center gap-2">
           {running ? <button type="button" className="btn btn-sm" onClick={() => { stop.current = true; }}><Loader2 size={13} className="animate-spin" aria-hidden="true" /> Stop Grading</button>
-            : !done ? <button type="button" className="btn btn-sm" onClick={grade}>{graded ? "Keep Grading" : "Grade with Jev"}</button>
-            : <span className="text-[14px] text-muted">All graded · Jev <span className="font-mono">{usd(cost)}</span></span>}
+            : !done ? <button type="button" className="btn btn-sm" onClick={grade}><Sparkles size={14} aria-hidden="true" />{graded ? "Keep Grading" : "Grade with Jev"}</button>
+            : <span className="inline-flex items-center gap-1.5 text-[14px] text-muted"><CheckCircle2 size={14} aria-hidden="true" />All graded · Jev <span className="font-mono">{usd(cost)}</span></span>}
         </div>
       </div>
       {error ? <p className="text-[14px] text-muted">{error}</p> : null}
@@ -102,7 +102,7 @@ export function RunBatchAudit({ runId, batchId, total, kind }: { runId: string; 
           </ul>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <button type="button" className="btn btn-sm" disabled={restoring || ![...selected].some((id) => !restored.has(id))} onClick={restore}>
-              {restoring ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : null} {restoreWord} <span className="font-mono">{num([...selected].filter((id) => !restored.has(id)).length)}</span>
+              {restoring ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Undo2 size={14} aria-hidden="true" />} {restoreWord} <span className="font-mono">{num([...selected].filter((id) => !restored.has(id)).length)}</span>
             </button>
             <span className="text-[13px] text-muted">Disagreements come preselected, and everything else stays as the run left it.</span>
           </div>

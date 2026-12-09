@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { LayoutDashboard, Search, SlidersHorizontal, Trash2, Users, type LucideIcon } from "lucide-react";
 
-type Item = { href: string; label: string; exact?: boolean };
+type Item = { href: string; label: string; exact?: boolean; icon?: LucideIcon };
 
 const LANDING: Item[] = [
   { href: "/#how", label: "How It Works" },
@@ -13,11 +14,11 @@ const LANDING: Item[] = [
 ];
 // Runs live under Overview.
 const APP: Item[] = [
-  { href: "/app", label: "Overview", exact: true },
-  { href: "/app/search", label: "Search" },
-  { href: "/app/trash", label: "What to Trash" },
-  { href: "/app/senders", label: "Senders" },
-  { href: "/app/policy", label: "Policy" },
+  { href: "/app", label: "Overview", exact: true, icon: LayoutDashboard },
+  { href: "/app/search", label: "Search", icon: Search },
+  { href: "/app/trash", label: "What to Trash", icon: Trash2 },
+  { href: "/app/senders", label: "Senders", icon: Users },
+  { href: "/app/policy", label: "Policy", icon: SlidersHorizontal },
 ];
 
 const inApp = (pathname: string) => pathname === "/app" || pathname.startsWith("/app/");
@@ -40,7 +41,7 @@ export function SiteNav({ row = false }: { row?: boolean }) {
   return (
     <nav aria-label={app ? "Dashboard" : "Sections"} className={row ? "column flex gap-1 overflow-x-auto pb-2 lg:hidden" : "hidden items-center gap-1 lg:flex"}>
       {items.map((item) => (
-        <Link key={item.href} href={item.href} aria-current={current(item, pathname) ? "page" : undefined} className="tab shrink-0">{item.label}</Link>
+        <Link key={item.href} href={item.href} aria-current={current(item, pathname) ? "page" : undefined} className="tab shrink-0">{item.icon ? <item.icon size={16} aria-hidden="true" /> : null}{item.label}</Link>
       ))}
     </nav>
   );

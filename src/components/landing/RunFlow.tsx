@@ -1,6 +1,6 @@
 import { Fragment, type ComponentType } from "react";
-import { Undo2 } from "lucide-react";
-import { COS, SIN, Connector, Envelope, IsoBox, Port, Stamp, Wire, ink, iso, path, plane, svgText } from "./iso";
+import { Funnel, ScrollText, Stamp as StampIcon, Undo2, type LucideIcon } from "lucide-react";
+import { COS, SIN, Connector, Envelope, IsoBox, Patterns, Port, Stamp, Wire, ink, iso, path, plane, svgText } from "./iso";
 import { BRANDS, type BrandId } from "./Brand";
 
 /*
@@ -52,6 +52,7 @@ function RulesTile() {
         <IsoBox u0={-26} v0={-16} u1={26} v1={16} h={12} shadow>
           <g transform={plane(-23, -13, 12)}>
             <rect width={46} height={26} style={{ fill: ink(78, "var(--panel)") }} />
+            <rect width={46} height={26} fill="url(#flow-rules-dots)" opacity={0.35} />
           </g>
           <Envelope u={-17} v={-9} z={12} w={26} d={17} />
           <Envelope u={-9} v={-4} z={15} w={26} d={17} />
@@ -179,12 +180,12 @@ function ReceiptTile() {
   );
 }
 
-type Stage = { title: string; caption: string; art: ComponentType };
+type Stage = { id: string; title: string; caption: string; icon: LucideIcon; art: ComponentType };
 
 const STAGES: Stage[] = [
-  { title: "Rules", caption: "Free Gmail searches label mail as it arrives.", art: RulesTile },
-  { title: "Jev", caption: "Jev answers five typed questions from each email's metadata.", art: JudgeTile },
-  { title: "Receipt", caption: "Mailroom records every change, and one click undoes it.", art: ReceiptTile },
+  { id: "rules", title: "Rules", caption: "Free Gmail searches label mail as it arrives.", icon: Funnel, art: RulesTile },
+  { id: "jev", title: "Jev", caption: "Jev answers five typed questions from each email's metadata.", icon: StampIcon, art: JudgeTile },
+  { id: "receipt", title: "Receipt", caption: "Mailroom records every change, and one click undoes it.", icon: ScrollText, art: ReceiptTile },
 ];
 const LINKS = ["Primary mail no rule placed", "Answers past your thresholds"];
 
@@ -192,12 +193,12 @@ export function RunFlow() {
   return (
     <div className="panel grid gap-2 lg:grid-cols-[minmax(0,1fr)_120px_minmax(0,1fr)_120px_minmax(0,1fr)] lg:gap-0 lg:p-8">
       {STAGES.map((s, i) => (
-        <Fragment key={s.title}>
+        <Fragment key={s.id}>
           {i > 0 ? <Connector label={LINKS[i - 1]} across /> : null}
           <div className="grid min-w-0 items-center gap-x-8 gap-y-4 sm:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:block">
-            <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" aria-hidden="true"><s.art /></svg>
+            <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" aria-hidden="true"><Patterns prefix={`flow-${s.id}`} /><s.art /></svg>
             <div className="lg:mt-6">
-              <h3 className="m-0 text-[20px] font-semibold leading-tight">{s.title}</h3>
+              <h3 className="m-0 flex items-center gap-3 text-[20px] font-semibold leading-tight"><span className="tile tile--sm" aria-hidden="true"><s.icon size={16} /></span>{s.title}</h3>
               <p className="m-0 mt-1.5 max-w-[36ch] text-[15px] leading-snug text-muted">{s.caption}</p>
             </div>
           </div>

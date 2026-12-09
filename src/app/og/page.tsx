@@ -17,6 +17,7 @@ export default function OgPage() {
         className="relative shrink-0 overflow-hidden"
         style={{ width: 1200, minWidth: 1200, height: 630, background: "var(--page)", color: "var(--ink)", outline: "4px solid #ff00ff", outlineOffset: 0, ...DARK }}
       >
+        <div className="dither" aria-hidden="true" />
         {/* left: the name, a three-line headline, one line of lede, the address */}
         <div className="absolute flex items-center gap-3" style={{ left: 72, top: 58 }}>
           <BrandMark size={34} />

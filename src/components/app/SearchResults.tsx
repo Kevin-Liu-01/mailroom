@@ -5,7 +5,7 @@ import { ConfirmButton } from "@/components/Confirm";
 import { Bars, Meter, SenderMark } from "@/components/app/Bits";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { Archive, ArrowDownUp, Bookmark, Check, ChevronDown, ExternalLink, Inbox, MailOpen, Sparkles, Star, Tag, Trash2, Undo2 } from "lucide-react";
 import type { CompiledQuery } from "@/lib/search/compile";
 import type { Signals } from "@/lib/search/rerank";
 import { num, pct, usd, when } from "@/lib/format";
@@ -36,7 +36,7 @@ function Reading({ c }: { c: CompiledQuery }) {
   return (
     <details className="group border-t border-line pt-4">
       <summary className="flex cursor-pointer list-none items-center gap-2 text-[14px] text-muted hover:text-ink">
-        How Jev read it <ChevronDown size={15} className="transition-transform group-open:rotate-180" aria-hidden="true" />
+        <Sparkles size={15} aria-hidden="true" />How Jev read it <ChevronDown size={15} className="transition-transform group-open:rotate-180" aria-hidden="true" />
       </summary>
       <div className="mt-5 grid grid-cols-1 gap-x-10 gap-y-7 text-[14px] sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,1.2fr)_minmax(0,1fr)]">
         <div className="min-w-0">
@@ -162,7 +162,7 @@ export function SearchResults({ q }: { q: string }) {
 
   return (
     <div className="space-y-4">
-      {loading && !data ? <p className="text-[15px] text-muted">Searching Gmail and ranking with Jev…</p> : null}
+      {loading && !data ? <p className="flex items-center gap-2 text-[15px] text-muted"><Sparkles size={15} className="animate-pulse" aria-hidden="true" />Searching Gmail and ranking with Jev…</p> : null}
       {errorText ? <p className="panel text-[15px] font-semibold">{errorText}</p> : null}
       {data?.notice && !errorText ? <p className="panel text-[15px] text-muted">{data.notice}</p> : null}
 
@@ -238,7 +238,7 @@ export function SearchResults({ q }: { q: string }) {
                     <button className="btn btn-sm" type="button" onClick={() => setNaming(false)}>Cancel</button>
                   </form>
                 ) : (
-                  <button className="btn btn-sm" type="button" onClick={() => { setName(q.slice(0, 60)); setNaming(true); }}>Save</button>
+                  <button className="btn btn-sm" type="button" onClick={() => { setName(q.slice(0, 60)); setNaming(true); }}><Bookmark size={14} aria-hidden="true" />Save</button>
                 )}
                 <span className="ml-auto text-[13px] text-muted">Jev <span className="font-mono">{usd(data.cost.usd)}</span>{data.cost.requests ? ` · ${data.cost.requests} requests` : ""}{data.dropped ? ` · ${data.dropped} ruled out` : ""}</span>
               </>
@@ -253,15 +253,15 @@ export function SearchResults({ q }: { q: string }) {
           <div className={`flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-line py-3 ${pad}`}>
             <label className="flex h-8 items-center gap-2 text-[14px]"><input type="checkbox" checked={allSelected} onChange={toggleAll} /> {selected.size ? `${selected.size} selected` : "Select all"}</label>
             <div className="flex flex-wrap items-center gap-1.5">
-              <button className="btn btn-sm" disabled={!selected.size || loading} onClick={() => act("archive")}>Archive</button>
-              <button className="btn btn-sm" disabled={!selected.size || loading} onClick={() => act("read")}>Mark Read</button>
-              <button className="btn btn-sm" disabled={!selected.size || loading} onClick={() => act("star")}>Star</button>
-              <button className="btn btn-sm" disabled={!selected.size || loading} onClick={() => act("inbox")}>Move to Inbox</button>
+              <button className="btn btn-sm" disabled={!selected.size || loading} onClick={() => act("archive")}><Archive size={14} aria-hidden="true" />Archive</button>
+              <button className="btn btn-sm" disabled={!selected.size || loading} onClick={() => act("read")}><MailOpen size={14} aria-hidden="true" />Mark Read</button>
+              <button className="btn btn-sm" disabled={!selected.size || loading} onClick={() => act("star")}><Star size={14} aria-hidden="true" />Star</button>
+              <button className="btn btn-sm" disabled={!selected.size || loading} onClick={() => act("inbox")}><Inbox size={14} aria-hidden="true" />Move to Inbox</button>
               <span className="inline-flex items-center gap-1.5">
                 <input className="input h-8 w-[150px] text-[13px]" placeholder="Label name" aria-label="Label name" value={labelName} onChange={(e) => setLabelName(e.target.value)} />
-                <button className="btn btn-sm" disabled={!selected.size || loading || !labelName.trim()} onClick={() => act("label", labelName.trim())}>Label</button>
+                <button className="btn btn-sm" disabled={!selected.size || loading || !labelName.trim()} onClick={() => act("label", labelName.trim())}><Tag size={14} aria-hidden="true" />Label</button>
               </span>
-              <ConfirmButton className="btn btn-sm" armedClassName="btn-primary btn-sm" disabled={!selected.size || loading} label="Trash" confirmLabel={`Trash ${selectedMessageIds.length} Messages`} message="Gmail keeps them in Trash for 30 days, and Undo brings them back." onConfirm={() => act("trash")} />
+              <ConfirmButton className="btn btn-sm" armedClassName="btn-primary btn-sm" disabled={!selected.size || loading} icon={<Trash2 size={14} aria-hidden="true" />} label="Trash" confirmLabel={`Trash ${selectedMessageIds.length} Messages`} message="Gmail keeps them in Trash for 30 days, and Undo brings them back." onConfirm={() => act("trash")} />
             </div>
             <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-muted">
               <span className="inline-flex gap-1" role="group" aria-label="Read state">
@@ -269,13 +269,14 @@ export function SearchResults({ q }: { q: string }) {
               </span>
               {primary ? (
                 <span className="inline-flex gap-1" role="group" aria-label="Order">
+                  <ArrowDownUp size={14} className="self-center" aria-hidden="true" />
                   <button type="button" className="toggle" aria-pressed={sort === "jev"} onClick={() => setSort("jev")}>By Jev</button>
                   <button type="button" className="toggle" aria-pressed={sort === "newest"} onClick={() => setSort("newest")}>Newest</button>
                 </span>
               ) : null}
               {primary ? <label className="flex items-center gap-2"><input type="checkbox" checked={onlyLikely} onChange={(e) => setOnlyLikely(e.target.checked)} /> Only likely, 70% or more</label> : null}
-              {msg ? <span className="text-ink">{msg}</span> : null}
-              {lastRun ? <button className="btn btn-sm" onClick={undo}>Undo</button> : null}
+              {msg ? <span className="flex items-center gap-1.5 text-ink"><Check size={14} aria-hidden="true" />{msg}</span> : null}
+              {lastRun ? <button className="btn btn-sm" onClick={undo}><Undo2 size={14} aria-hidden="true" />Undo</button> : null}
             </div>
           </div>
           <ol className="rows list-none p-0">
@@ -309,7 +310,7 @@ export function SearchResults({ q }: { q: string }) {
                   </div>
                   <div className="col-start-3 mt-2.5 flex items-center gap-4 sm:col-start-4 sm:row-start-1 sm:mt-0 sm:flex-col sm:items-end sm:gap-2 sm:text-right">
                     <span className="whitespace-nowrap font-mono text-[12px] text-muted">{r.date ? when(r.date) : ""}</span>
-                    <a className="inline-flex items-center gap-1 text-[13px] text-muted no-underline hover:text-ink" href={`https://mail.google.com/mail/u/0/#all/${r.threadId}`} target="_blank" rel="noreferrer">Open <ArrowUpRight size={13} aria-hidden="true" /></a>
+                    <a className="inline-flex items-center gap-1 text-[13px] text-muted no-underline hover:text-ink" href={`https://mail.google.com/mail/u/0/#all/${r.threadId}`} target="_blank" rel="noreferrer">Open <ExternalLink size={14} aria-hidden="true" /></a>
                   </div>
                 </li>
               );

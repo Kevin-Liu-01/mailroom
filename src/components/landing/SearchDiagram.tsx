@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { Archive, AtSign, CalendarDays, Check, Search, Tag, Undo2, type LucideIcon } from "lucide-react";
 import { Connector } from "./iso";
 import { Brand, type BrandId } from "./Brand";
 
@@ -7,7 +7,11 @@ import { Brand, type BrandId } from "./Brand";
  * results after Jev reranks them. Numbers first: how many, how many unread, how relevant.
  */
 const QUERY = 'label:"Receipts" from:uber.com newer_than:30d';
-const PARTS = ["Category: Receipts", "Sender: uber.com", "Window: 30 days"];
+const PARTS: { icon: LucideIcon; text: string }[] = [
+  { icon: Tag, text: "Category: Receipts" },
+  { icon: AtSign, text: "Sender: uber.com" },
+  { icon: CalendarDays, text: "Window: 30 days" },
+];
 type Result = { mark: BrandId; from: string; subject: string; when: string; score: number; unread: boolean };
 const RESULTS: Result[] = [
   { mark: "uber", from: "Uber Receipts", subject: "Your Tuesday morning trip with Uber", when: "Sep 3", score: 0.96, unread: true },
@@ -27,7 +31,7 @@ export function SearchDiagram() {
         </div>
         <Connector label="Compile" />
         <div className="flex flex-wrap gap-2">
-          {PARTS.map((p) => <span key={p} className="chip h-7 px-2.5 text-[13px] text-ink">{p}</span>)}
+          {PARTS.map(({ icon: Icon, text }) => <span key={text} className="chip h-7 gap-1.5 px-2.5 text-[13px] text-ink"><Icon size={13} aria-hidden="true" />{text}</span>)}
         </div>
         <pre className="mono m-0 mt-3 whitespace-pre-wrap break-words rounded-[var(--r-control)] bg-panel px-3.5 py-3 text-[13.5px] leading-relaxed">{QUERY}</pre>
       </div>
@@ -39,8 +43,9 @@ export function SearchDiagram() {
         </div>
         <ul className="rows m-0 list-none border-y border-line p-0">
           {RESULTS.map((r) => (
-            <li key={r.subject} className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-3.5 py-3">
-              <Brand id={r.mark} size={20} />
+            <li key={r.subject} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 py-3 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto]">
+              <span className="hidden size-4 shrink-0 place-items-center rounded-[4px] bg-ink text-page sm:grid" aria-hidden="true"><Check size={12} strokeWidth={3} /></span>
+              <span className="tile tile--sm tile--mark"><Brand id={r.mark} size={18} /></span>
               <span className="min-w-0">
                 <span className="flex items-center gap-2">
                   {r.unread ? <i className="size-1.5 shrink-0 rounded-full bg-ink" role="img" aria-label="unread" /> : null}
@@ -59,9 +64,9 @@ export function SearchDiagram() {
         <div className="flex flex-wrap items-center gap-2 pt-3">
           <span className="text-[13px] text-muted">{RESULTS.length} selected</span>
           <span className="ml-auto flex flex-wrap gap-1.5" aria-hidden="true">
-            <span className="btn btn-sm">Archive</span>
-            <span className="btn btn-sm">Label</span>
-            <span className="btn btn-sm">Undo</span>
+            <span className="btn btn-sm"><Archive size={14} />Archive</span>
+            <span className="btn btn-sm"><Tag size={14} />Label</span>
+            <span className="btn btn-sm"><Undo2 size={14} />Undo</span>
           </span>
         </div>
       </div>

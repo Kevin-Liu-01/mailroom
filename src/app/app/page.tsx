@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { and, desc, eq, gte, sql } from "drizzle-orm";
-import { ArrowUpRight } from "lucide-react";
+import { AlertTriangle, ArrowRight, ArrowUpRight, CheckCircle2, Clock, Coins, Eye, Flag, History, Inbox, LogOut, MailOpen, Play, PlugZap, Search, Sparkles, Trash2, Users, XCircle } from "lucide-react";
 import { LABEL_BY_CATEGORY, type CategoryId } from "@/lib/policy/schema";
 import type { RunStatus } from "@/db/schema";
 import { auth } from "@/auth";
 import { db, schema } from "@/db";
+import { GmailMark } from "@/components/GmailMark";
 import { RunControls } from "@/components/RunControls";
 import { ScheduleToggle } from "@/components/ScheduleToggle";
 import { UndoButton } from "@/components/UndoButton";
@@ -14,7 +15,7 @@ import { SignInButton } from "@/components/SignInButton";
 import { SearchBox } from "@/components/app/SearchBox";
 import { LabelBars, TabStack, VolumeBars } from "@/components/app/Charts";
 import { RefreshStats } from "@/components/app/RefreshStats";
-import { Bars, CardTitle, Empty, Meter, PageHead, SectionTitle, SenderMark, StatStrip } from "@/components/app/Bits";
+import { Bars, CardTitle, Empty, Meta, Meter, PageHead, SectionTitle, SenderMark, StatStrip } from "@/components/app/Bits";
 import { KeyCard } from "@/components/app/KeyCard";
 import { resolveKey } from "@/lib/ai/client";
 import { latestSnapshot } from "@/lib/engine/stats";
@@ -83,14 +84,14 @@ export default async function Dashboard() {
 
   return (
     <div className="column app-page space-y-[clamp(44px,5vw,72px)]">
-      <PageHead heading={<AccountHeading email={mailbox.email} />} actions={<ScheduleToggle enabled={mailbox.scheduleEnabled} />}>
-        <span>{needsReauth ? "Needs reconnect" : mailbox.status === "active" ? "Connected" : "Paused"}</span>
-        <span>Last run {when(mailbox.lastRunAt)}</span>
+      <PageHead logo={<GmailMark size={30} />} heading={<AccountHeading email={mailbox.email} />} actions={<ScheduleToggle enabled={mailbox.scheduleEnabled} />}>
+        <Meta icon={PlugZap}>{needsReauth ? "Needs reconnect" : mailbox.status === "active" ? "Connected" : "Paused"}</Meta>
+        <Meta icon={Clock}>Last run {when(mailbox.lastRunAt)}</Meta>
       </PageHead>
 
       {needsReauth ? (
         <div className="panel flex flex-wrap items-center justify-between gap-4">
-          <p className="text-[15px] font-semibold">Gmail access expired or was revoked. Reconnect to keep the schedule running.</p>
+          <p className="flex items-center gap-2 text-[15px] font-semibold"><AlertTriangle size={15} className="shrink-0" aria-hidden="true" />Gmail access expired or was revoked. Reconnect to keep the schedule running.</p>
           <SignInButton label="Reconnect Gmail" />
         </div>
       ) : null}
@@ -98,14 +99,14 @@ export default async function Dashboard() {
       {!jevKey ? <KeyCard initial={keyState} /> : null}
 
       <StatStrip items={[
-        stats && { value: num(stats.inbox.threads), label: "In your inbox" },
-        stats && { value: num(stats.inbox.unread), label: "Unread" },
-        stats && { value: num(stats.system.TRASH?.threads ?? 0), label: "In Trash" },
-        { value: spend, label: "Spent on Jev", hint: `${judged} judged` },
+        stats && { value: num(stats.inbox.threads), label: "In your inbox", icon: Inbox },
+        stats && { value: num(stats.inbox.unread), label: "Unread", icon: MailOpen },
+        stats && { value: num(stats.system.TRASH?.threads ?? 0), label: "In Trash", icon: Trash2 },
+        { value: spend, label: "Spent on Jev", hint: `${judged} judged`, icon: Coins },
       ]} />
 
       <section className="space-y-5">
-        <SectionTitle>Search</SectionTitle>
+        <SectionTitle icon={Sparkles}>Search</SectionTitle>
         <SearchBox />
       </section>
 
@@ -113,7 +114,7 @@ export default async function Dashboard() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <section className="panel space-y-7 lg:col-span-2">
-          <CardTitle action={<RefreshStats label={stats ? "Refresh" : "Count My Mailbox"} />}>Mailbox</CardTitle>
+          <CardTitle icon={Inbox} action={<RefreshStats label={stats ? "Refresh" : "Count My Mailbox"} />}>Mailbox</CardTitle>
           {stats ? (
             <div className="grid grid-cols-1 gap-x-12 gap-y-9 sm:grid-cols-2">
               <div className="space-y-9">
@@ -127,7 +128,7 @@ export default async function Dashboard() {
         </section>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
           <Link href="/app/trash" className="panel flex flex-col">
-            <h2 className="text-[18px] leading-tight">What to trash</h2>
+            <h2 className="flex items-center gap-3 text-[18px] leading-tight"><span className="tile tile--sm" aria-hidden="true"><Trash2 size={16} aria-hidden="true" /></span>What to trash<ArrowRight size={16} className="ml-auto" aria-hidden="true" /></h2>
             {senders.length ? (
               <>
                 <p className="num mt-auto pt-8 text-[clamp(36px,3.4vw,52px)] leading-none">{num(reclaimable)}</p>
@@ -136,7 +137,7 @@ export default async function Dashboard() {
             ) : <p className="mt-2 text-[14px] text-muted">Scan senders to see what is safe to trash.</p>}
           </Link>
           <Link href="/app/senders" className="panel flex flex-col">
-            <h2 className="text-[18px] leading-tight">Senders</h2>
+            <h2 className="flex items-center gap-3 text-[18px] leading-tight"><span className="tile tile--sm" aria-hidden="true"><Users size={16} aria-hidden="true" /></span>Senders<ArrowRight size={16} className="ml-auto" aria-hidden="true" /></h2>
             {senders.length ? (
               <>
                 <p className="num mt-auto pt-8 text-[clamp(36px,3.4vw,52px)] leading-none">{num(senders.length)}</p>
@@ -149,7 +150,7 @@ export default async function Dashboard() {
 
       <div className="grid grid-cols-1 items-start gap-x-4 gap-y-[clamp(44px,5vw,72px)] lg:grid-cols-3">
         <section className="space-y-5 lg:col-span-2">
-          <SectionTitle sub={needed.length ? `${unseen} unopened · ${needed.length - unseen} opened but not answered` : undefined} action={<Link href="/app/search?q=mail%20from%20real%20people%20that%20still%20needs%20my%20reply" className="btn btn-sm">Find More</Link>}>
+          <SectionTitle icon={Flag} sub={needed.length ? `${unseen} unopened · ${needed.length - unseen} opened but not answered` : undefined} action={<Link href="/app/search?q=mail%20from%20real%20people%20that%20still%20needs%20my%20reply" className="btn btn-sm"><Search size={14} aria-hidden="true" />Find More</Link>}>
             Waiting on you
           </SectionTitle>
           {needed.length ? (
@@ -173,10 +174,10 @@ export default async function Dashboard() {
                 </li>
               ))}
             </ul>
-          ) : <Empty>Nothing is waiting on you.</Empty>}
+          ) : <Empty icon={Flag}>Nothing is waiting on you.</Empty>}
         </section>
         <section className="space-y-5">
-          <SectionTitle sub={recent.length ? `${num(recent.length)} judged in 14 days` : undefined}>Jev</SectionTitle>
+          <SectionTitle icon={Sparkles} sub={recent.length ? `${num(recent.length)} judged in 14 days` : undefined}>Jev</SectionTitle>
           {recent.length ? (
             <div className="panel space-y-6">
               <Bars rows={categoryRows} />
@@ -189,7 +190,7 @@ export default async function Dashboard() {
       </div>
 
       <section className="space-y-5">
-        <SectionTitle>Runs</SectionTitle>
+        <SectionTitle icon={History}>Runs</SectionTitle>
         {runs.length ? (
           <div className="panel-flush overflow-x-auto">
             <table className="table table--stack">
@@ -201,12 +202,15 @@ export default async function Dashboard() {
                   return (
                     <tr key={r.id}>
                       <td className="whitespace-nowrap max-md:col-[1] max-md:row-[1]"><Link className="underline" href={`/app/runs/${r.id}`}>{when(r.startedAt)}</Link></td>
-                      <td className="max-md:hidden">{mode}</td>
+                      <td className="max-md:hidden"><span className="inline-flex items-center gap-1.5 align-top">{r.mode === "apply" ? <Play size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}{mode}</span></td>
                       <td className="max-md:hidden">{trigger}</td>
                       <td className="max-md:col-[1] max-md:row-[2]">
                         {/* On a phone the mode and trigger columns fold into this one. */}
                         <span className="text-muted md:hidden">{mode} · {trigger} · </span>
-                        {r.status === "error" ? <span className="chip chip--ink">{STATUS[r.status]}</span> : STATUS[r.status] ?? r.status}
+                        {/* An inline-flex that opens with an icon takes its baseline from the icon; align-top keeps the word on the line. */}
+                        {r.status === "error"
+                          ? <span className="chip chip--ink align-top"><XCircle size={13} aria-hidden="true" />{STATUS[r.status]}</span>
+                          : <span className="inline-flex items-center gap-1.5 align-top">{r.status === "ok" ? <CheckCircle2 size={14} aria-hidden="true" /> : <Clock size={14} aria-hidden="true" />}{STATUS[r.status] ?? r.status}</span>}
                         {r.error ? <span className="mt-1 block max-w-xs truncate text-[12.5px] text-muted" title={r.error}>{r.error}</span> : null}
                       </td>
                       <td className="text-right font-mono max-md:col-[2] max-md:row-[1]" data-unit="changed">{num(r.summary?.totalApplied ?? 0)}</td>
@@ -218,14 +222,14 @@ export default async function Dashboard() {
               </tbody>
             </table>
           </div>
-        ) : <Empty>No runs yet.</Empty>}
+        ) : <Empty icon={History}>No runs yet.</Empty>}
       </section>
 
       {jevKey ? <KeyCard initial={keyState} /> : null}
 
       <section className="panel flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
         <div className="min-w-0 flex-[1_1_360px]">
-          <h2 className="text-[18px] leading-tight">Leave Mailroom</h2>
+          <h2 className="flex items-center gap-3 text-[18px] leading-tight"><span className="tile tile--sm" aria-hidden="true"><LogOut size={16} aria-hidden="true" /></span>Leave Mailroom</h2>
           <p className="mt-1.5 text-[14px] text-muted">Disconnecting revokes Google access and deletes your data. Gmail keeps its labels and filters.</p>
         </div>
         <DisconnectButton />

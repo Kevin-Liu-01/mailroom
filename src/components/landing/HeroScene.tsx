@@ -188,8 +188,27 @@ function Socket({ at }: { at: Pt }) {
 }
 
 /** A flat slab the machines stand on. */
+/** A floor slab, screened with dots laid in the floor's own plane, so the dots recede with it. */
 function Slab({ points }: { points: Pt[] }) {
-  return <polygon points={poly(points)} style={{ fill: ink(5), stroke: ink(32) }} strokeWidth={1} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />;
+  const pts = poly(points);
+  return (
+    <g>
+      <polygon points={pts} style={{ fill: ink(5) }} />
+      <polygon points={pts} fill="url(#hero-floor)" />
+      <polygon points={pts} style={{ fill: "none", stroke: ink(32) }} strokeWidth={1} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+    </g>
+  );
+}
+
+/** The dot screen for the floor: one dot every 10 units of u and v, mapped onto the plane. */
+function FloorDots() {
+  return (
+    <defs>
+      <pattern id="hero-floor" width={10} height={10} patternUnits="userSpaceOnUse" patternTransform={`matrix(${COS} ${SIN} ${-COS} ${SIN} 0 0)`}>
+        <circle cx={5} cy={5} r={1.15} style={{ fill: ink(42) }} />
+      </pattern>
+    </defs>
+  );
 }
 
 export function HeroScene() {
@@ -206,6 +225,7 @@ export function HeroScene() {
   return (
     <svg viewBox={`${box.x.toFixed(1)} ${box.y.toFixed(1)} ${box.w.toFixed(1)} ${box.h.toFixed(1)}`} className="relative block h-auto w-full overflow-visible" role="img" aria-label="Isometric mailroom: letters stamped with sender logos ride a belt into the JEV sorter tower and travel along five wires into open buckets labeled Work, Receipts, Promos, Social, and Trash, with two rows of closed crates behind them">
       <Patterns prefix="hero" />
+      <FloorDots />
       {/* the floor */}
       <Slab points={[iso(-TOWER - 16, -TOWER - 16), iso(TOWER + 16, -TOWER - 16), iso(TOWER + 16, BELT_FAR + 46), iso(-TOWER - 16, BELT_FAR + 46)]} />
       <Slab points={[iso(RACK_U - HALF - 16, far.cv - HALF - 16), iso(RACK_U + HALF + 16, far.cv - HALF - 16), iso(RACK_U + HALF + 16, RACK_V0 + HALF + 16), iso(RACK_U - HALF - 16, RACK_V0 + HALF + 16)]} />

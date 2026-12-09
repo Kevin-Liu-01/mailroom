@@ -29,10 +29,10 @@ export function LabelGrid({ policy }: { policy: PolicyConfig }) {
               <span className="display min-w-0 truncate text-[22px] leading-tight">{c.label}</span>
               <span className={`chip shrink-0 ${tag === "Skips inbox" ? "chip--ink" : ""}`}>{tag}</span>
             </div>
-            <div className="mt-4 flex items-center gap-4" aria-label={c.id === "personal" ? "People who write to you" : `Senders labeled ${c.label}`}>
+            <div className="mt-4 flex items-center gap-2" aria-label={c.id === "personal" ? "People who write to you" : `Senders labeled ${c.label}`}>
               {c.id === "personal"
-                ? PEOPLE.map((p) => <Person key={p} initials={p} size={22} />)
-                : marks.map((id) => <Brand key={id} id={id} size={22} />)}
+                ? PEOPLE.map((p) => <span key={p} className="tile tile--mark"><Person initials={p} size={26} /></span>)
+                : marks.map((id) => <span key={id} className="tile tile--mark"><Brand id={id} size={20} /></span>)}
             </div>
           </li>
         );

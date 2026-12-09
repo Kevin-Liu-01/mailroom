@@ -1,10 +1,11 @@
+import { Clock, SlidersHorizontal } from "lucide-react";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db, schema } from "@/db";
 import { buildRules } from "@/lib/policy/rules";
 import { PolicyEditor } from "@/components/PolicyEditor";
-import { PageHead } from "@/components/app/Bits";
+import { Meta, PageHead } from "@/components/app/Bits";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +16,8 @@ export default async function PolicyPage() {
   if (!mb) redirect("/");
   return (
     <div className="column app-page space-y-10">
-      <PageHead title="Policy">
-        <span>Changes apply from the next run.</span>
+      <PageHead icon={SlidersHorizontal} title="Policy">
+        <Meta icon={Clock}>Changes apply from the next run.</Meta>
       </PageHead>
       {/* The editor starts from the saved policy, so the page paints whole and nothing below it moves. */}
       <PolicyEditor initial={{ policy: mb.policy, scheduleEnabled: mb.scheduleEnabled, rules: buildRules(mb.policy) }} />

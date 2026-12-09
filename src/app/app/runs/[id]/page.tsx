@@ -1,13 +1,14 @@
 import { maskIf } from "@/lib/privacy";
 import { emailsHidden } from "@/lib/privacy-server";
 import { Masked } from "@/components/app/Privacy";
+import { CheckCircle2, Clock, Eye, Filter, Flag, ListChecks, Play, Tags, Undo2, XCircle, Zap, type LucideIcon } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db, schema } from "@/db";
 import { UndoButton } from "@/components/UndoButton";
 import { num, usd, when } from "@/lib/format";
-import { CardTitle, PageHead, SectionTitle, StatStrip } from "@/components/app/Bits";
+import { CardTitle, Meta, PageHead, SectionTitle, StatStrip } from "@/components/app/Bits";
 import { RunBatchMessages } from "@/components/app/RunBatchMessages";
 import { RunBatchAudit } from "@/components/app/RunBatchAudit";
 import { gmailFor } from "@/lib/engine/run";
@@ -15,6 +16,7 @@ import { GmailAuthError } from "@/lib/gmail/client";
 
 const SYSTEM_LABELS: Record<string, string> = { TRASH: "Trash", INBOX: "Inbox", UNREAD: "Unread", IMPORTANT: "Important", STARRED: "Starred", SPAM: "Spam" };
 const STATUS: Record<string, string> = { ok: "Done", error: "Failed", running: "Running", undone: "Undone" };
+const STATUS_ICON: Record<string, LucideIcon> = { ok: CheckCircle2, error: XCircle, running: Clock, undone: Undo2 };
 
 export const dynamic = "force-dynamic";
 
@@ -39,10 +41,10 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
   const labelName = (l: string) => names.get(l) ?? l;
   return (
     <div className="column app-page space-y-[clamp(44px,5vw,72px)]">
-      <PageHead title={`${run.mode === "apply" ? "Run" : "Preview"} on ${when(run.startedAt)}`}>
-        <span>{run.trigger === "cron" ? "Daily" : "Manual"}</span>
-        <span>{STATUS[run.status] ?? run.status}</span>
-        {run.finishedAt ? <span>Finished {when(run.finishedAt)}</span> : null}
+      <PageHead icon={run.mode === "apply" ? Play : Eye} title={`${run.mode === "apply" ? "Run" : "Preview"} on ${when(run.startedAt)}`}>
+        <Meta icon={Zap}>{run.trigger === "cron" ? "Daily" : "Manual"}</Meta>
+        <Meta icon={STATUS_ICON[run.status] ?? Clock}>{STATUS[run.status] ?? run.status}</Meta>
+        {run.finishedAt ? <Meta icon={Flag}>Finished {when(run.finishedAt)}</Meta> : null}
       </PageHead>
       {run.error ? <p className="panel text-[15px] font-semibold">{run.error}</p> : null}
       {run.summary ? (
@@ -54,7 +56,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         ]} />
       ) : null}
       <section className="space-y-5">
-        <SectionTitle sub={batches.length && gmailDown ? gmailDown : undefined} action={undoable && batches.length ? <UndoButton runId={run.id} /> : null}>What changed, email by email</SectionTitle>
+        <SectionTitle icon={Tags} sub={batches.length && gmailDown ? gmailDown : undefined} action={undoable && batches.length ? <UndoButton runId={run.id} /> : null}>What changed, email by email</SectionTitle>
         {batches.length ? batches.map((b) => (
           <section key={b.id} className="panel space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -74,7 +76,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
       </section>
       {run.summary?.filters && (run.summary.filters.created.length || run.summary.filters.deleted.length) ? (
         <section className="panel space-y-5">
-          <CardTitle action={undoable && !batches.length ? <UndoButton runId={run.id} /> : null}>Gmail filters</CardTitle>
+          <CardTitle icon={Filter} action={undoable && !batches.length ? <UndoButton runId={run.id} /> : null}>Gmail filters</CardTitle>
           <div className="grid grid-cols-1 gap-x-10 gap-y-6 text-[14px] sm:grid-cols-2">
             {([["Created", run.summary.filters.created], ["Removed", run.summary.filters.deleted]] as const).map(([title, list]) => (
               <div key={title} className="min-w-0">
@@ -100,7 +102,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
       ) : null}
       {run.summary?.rules.length ? (
         <section className="space-y-5">
-          <SectionTitle>Every search this run made</SectionTitle>
+          <SectionTitle icon={ListChecks}>Every search this run made</SectionTitle>
           <div className="panel-flush overflow-x-auto">
             <table className="table table--stack">
               <thead><tr><th>Rule</th><th>Gmail search</th><th className="text-right">Matched</th><th className="text-right">Applied</th></tr></thead>

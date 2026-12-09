@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 import { CAMBER_SEMIBOLD, CAMBER_FALLBACK_EM } from "./type-metrics";
 
 export type Voice = "camber" | "mono";
@@ -37,10 +38,14 @@ export function Figure({ value }: { value: string }) {
   return <>{value.slice(0, dot)}<span className="mx-[-.13em]">.</span>{value.slice(dot + 1)}</>;
 }
 
-/** A landing section: a one-line heading sized to the width it has, at most one short sentence, then its one figure. */
-export function Section({ id, title, lede, children }: { id: string; title: string; lede?: ReactNode; children: ReactNode }) {
+/**
+ * A landing section: its icon on a plate, a one-line heading sized to the width it has, at most one short sentence,
+ * then its one figure.
+ */
+export function Section({ id, icon: Icon, title, lede, children }: { id: string; icon: LucideIcon; title: string; lede?: ReactNode; children: ReactNode }) {
   return (
     <section id={id} className="column section">
+      <span className="tile mb-6 size-12" aria-hidden="true"><Icon size={24} /></span>
       <FitLine as="h2" text={title} />
       {lede ? <p className="mt-4 max-w-[60ch] text-[clamp(17px,1.4vw,20px)] leading-snug text-muted">{lede}</p> : null}
       <div className="mt-10 lg:mt-12">{children}</div>

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { Eye, ListChecks, Loader2, Play } from "lucide-react";
 import { ConfirmButton } from "@/components/Confirm";
 import type { RunSummary } from "@/db/schema";
 import { usd, num } from "@/lib/format";
@@ -30,18 +30,21 @@ export function RunControls({ disabled }: { disabled?: boolean }) {
   return (
     <section className="panel space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
-        <div className="min-w-0 flex-[1_1_320px]">
-          <h2 className="text-[18px] leading-tight">Run the policy</h2>
-          <p className="mt-1.5 text-[14px] text-muted">Preview shows every change without touching Gmail.</p>
+        <div className="flex min-w-0 flex-[1_1_320px] items-center gap-3">
+          <span className="tile" aria-hidden="true"><ListChecks size={20} strokeWidth={2.2} aria-hidden="true" /></span>
+          <div className="min-w-0">
+            <h2 className="text-[18px] leading-tight">Run the policy</h2>
+            <p className="mt-1.5 text-[14px] text-muted">Preview shows every change without touching Gmail.</p>
+          </div>
         </div>
         <div className="flex flex-wrap gap-2">
           <button className="btn" disabled={disabled || busy !== null} onClick={() => run("dry-run")}>
-            {busy === "dry-run" ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : null}
+            {busy === "dry-run" ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
             {busy === "dry-run" ? "Previewing…" : "Preview"}
           </button>
           <ConfirmButton
             className="btn-primary"
-            icon={busy === "apply" ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : null}
+            icon={busy === "apply" ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
             label="Apply Now"
             confirmLabel="Apply"
             message="Every change gets a receipt and an undo."

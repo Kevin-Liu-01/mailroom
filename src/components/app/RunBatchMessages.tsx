@@ -1,6 +1,7 @@
 "use client";
 import { useMask } from "@/components/app/Privacy";
 import { useEffect, useState } from "react";
+import { Loader2 } from "lucide-react";
 import { SenderMark } from "@/components/app/Bits";
 import { when } from "@/lib/format";
 
@@ -15,7 +16,7 @@ const senderName = (from: string) => {
 function Placeholder() {
   return (
     <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2.5 text-[14px]" aria-hidden="true">
-      <span className="size-7 rounded-full bg-soft" />
+      <span className="size-8 rounded-full bg-soft" />
       <span className="min-w-0">
         <span className="block"><span className="inline-block h-3 w-40 max-w-full rounded-[3px] bg-soft align-middle" /></span>
         <span className="block"><span className="inline-block h-3 w-64 max-w-full rounded-[3px] bg-soft align-middle" /></span>
@@ -63,7 +64,7 @@ export function RunBatchMessages({ runId, batchId, total }: { runId: string; bat
       <ul className="rows list-none p-0">
         {rows.map((r) => (
           <li key={r.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2.5 text-[14px]">
-            {r.gone ? <span className="size-7" aria-hidden="true" /> : <SenderMark from={r.from ?? ""} size={18} />}
+            {r.gone ? <span className="size-8" aria-hidden="true" /> : <SenderMark from={r.from ?? ""} size={18} />}
             <span className="min-w-0">
               {r.gone ? <span className="flex min-h-[2lh] items-center text-muted">No longer in Gmail</span> : (
                 <>
@@ -84,7 +85,7 @@ export function RunBatchMessages({ runId, batchId, total }: { runId: string; bat
       {/* The button holds its place through a load, so it never appears late and pushes the page. */}
       {!error && remaining > pending ? (
         <button type="button" className="btn btn-sm mt-3" disabled={pending > 0} onClick={() => load(rows.length, 30)}>
-          {pending ? "Reading from Gmail…" : `Show ${Math.min(remaining, 30)} More of ${remaining}`}
+          {pending ? <><Loader2 size={14} className="animate-spin" aria-hidden="true" />Reading from Gmail…</> : `Show ${Math.min(remaining, 30)} More of ${remaining}`}
         </button>
       ) : null}
     </div>

@@ -92,8 +92,6 @@
   /* A panel that is a link: it darkens a step under the pointer. */
   a.panel, a.panel-flush { color: inherit; text-decoration: none; transition: background-color 160ms var(--ease-out); }
   a.panel:hover, a.panel-flush:hover { background: color-mix(in srgb, var(--ink) 6%, var(--surface)); }
-  /* A line of facts under a title: a dot between each. */
-  .facts > * + *::before { content: "·"; margin-inline: 9px; color: var(--muted); }
 
   /*
    * The one control shape: a plate with a 6px radius at one of three heights. Buttons, toggles, tabs, chips and
@@ -132,6 +130,22 @@
   .input::placeholder { color: var(--muted); }
   .input:hover { border-color: color-mix(in srgb, var(--ink) 45%, var(--edge)); }
   .input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 12%, transparent); }
+
+  /*
+   * A plate for one glyph: an icon, or a brand's mark. It is the control shape at a fixed square, so a plate lines up
+   * with the buttons beside it. A brand's mark sits on paper with a hairline, like an app icon, so it keeps its colors.
+   */
+  .tile { display: inline-grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: var(--r-control); background: var(--soft); color: var(--ink); }
+  .tile--sm { width: 32px; height: 32px; }
+  .tile--lg { width: 56px; height: 56px; border-radius: 10px; }
+  .tile--ink { background: var(--ink); color: var(--page); }
+  .tile--mark { background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+  /* An icon on a plate draws a step heavier than one in running text, so it holds its own against the fill. */
+  .tile:not(.tile--mark) > svg { stroke-width: 2.2; }
+
+  /* The dot screen: an ink dot every 8px, strongest behind the drawing and gone by the edges. Its parent sets position. */
+  .dither { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, var(--ink) 0 .7px, transparent 1px); background-size: 8px 8px; opacity: .14; mask-image: radial-gradient(ellipse at 70% 50%, #000 0 30%, transparent 72%); }
+  .dither--center { mask-image: radial-gradient(ellipse at 50% 50%, #000 0 26%, transparent 70%); }
 
   /* A static fact: the control shape at its smallest. */
   .chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding-inline: 7px; border-radius: var(--r-control); background: var(--soft); color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap; }

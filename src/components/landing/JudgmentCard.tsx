@@ -1,3 +1,4 @@
+import { Stamp } from "lucide-react";
 import { USD_PER_INPUT_TOKEN } from "@/lib/ai/triage";
 import { Brand } from "./Brand";
 
@@ -48,12 +49,12 @@ export function JudgmentCard() {
   return (
     <figure className="panel m-0 lg:p-8" aria-label="One Jev judgment for a recruiting email: a category distribution, four probabilities against their thresholds, and the cost">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-5">
-        <span className="text-[16px] font-semibold">One judgment</span>
+        <span className="flex items-center gap-2.5 text-[16px] font-semibold"><Stamp size={17} aria-hidden="true" />One judgment</span>
         <span className="chip text-ink">Metadata only</span>
       </div>
       <div className={`${block} text-[13.5px]`}>
         <div className="flex items-center gap-3.5">
-          <Brand id="linkedin" size={24} title="Recruiting" />
+          <span className="tile tile--mark"><Brand id="linkedin" size={20} title="Recruiting" /></span>
           <span className="min-w-0">
             <span className="block truncate text-[14.5px] font-semibold leading-tight">{EMAIL.from}</span>
             <span className="mono block truncate text-[12px] text-muted">{EMAIL.address}</span>

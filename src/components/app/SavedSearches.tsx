@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { X } from "lucide-react";
+import { Bookmark, X } from "lucide-react";
 
 export function SavedSearches({ items }: { items: { id: string; name: string; naturalQuery: string; gmailQuery: string }[] }) {
   const router = useRouter();
@@ -11,7 +11,7 @@ export function SavedSearches({ items }: { items: { id: string; name: string; na
   }
   return (
     <aside className="panel space-y-3">
-      <h2 className="text-[18px] leading-tight">Saved searches</h2>
+      <h2 className="flex items-center gap-2 text-[18px] leading-tight"><Bookmark size={18} aria-hidden="true" />Saved searches</h2>
       {items.length ? (
         <ul className="rows list-none p-0">
           {items.map((s) => (

@@ -1,3 +1,4 @@
+import { Check, Landmark, Shield, Trash2, Undo2, type LucideIcon } from "lucide-react";
 import { Brand, Person, type BrandId } from "./Brand";
 
 /*
@@ -14,7 +15,11 @@ const ROWS: Row[] = [
   { mark: { initials: "MK" }, name: "Maria K.", domain: "maria.k@gmail.com", kind: "A person who writes to you", messages: 19, unread: 0, disposable: 0.02, verdict: "protect" },
 ];
 
-const VERDICTS: Record<Verdict, string> = { trash: "Trash after 30 days", keep: "Keep", protect: "Protect" };
+const VERDICTS: Record<Verdict, { label: string; icon: LucideIcon }> = {
+  trash: { label: "Trash after 30 days", icon: Trash2 },
+  keep: { label: "Keep", icon: Landmark },
+  protect: { label: "Protect", icon: Shield },
+};
 
 const total = ROWS.reduce((n, r) => n + r.messages, 0);
 const reclaimable = ROWS.filter((r) => r.verdict === "trash").reduce((n, r) => n + r.messages, 0);
@@ -41,17 +46,19 @@ export function TrashDiagram() {
         <span>Sender</span><span className="text-right">Msgs</span><span>Unread</span><span>Jev&apos;s score</span><span>Verdict</span>
       </div>
       <ul className="rows m-0 list-none border-y border-line p-0">
-        {ROWS.map((r) => (
+        {ROWS.map((r) => {
+          const v = VERDICTS[r.verdict];
+          return (
           <li key={r.domain} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 py-4 md:gap-x-5 ${COLS}`}>
             <span className="order-1 col-span-2 flex min-w-0 items-center gap-3.5 md:order-none md:col-span-1">
-              {typeof r.mark === "string" ? <Brand id={r.mark} size={22} /> : <Person initials={r.mark.initials} size={22} />}
+              <span className="tile tile--mark">{typeof r.mark === "string" ? <Brand id={r.mark} size={20} /> : <Person initials={r.mark.initials} size={26} />}</span>
               <span className="min-w-0">
                 <span className="block truncate text-[14.5px] font-semibold leading-tight">{r.name}</span>
                 <span className="mono block truncate text-[12px] leading-snug text-muted">{r.domain}</span>
                 <span className="block truncate text-[12.5px] leading-snug text-muted">{r.kind}</span>
               </span>
             </span>
-            <span className={`chip order-2 justify-self-start md:order-last ${r.verdict === "trash" ? "chip--ink" : "text-ink"}`}>{VERDICTS[r.verdict]}</span>
+            <span className={`chip order-2 justify-self-start md:order-last ${r.verdict === "trash" ? "chip--ink" : "text-ink"}`}><v.icon size={13} aria-hidden="true" />{v.label}</span>
             <span className="order-3 justify-self-end text-[12.5px] text-muted md:order-none md:justify-self-stretch md:text-right"><b className="mono text-[14px] text-ink">{r.messages}</b> <span className="md:hidden">msgs</span></span>
             <span className="order-4 col-span-2 grid gap-y-2 md:contents">
               <span className={stat} title={`${pct(r.unread)} unread`}>
@@ -64,11 +71,12 @@ export function TrashDiagram() {
               </span>
             </span>
           </li>
-        ))}
+          );
+        })}
       </ul>
       <div className="flex flex-wrap items-center gap-2 pt-4">
-        <span className="btn-primary btn-sm" aria-hidden="true">Apply {rules} Rules</span>
-        <span className="btn btn-sm" aria-hidden="true">Undo</span>
+        <span className="btn-primary btn-sm" aria-hidden="true"><Check size={14} />Apply {rules} Rules</span>
+        <span className="btn btn-sm" aria-hidden="true"><Undo2 size={14} />Undo</span>
         <span className="text-[13px] leading-snug text-muted sm:ml-auto">Nothing changes until you click Apply, and Trash keeps mail for 30 days.</span>
       </div>
     </figure>

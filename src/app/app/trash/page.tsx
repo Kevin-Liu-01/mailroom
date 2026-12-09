@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ListChecks, Sparkles, Trash2, Users } from "lucide-react";
 import { redirect } from "next/navigation";
 import { and, desc, eq, gte } from "drizzle-orm";
 import { auth } from "@/auth";
@@ -8,7 +9,7 @@ import { buildRules } from "@/lib/policy/rules";
 import { ScanButton, SenderTable } from "@/components/app/SenderTable";
 import { DisposableList } from "@/components/app/DisposableList";
 import { daysAgo, num } from "@/lib/format";
-import { PageHead, SectionTitle, StatStrip } from "@/components/app/Bits";
+import { Meta, PageHead, SectionTitle, StatStrip } from "@/components/app/Bits";
 
 export const dynamic = "force-dynamic";
 
@@ -30,28 +31,28 @@ export default async function TrashPage() {
 
   return (
     <div className="column app-page space-y-[clamp(44px,5vw,72px)]">
-      <PageHead title="What to trash">
-        <span>{num(senders.length)} senders scanned</span>
+      <PageHead icon={Trash2} title="What to trash">
+        <Meta icon={Users}>{num(senders.length)} senders scanned</Meta>
       </PageHead>
 
       <StatStrip items={[
-        { value: num(candidates.length), label: "Senders Jev calls disposable", hint: `${num(reclaimable)} messages reclaimable` },
-        { value: num(disposable.length), label: "Disposable messages", hint: "Judged 80% or more disposable in 60 days, not yet trashed" },
-        { value: num(trashRules.length), label: "Standing trash rules", hint: `Daily, capped at ${num(mb.policy.aging.maxTrashPerRule)} per rule` },
+        { value: num(candidates.length), label: "Senders Jev calls disposable", hint: `${num(reclaimable)} messages reclaimable`, icon: Users },
+        { value: num(disposable.length), label: "Disposable messages", hint: "Judged 80% or more disposable in 60 days, not yet trashed", icon: Sparkles },
+        { value: num(trashRules.length), label: "Standing trash rules", hint: `Daily, capped at ${num(mb.policy.aging.maxTrashPerRule)} per rule`, icon: ListChecks },
       ]} />
 
       <section className="space-y-5">
-        <SectionTitle action={<ScanButton label={senders.length ? "Rescan Senders" : "Scan Senders"} />}>By sender</SectionTitle>
+        <SectionTitle icon={Users} action={<ScanButton label={senders.length ? "Rescan Senders" : "Scan Senders"} />}>By sender</SectionTitle>
         <SenderTable rows={senders.map((s) => ({ ...s, lastSeenAt: s.lastSeenAt ? s.lastSeenAt.toISOString() : null, decision: s.decision ?? null }))} mode="trash" />
       </section>
 
       <section className="space-y-5">
-        <SectionTitle>Messages Jev judged disposable</SectionTitle>
+        <SectionTitle icon={Sparkles}>Messages Jev judged disposable</SectionTitle>
         <DisposableList items={disposable.map((j) => ({ id: j.messageId, threadId: j.threadId, from: j.from, subject: j.subject, receivedAt: j.receivedAt?.toISOString() ?? null, category: j.judgment.category, disposable: j.judgment.disposable ?? 0 }))} />
       </section>
 
       <section className="space-y-5">
-        <SectionTitle sub={<>Change the days or turn a rule off in <Link href="/app/policy" className="text-ink underline">the policy</Link>.</>}>Standing rules</SectionTitle>
+        <SectionTitle icon={ListChecks} sub={<>Change the days or turn a rule off in <Link href="/app/policy" className="text-ink underline">the policy</Link>.</>}>Standing rules</SectionTitle>
         <div className="panel-flush overflow-x-auto">
           <table className="table table--stack">
             <thead><tr><th>Rule</th><th>Gmail search</th><th className="text-right">Last run matched</th></tr></thead>

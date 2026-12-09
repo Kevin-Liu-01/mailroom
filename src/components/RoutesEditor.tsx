@@ -1,7 +1,7 @@
 "use client";
 import { useHideEmails, useMask } from "@/components/app/Privacy";
 import { useMemo, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { AlertTriangle, ChevronDown, Plus, Star, Trash2 } from "lucide-react";
 import { CATEGORIES, type PolicyConfig } from "@/lib/policy/schema";
 import { BUILTIN_ROUTES, compileRoutes, routeLabels, senderTokens, type FileCategory, type Route } from "@/lib/policy/routes";
 
@@ -26,8 +26,8 @@ function RouteRow({ route, onChange, onRemove }: { route: Route; onChange: (r: R
         <input className="input h-9 w-44 text-[14px]" placeholder="Sub-label, optional" value={route.sub ?? ""} onChange={(e) => onChange({ ...route, sub: e.target.value.replace(/[/"]/g, "") || undefined })} aria-label="Sub-label" />
         <span className="font-mono text-[12.5px] text-muted">→ {routeLabels(route).join(" + ")}</span>
         <span className="ml-auto flex items-center gap-1.5">
-          <button type="button" className="toggle" onClick={() => onChange({ ...route, star: !route.star || undefined })} aria-pressed={Boolean(route.star)} title="Star this mail, which also protects it from trash rules">Star</button>
-          <button type="button" className="btn btn-sm" onClick={onRemove}>Remove</button>
+          <button type="button" className="toggle" onClick={() => onChange({ ...route, star: !route.star || undefined })} aria-pressed={Boolean(route.star)} title="Star this mail, which also protects it from trash rules"><Star size={14} aria-hidden="true" />Star</button>
+          <button type="button" className="btn btn-sm" onClick={onRemove}><Trash2 size={14} aria-hidden="true" />Remove</button>
         </span>
       </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
@@ -71,7 +71,7 @@ export function RoutesEditor({ policy, onChange }: { policy: PolicyConfig; onCha
       </label>
       {compiled.conflicts.length ? (
         <div className="space-y-1.5 rounded-[6px] bg-panel p-4 text-[14px]">
-          <p className="font-semibold">{compiled.conflicts.length === 1 ? "One sender is" : `${compiled.conflicts.length} senders are`} filed into two categories</p>
+          <p className="flex items-center gap-2 font-semibold"><AlertTriangle size={15} aria-hidden="true" />{compiled.conflicts.length === 1 ? "One sender is" : `${compiled.conflicts.length} senders are`} filed into two categories</p>
           <ul className="list-none space-y-0.5 p-0 text-muted">
             {compiled.conflicts.map((c) => <li key={c.sender}><span className="font-mono text-ink">{mask(c.sender)}</span> goes to {c.categories.map(labelOf).join(" and ")}. Remove it from one.</li>)}
           </ul>
@@ -81,7 +81,7 @@ export function RoutesEditor({ policy, onChange }: { policy: PolicyConfig; onCha
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-[15px] font-semibold">Your routes <span className="font-mono text-[13px] font-normal text-muted">{routes.length}</span></p>
-          <button type="button" className="btn btn-sm" onClick={() => { set([...routes, { category: "receipts", from: undefined }]); setKeys([...keys, nextKey]); setNextKey(nextKey + 1); }}>Add Route</button>
+          <button type="button" className="btn btn-sm" onClick={() => { set([...routes, { category: "receipts", from: undefined }]); setKeys([...keys, nextKey]); setNextKey(nextKey + 1); }}><Plus size={14} aria-hidden="true" />Add Route</button>
         </div>
         {routes.length ? (
           <ul className="rows list-none p-0">

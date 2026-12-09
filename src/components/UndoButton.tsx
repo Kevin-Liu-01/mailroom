@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Undo2 } from "lucide-react";
 import { ConfirmButton } from "@/components/Confirm";
 
 export function UndoButton({ runId, disabled }: { runId: string; disabled?: boolean }) {
@@ -20,6 +21,7 @@ export function UndoButton({ runId, disabled }: { runId: string; disabled?: bool
       <ConfirmButton
         className="btn btn-sm"
         armedClassName="btn-primary btn-sm"
+        icon={<Undo2 size={14} aria-hidden="true" />}
         label="Undo"
         confirmLabel="Undo This Run"
         message="Labels it added come off, archived mail returns, trashed mail comes back."
