@@ -1,10 +1,11 @@
-import { Stamp } from "lucide-react";
 import { USD_PER_INPUT_TOKEN } from "@/lib/ai/triage";
-import { Brand } from "./Brand";
+import { Person } from "./Brand";
+import { Letter } from "./paper";
 
 /*
- * One typed judgment for one real-looking email. The Choice comes back as a distribution over categories;
- * each Noul comes back as a probability, and the policy draws a threshold through it.
+ * One typed judgment, as what goes into the sorter and what comes out. In goes a letter from a sender no rule knows,
+ * read from its metadata only. Out comes a ticket torn off the roll: the category as a distribution, each of the four
+ * yes-or-no questions as a probability with the policy's threshold drawn through it, what Mailroom does, and the cost.
  */
 const EMAIL = {
   from: "Coastal Recruiting",
@@ -41,66 +42,68 @@ function Meter({ value, threshold, height = 6 }: { value: number; threshold?: nu
 }
 
 const row = "grid grid-cols-[minmax(0,1fr)_2.5rem] items-center gap-x-3 gap-y-1 sm:grid-cols-[136px_minmax(0,1fr)_2.5rem]";
-
-const block = "border-t border-line py-5";
+const block = "border-t border-dashed border-line py-5";
 const head = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[13.5px]";
 
 export function JudgmentCard() {
   return (
-    <figure className="panel m-0 lg:p-8" aria-label="One Jev judgment for a recruiting email: a category distribution, four probabilities against their thresholds, and the cost">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-5">
-        <span className="flex items-center gap-2.5 text-[16px] font-semibold"><Stamp size={17} aria-hidden="true" />One judgment</span>
-        <span className="chip text-ink">Metadata only</span>
-      </div>
-      <div className={`${block} text-[13.5px]`}>
-        <div className="flex items-center gap-3.5">
-          <span className="tile tile--mark"><Brand id="linkedin" size={20} title="Recruiting" /></span>
-          <span className="min-w-0">
-            <span className="block truncate text-[14.5px] font-semibold leading-tight">{EMAIL.from}</span>
-            <span className="mono block truncate text-[12px] text-muted">{EMAIL.address}</span>
-          </span>
-        </div>
-        <p className="m-0 mt-3.5 text-[15px] font-semibold leading-snug">{EMAIL.subject}</p>
-        <p className="m-0 mt-1 leading-snug text-muted">{EMAIL.snippet}</p>
+    <figure className="m-0" aria-label="One Jev judgment: a letter from Coastal Recruiting goes in, read from metadata only, and a ticket comes out with a category distribution, four probabilities against their thresholds, what Mailroom does and the cost">
+      <Letter
+        stamp={<Person initials="CR" size={28} />}
+        from={EMAIL.from}
+        address={EMAIL.address}
+        subject={EMAIL.subject}
+        snippet={EMAIL.snippet}
+        date="Sep 9"
+        unread
+        top={<span className="plate plate--paper">Metadata only</span>}
+      >
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {EMAIL.headers.map((h) => <span key={h} className="chip font-mono font-normal">{h}</span>)}
+          {EMAIL.headers.map((h) => <span key={h} className="plate plate--quiet font-normal normal-case tracking-normal">{h}</span>)}
         </div>
+      </Letter>
+      <div className="flex flex-col items-center" aria-hidden="true">
+        <i className="leader h-5" />
+        <span className="plate">Jev</span>
+        <i className="leader h-5" />
       </div>
-      <div className={block}>
-        <div className={head}>
-          <span className="font-semibold">Category <span className="font-normal text-muted">· Choice, top 4 of 14</span></span>
-          <span className="text-muted">Labeled at <b className="mono text-ink">0.60</b> or higher</span>
+      <div className="paper paper--torn px-5 pt-1 lg:px-7">
+        <div className={block.replace("border-t border-dashed border-line ", "")}>
+          <div className={head}>
+            <span className="font-semibold">Category <span className="font-normal text-muted">· Choice, top 4 of 14</span></span>
+            <span className="text-muted">Labeled at <b className="mono text-ink">0.60</b> or higher</span>
+          </div>
+          <ul className="m-0 mt-3 list-none space-y-2.5 p-0">
+            {CHOICE.map(([label, p], i) => (
+              <li key={label} className={row}>
+                <span className={`truncate text-[13.5px] sm:order-1 ${i === 0 ? "font-semibold" : ""}`}>{label}</span>
+                <span className={`mono text-right text-[12.5px] sm:order-3 ${i === 0 ? "font-bold" : "text-muted"}`}>{p.toFixed(2)}</span>
+                <span className="col-span-2 sm:order-2 sm:col-span-1"><Meter value={p} height={i === 0 ? 10 : 6} /></span>
+              </li>
+            ))}
+          </ul>
         </div>
-        <ul className="m-0 mt-3 list-none space-y-2.5 p-0">
-          {CHOICE.map(([label, p], i) => (
-            <li key={label} className={row}>
-              <span className={`truncate text-[13.5px] sm:order-1 ${i === 0 ? "font-semibold" : ""}`}>{label}</span>
-              <span className={`mono text-right text-[12.5px] sm:order-3 ${i === 0 ? "font-bold" : "text-muted"}`}>{p.toFixed(2)}</span>
-              <span className="col-span-2 sm:order-2 sm:col-span-1"><Meter value={p} height={i === 0 ? 10 : 6} /></span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className={block}>
-        <div className={head}>
-          <span className="font-semibold">Four Nouls <span className="font-normal text-muted">· yes or no as a probability</span></span>
+        <div className={block}>
+          <div className={head}>
+            <span className="font-semibold">Four Nouls <span className="font-normal text-muted">· yes or no as a probability</span></span>
+          </div>
+          <ul className="m-0 mt-3 list-none space-y-3.5 p-0">
+            {NOULS.map((n) => (
+              <li key={n.q} className={row}>
+                <span className="text-[13.5px] font-semibold sm:order-1">{n.q}</span>
+                <span className="mono text-right text-[12.5px] font-bold sm:order-3">{n.p.toFixed(2)}</span>
+                <span className="col-span-2 sm:order-2 sm:col-span-1"><Meter value={n.p} threshold={n.t} /></span>
+                <span className="col-span-2 text-[12.5px] leading-snug text-muted sm:order-4 sm:col-span-3">{n.note}</span>
+              </li>
+            ))}
+          </ul>
         </div>
-        <ul className="m-0 mt-3 list-none space-y-3.5 p-0">
-          {NOULS.map((n) => (
-            <li key={n.q} className={row}>
-              <span className="text-[13.5px] font-semibold sm:order-1">{n.q}</span>
-              <span className="mono text-right text-[12.5px] font-bold sm:order-3">{n.p.toFixed(2)}</span>
-              <span className="col-span-2 sm:order-2 sm:col-span-1"><Meter value={n.p} threshold={n.t} /></span>
-              <span className="col-span-2 text-[12.5px] leading-snug text-muted sm:order-4 sm:col-span-3">{n.note}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5 text-[13px]">
-        <span className="chip chip--ink">Label: Recruiting</span>
-        <span className="chip text-ink">Archive</span>
-        <span className="chip">No flag</span>
-        <span className="ml-auto text-muted"><b className="mono text-ink">{TOKENS.toLocaleString("en-US")}</b> tokens · <b className="mono text-ink">{cost}</b></span>
+        <div className={`${block} flex flex-wrap items-center gap-2 text-[13px]`}>
+          <span className="plate">Recruiting</span>
+          <span className="plate plate--paper">Archive</span>
+          <span className="plate plate--quiet">No flag</span>
+          <span className="ml-auto text-muted"><b className="mono text-ink">{TOKENS.toLocaleString("en-US")}</b> tokens · <b className="mono text-ink">{cost}</b></span>
+        </div>
       </div>
     </figure>
   );

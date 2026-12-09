@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { ArrowDown, ArrowRight, BadgeDollarSign, BrainCircuit, Coins, Gauge, History, KeyRound, Lock, LogOut, Search, ShieldAlert, ShieldCheck, Tags, Trash2, Undo2, Workflow } from "lucide-react";
@@ -42,10 +43,21 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
   const cta = session?.user
     ? <Link href="/app" className="btn-primary btn-lg"><GmailMark size={18} /> Open Dashboard <ArrowRight size={18} aria-hidden="true" /></Link>
     : <SignInButton label="Connect Gmail" className="btn-primary btn-lg" />;
-  const costs: { icon: LucideIcon; n: string; t: string }[] = [
+  // The largest run the default policy allows, judged in full, against the cap: the cap is a ceiling a run never nears.
+  const fullRun = policy.ai.maxMessagesPerRun * ESTIMATED_TOKENS_PER_MESSAGE * USD_PER_INPUT_TOKEN;
+  const runShare = fullRun / policy.ai.budgetUsdPerRun;
+  const costs: { icon: LucideIcon; n: string; t: string; meter?: ReactNode }[] = [
     { icon: BadgeDollarSign, n: "$0", t: "for every rule, every day" },
     { icon: Coins, n: `$${perThousand.toFixed(2)}`, t: "per 1,000 emails judged" },
-    { icon: Gauge, n: `$${policy.ai.budgetUsdPerRun.toFixed(2)}`, t: "cap per run, which you can change" },
+    {
+      icon: Gauge, n: `$${policy.ai.budgetUsdPerRun.toFixed(2)}`, t: "cap per run, which you can change",
+      meter: (
+        <div className="mt-6" title={`A full run of ${policy.ai.maxMessagesPerRun} emails costs $${fullRun.toFixed(4)}, ${(runShare * 100).toFixed(1)}% of the cap`}>
+          <span className="meter"><i style={{ width: `${Math.max(runShare * 100, 1.5)}%` }} /></span>
+          <p className="m-0 mt-2.5 text-[13.5px] text-muted">A full run of <b className="mono text-ink">{policy.ai.maxMessagesPerRun}</b> emails costs <b className="mono text-ink">${fullRun.toFixed(2)}</b>.</p>
+        </div>
+      ),
+    },
   ];
 
   return (
@@ -97,11 +109,12 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
 
       <Section id="cost" icon={Coins} title="Rules are free." lede="Judgments cost cents, and you set the cap.">
         <ul className="panel-flush m-0 grid list-none p-0 sm:grid-cols-3">
-          {costs.map(({ icon: Icon, n, t }, i) => (
+          {costs.map(({ icon: Icon, n, t, meter }, i) => (
             <li key={t} className={`px-6 py-8 lg:px-8 lg:py-11 ${i ? "border-t border-line sm:border-l sm:border-t-0" : ""}`}>
               <span className="tile" aria-hidden="true"><Icon size={20} /></span>
               <div className="num mt-7 text-[clamp(48px,6vw,88px)] leading-none"><Figure value={n} /></div>
               <div className="mt-4 text-[16px] text-muted">{t}</div>
+              {meter}
             </li>
           ))}
         </ul>

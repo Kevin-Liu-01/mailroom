@@ -186,4 +186,28 @@
   .signal { fill: none; stroke: var(--ground, var(--page)); stroke-width: 2; stroke-dasharray: 3 21; stroke-linecap: butt; animation: signal 2.4s linear infinite; }
   @keyframes signal { to { stroke-dashoffset: -48; } }
   @media (prefers-reduced-motion: reduce) { .travel { display: none; } .signal { animation: none; } }
+  /*
+   * The drawings' paper and plates, for the parts of a figure that are HTML. They match the SVG kit in
+   * src/components/landing/iso.tsx: paper is the panel with a firm ink edge and a small radius, torn along the bottom
+   * when it comes off a roll; a Gmail label is an ink plate; an action is a paper plate; Trash, and only Trash, is hatched.
+   */
+  .paper { background: var(--panel); border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent); border-radius: 4px; }
+  .paper--torn { position: relative; border-bottom: 0; border-radius: 4px 4px 0 0; margin-bottom: 7px; }
+  .paper--torn::before, .paper--torn::after {
+    content: ""; position: absolute; left: -1px; right: -1px; top: 100%; height: 6px;
+    -webkit-mask: conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 0 0 / 12px 6px repeat-x;
+    mask: conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 0 0 / 12px 6px repeat-x;
+  }
+  .paper--torn::before { background: color-mix(in srgb, var(--ink) 55%, transparent); transform: translateY(1.2px); }
+  .paper--torn::after { background: var(--panel); }
+  .plate { display: inline-flex; align-items: center; height: 20px; padding-inline: 7px; border-radius: 3px; background: var(--ink); color: var(--page); font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: .12em; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+  .plate--paper { background: var(--panel); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .plate--quiet { background: var(--panel); color: var(--muted); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent); }
+  .plate--trash { background-image: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--ink) 30%, transparent) 0 1.2px, transparent 1.2px 4.5px); text-shadow: 0 0 2px var(--panel), 0 0 2px var(--panel), 0 0 3px var(--panel); }
+  .stamp { display: grid; place-items: center; border: 1.2px dashed color-mix(in srgb, var(--ink) 70%, transparent); border-radius: 4px; background: color-mix(in srgb, var(--ink) 6%, var(--panel)); }
+  .leader { display: block; width: 1px; margin-inline: auto; background: color-mix(in srgb, var(--ink) 55%, transparent); }
+
+  /* A close-up of a larger drawing fades out at its left and right edges, so the cut never reads as the drawing's end. */
+  .crop { mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent); }
+
 }

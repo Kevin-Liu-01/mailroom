@@ -1,83 +1,114 @@
-import { Check, Landmark, Shield, Trash2, Undo2, type LucideIcon } from "lucide-react";
-import { Brand, Person, type BrandId } from "./Brand";
+import { Landmark, Shield, Trash2, type LucideIcon } from "lucide-react";
+import { Brand, BrandGlyph, Person, type BrandId } from "./Brand";
+import { Envelope, IsoBox, Patterns, Plate, dataText, fit, ink, iso, path, poly, viewBox } from "./iso";
 
 /*
- * The Senders table, four rows of it: who sends, how much, how much of it you open, what Jev thinks, and the verdict
- * you click. Trash is one verdict among three, never the default look. The figure on top is what the verdicts free up.
+ * Four senders as four stacks of their mail, each as tall as the mail they sent in 90 days. A stack stands on the
+ * verdict you gave it: the two Jev rates disposable stand on hatched Trash pallets, the bank on a plain one, and the
+ * person who writes to you on a protected one. The list beside the drawing gives each sender's numbers.
  */
 type Verdict = "trash" | "keep" | "protect";
-type Row = { mark: BrandId | { initials: string }; name: string; domain: string; kind: string; messages: number; unread: number; disposable: number; verdict: Verdict };
+type Row = { mark: BrandId | { initials: string }; name: string; domain: string; messages: number; unread: number; disposable: number; verdict: Verdict };
 
 const ROWS: Row[] = [
-  { mark: "target", name: "Target", domain: "em.target.com", kind: "Promotions, three a week", messages: 214, unread: 1, disposable: 0.96, verdict: "trash" },
-  { mark: "linkedin", name: "LinkedIn", domain: "news.linkedin.com", kind: "Social digests", messages: 168, unread: 0.97, disposable: 0.91, verdict: "trash" },
-  { mark: "chase", name: "Chase", domain: "chase.com", kind: "Statements and alerts", messages: 42, unread: 0.12, disposable: 0.08, verdict: "keep" },
-  { mark: { initials: "MK" }, name: "Maria K.", domain: "maria.k@gmail.com", kind: "A person who writes to you", messages: 19, unread: 0, disposable: 0.02, verdict: "protect" },
+  { mark: "target", name: "Target", domain: "em.target.com", messages: 214, unread: 1, disposable: 0.96, verdict: "trash" },
+  { mark: "linkedin", name: "LinkedIn", domain: "news.linkedin.com", messages: 168, unread: 0.97, disposable: 0.91, verdict: "trash" },
+  { mark: "chase", name: "Chase", domain: "chase.com", messages: 42, unread: 0.12, disposable: 0.08, verdict: "keep" },
+  { mark: { initials: "MK" }, name: "Maria K.", domain: "maria.k@gmail.com", messages: 19, unread: 0, disposable: 0.02, verdict: "protect" },
 ];
 
-const VERDICTS: Record<Verdict, { label: string; icon: LucideIcon }> = {
-  trash: { label: "Trash after 30 days", icon: Trash2 },
-  keep: { label: "Keep", icon: Landmark },
-  protect: { label: "Protect", icon: Shield },
+const VERDICTS: Record<Verdict, { label: string; plate: string; icon: LucideIcon }> = {
+  trash: { label: "Trash after 30 days", plate: "Trash", icon: Trash2 },
+  keep: { label: "Keep", plate: "Keep", icon: Landmark },
+  protect: { label: "Protect", plate: "Protect", icon: Shield },
 };
 
 const total = ROWS.reduce((n, r) => n + r.messages, 0);
 const reclaimable = ROWS.filter((r) => r.verdict === "trash").reduce((n, r) => n + r.messages, 0);
-const rules = ROWS.filter((r) => r.verdict === "trash").length;
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 
-// One template for the header row and every sender row, so the columns line up like a table. The verdict column is a
-// fixed width, as wide as the longest chip, because an auto column sizes to each row's own chip and breaks the line-up.
-const COLS = "md:grid-cols-[minmax(180px,1.6fr)_56px_minmax(96px,1fr)_minmax(96px,1fr)_10rem]";
-// Narrow screens read "96% disposable" then the meter; the table reads the meter, then the label under it.
-const stat = "grid grid-cols-[112px_minmax(0,1fr)] items-center gap-x-3 md:flex md:flex-col-reverse md:items-stretch md:gap-1.5";
+const D = 50;            // stacks stand this far apart along u and -v, so they line up across the screen
+const HU = 22, HV = 15;  // half an envelope, along u and v
+const PAL = 7;           // how far a pallet runs past its stack
+const PAL_H = 5;
+const PER = 0.42;        // height per message
+
+function Stack({ k, row, prefix }: { k: number; row: Row; prefix: string }) {
+  const cu = k * D, cv = -k * D;
+  const h = Math.max(4, row.messages * PER);
+  const z0 = PAL_H;
+  const u0 = cu - HU, u1 = cu + HU, v0 = cv - HV, v1 = cv + HV;
+  const trash = row.verdict === "trash";
+  const lines: string[] = [];
+  for (let z = z0 + 4; z < z0 + h - 1; z += 4) {
+    lines.push(path([iso(u0, v1, z), iso(u1, v1, z)]));
+    lines.push(path([iso(u1, v1, z), iso(u1, v0, z)]));
+  }
+  const top = iso(u0, v0, z0 + h + 3);
+  const [x] = iso(cu, cv);
+  const plateY = iso(u1 + PAL, v1 + PAL, 0)[1] + 15;
+  return (
+    <g>
+      <IsoBox u0={u0 - PAL} u1={u1 + PAL} v0={v0 - PAL} v1={v1 + PAL} h={PAL_H} shadow weight={1.25} fill={trash ? { left: `url(#${prefix}-hatch)`, right: `url(#${prefix}-hatch)` } : undefined}>
+        {trash ? <polygon points={poly([iso(u0 - PAL, v0 - PAL, PAL_H), iso(u1 + PAL, v0 - PAL, PAL_H), iso(u1 + PAL, v1 + PAL, PAL_H), iso(u0 - PAL, v1 + PAL, PAL_H)])} fill={`url(#${prefix}-hatch)`} /> : null}
+        {row.verdict === "protect" ? <polygon points={poly([iso(u0 - PAL + 3, v0 - PAL + 3, PAL_H), iso(u1 + PAL - 3, v0 - PAL + 3, PAL_H), iso(u1 + PAL - 3, v1 + PAL - 3, PAL_H), iso(u0 - PAL + 3, v1 + PAL - 3, PAL_H)])} style={{ fill: "none", stroke: "var(--ink)" }} strokeWidth={1.2} strokeDasharray="3 2.5" /> : null}
+      </IsoBox>
+      <IsoBox u0={u0} u1={u1} v0={v0} v1={v1} z={z0} h={h} tone="paper" weight={1.25}>
+        {lines.map((d) => <path key={d} d={d} style={{ fill: "none", stroke: ink(22) }} strokeWidth={1} />)}
+      </IsoBox>
+      <Envelope u={u0 + 1} v={v0 + 1} z={z0 + h} w={2 * HU - 2} d={2 * HV - 2} weight={1.25}
+        mark={typeof row.mark === "string" ? <BrandGlyph id={row.mark} x={HU - 7} y={HV - 1} size={12} /> : <text x={HU - 1} y={HV + 9} textAnchor="middle" style={{ ...dataText, fontSize: 9, fontWeight: 700 }}>{row.mark.initials}</text>} />
+      <text x={x} y={top[1] - 12} textAnchor="middle" style={{ ...dataText, fontSize: 17, fontWeight: 700 }}>{row.messages}</text>
+      <Plate x={x} y={plateY + 2} text={VERDICTS[row.verdict].plate} tone="paper" size={11} />
+      {trash ? <Plate x={x} y={plateY + 23} text="30 days" tone="paper" size={9} /> : null}
+    </g>
+  );
+}
+
+function Stacks() {
+  const prefix = "senders";
+  const fitted = fit([
+    iso(-HU - PAL, HV + PAL + 12), iso(-HU - PAL, -HV - PAL),
+    iso((ROWS.length - 1) * D + HU + PAL, -(ROWS.length - 1) * D + HV + PAL),
+    iso((ROWS.length - 1) * D + HU + PAL, -(ROWS.length - 1) * D - HV - PAL),
+    [0, iso(HU + PAL, HV + PAL)[1] + 50],
+    [0, iso(-HU, -HV, PAL_H + ROWS[0].messages * PER + 3)[1] - 34],
+  ], 6);
+  const label = `Four stacks of mail, one per sender, as tall as the mail each sent in 90 days: ${ROWS.map((r) => `${r.name} ${r.messages}, ${VERDICTS[r.verdict].label.toLowerCase()}`).join("; ")}.`;
+  return (
+    <svg viewBox={viewBox(fitted)} className="block h-auto w-full overflow-visible" role="img" aria-label={label}>
+      <Patterns prefix={prefix} />
+      {ROWS.map((row, k) => <Stack key={row.domain} k={k} row={row} prefix={prefix} />)}
+    </svg>
+  );
+}
 
 export function TrashDiagram() {
   return (
-    <figure className="panel m-0 lg:p-8" aria-label="The senders table: four senders with volume, unread share, the disposable probability from Jev, and a verdict for each">
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 pb-5">
-        <div>
-          <div className="num text-[clamp(44px,5vw,72px)] leading-none">{reclaimable}</div>
-          <div className="mt-2 text-[15px] text-muted">Reclaimable</div>
-        </div>
-        <span className="text-[13px] text-muted"><b className="mono text-ink">{total}</b> messages · Last 90 days</span>
-      </div>
-      <div className={`hidden border-t border-line pb-2 pt-3 text-[12px] text-muted md:grid md:gap-x-5 ${COLS}`} aria-hidden="true">
-        <span>Sender</span><span className="text-right">Msgs</span><span>Unread</span><span>Jev&apos;s score</span><span>Verdict</span>
-      </div>
-      <ul className="rows m-0 list-none border-y border-line p-0">
-        {ROWS.map((r) => {
-          const v = VERDICTS[r.verdict];
-          return (
-          <li key={r.domain} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 py-4 md:gap-x-5 ${COLS}`}>
-            <span className="order-1 col-span-2 flex min-w-0 items-center gap-3.5 md:order-none md:col-span-1">
-              <span className="tile tile--mark">{typeof r.mark === "string" ? <Brand id={r.mark} size={20} /> : <Person initials={r.mark.initials} size={26} />}</span>
-              <span className="min-w-0">
-                <span className="block truncate text-[14.5px] font-semibold leading-tight">{r.name}</span>
-                <span className="mono block truncate text-[12px] leading-snug text-muted">{r.domain}</span>
-                <span className="block truncate text-[12.5px] leading-snug text-muted">{r.kind}</span>
-              </span>
-            </span>
-            <span className={`chip order-2 justify-self-start md:order-last ${r.verdict === "trash" ? "chip--ink" : "text-ink"}`}><v.icon size={13} aria-hidden="true" />{v.label}</span>
-            <span className="order-3 justify-self-end text-[12.5px] text-muted md:order-none md:justify-self-stretch md:text-right"><b className="mono text-[14px] text-ink">{r.messages}</b> <span className="md:hidden">msgs</span></span>
-            <span className="order-4 col-span-2 grid gap-y-2 md:contents">
-              <span className={stat} title={`${pct(r.unread)} unread`}>
-                <span className="mono whitespace-nowrap text-[11.5px] text-muted">{pct(r.unread)} unread</span>
-                <span className="meter meter--quiet"><i style={{ width: `${Math.max(r.unread * 100, 2)}%` }} /></span>
-              </span>
-              <span className={stat} title={`Jev rates it ${pct(r.disposable)} disposable`}>
-                <span className="mono whitespace-nowrap text-[11.5px] text-muted">{pct(r.disposable)} disposable</span>
-                <span className="meter"><i style={{ width: `${Math.max(r.disposable * 100, 2)}%` }} /></span>
-              </span>
-            </span>
-          </li>
-          );
-        })}
-      </ul>
-      <div className="flex flex-wrap items-center gap-2 pt-4">
-        <span className="btn-primary btn-sm" aria-hidden="true"><Check size={14} />Apply {rules} Rules</span>
-        <span className="btn btn-sm" aria-hidden="true"><Undo2 size={14} />Undo</span>
-        <span className="text-[13px] leading-snug text-muted sm:ml-auto">Nothing changes until you click Apply, and Trash keeps mail for 30 days.</span>
+    <figure className="m-0 grid items-center gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="mx-auto w-full min-w-0 max-w-[620px] lg:order-2"><Stacks /></div>
+      <div className="min-w-0">
+        <div className="num text-[clamp(44px,5vw,72px)] leading-none">{reclaimable}</div>
+        <p className="m-0 mt-2 text-[15px] text-muted">reclaimable of <b className="mono text-ink">{total}</b> messages in the last 90 days</p>
+        <ul className="m-0 mt-7 list-none space-y-2.5 p-0">
+          {ROWS.map((r) => {
+            const v = VERDICTS[r.verdict];
+            return (
+              <li key={r.domain} className="paper grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3.5 gap-y-2.5 px-3.5 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+                <span className="tile tile--mark">{typeof r.mark === "string" ? <Brand id={r.mark} size={20} /> : <Person initials={r.mark.initials} size={26} />}</span>
+                <span className="min-w-0">
+                  <span className="flex items-baseline gap-2"><b className="truncate text-[14.5px] font-semibold leading-tight">{r.name}</b><span className="mono text-[12px] text-muted">{r.messages}</span></span>
+                  <span className="mono block truncate text-[12px] leading-snug text-muted">{r.domain}</span>
+                </span>
+                <span className={`plate plate--paper col-start-2 justify-self-start sm:col-start-auto sm:justify-self-end ${r.verdict === "trash" ? "plate--trash" : ""}`}><v.icon size={12} aria-hidden="true" className="mr-1.5" />{v.label}</span>
+                <span className="col-span-full grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3" title={`Jev rates it ${pct(r.disposable)} disposable, and ${pct(r.unread)} of it is unread`}>
+                  <span className="meter"><i style={{ width: `${Math.max(r.disposable * 100, 2)}%` }} /></span>
+                  <span className="mono text-[11.5px] text-muted"><b className="text-ink">{pct(r.disposable)}</b> disposable · {pct(r.unread)} unread</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </figure>
   );
