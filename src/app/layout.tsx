@@ -9,6 +9,7 @@ import { TypeSafeMark } from "@/components/landing/TypeSafeMark";
 import { SignInButton } from "@/components/SignInButton";
 import { InsideApp, OutsideApp, SiteNav } from "@/components/SiteNav";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { AUTHOR_URL } from "@/lib/site";
 import "./globals.css";
 
 // Two voices. Camber (Emtype Foundry; trial cut, letters and digits only) sets the words: headings, prose, buttons and
@@ -92,7 +93,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link href="/privacy" className="no-underline hover:text-ink">Privacy</Link>
             <Link href="/terms" className="no-underline hover:text-ink">Terms</Link>
-            <span className="inline-flex items-center gap-1.5"><TypeSafeMark size={13} /> Kevin Liu built Mailroom with TypeSafe Jev.</span>
+            <span className="inline-flex items-center gap-1.5"><TypeSafeMark size={13} /> <span><a href={AUTHOR_URL} className="no-underline hover:text-ink">Kevin Liu</a> built Mailroom with TypeSafe Jev.</span></span>
           </span>
         </footer>
       </body>
