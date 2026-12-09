@@ -2,21 +2,28 @@ import type { CSSProperties } from "react";
 import type { MailboxStats } from "@/db/schema";
 import { num } from "@/lib/format";
 
+/** Diagonal ink hatching inside an ink edge: the shading the landing's drawings use. */
+const HATCH: CSSProperties = { backgroundImage: "repeating-linear-gradient(-45deg, var(--ink) 0 1.6px, transparent 1.6px 4px)", boxShadow: "inset 0 0 0 1px var(--ink)" };
+
 /**
  * Received per day over the last 14 days. Each day is a full-height column, so the pointer finds its tooltip
- * anywhere above the bar; the bar inside is ink, at most 24 pixels wide, rounded at the top and square on the baseline.
+ * anywhere above the bar. The bar inside is at most 20 pixels wide, rounded at the top and square on the baseline,
+ * hatched for past days and solid ink for today.
  */
 export function VolumeBars({ daily }: { daily: MailboxStats["daily"] }) {
   const max = Math.max(1, ...daily.map((d) => d.received));
   const total = daily.reduce((n, d) => n + d.received, 0);
   return (
-    <figure className="">
+    <figure>
       <div className="flex h-24 items-stretch justify-between gap-[3px] border-b border-line" role="img" aria-label={`Messages received per day for the last ${daily.length} days, ${num(total)} in all`}>
-        {daily.map((d) => (
-          <span key={d.date} className="flex max-w-5 flex-1 items-end" title={`${d.date}: ${num(d.received)} received`}>
-            <span className="w-full rounded-t-[4px] bg-ink" style={{ height: `${Math.max(2, (d.received / max) * 100)}%` }} />
-          </span>
-        ))}
+        {daily.map((d, i) => {
+          const today = i === daily.length - 1;
+          return (
+            <span key={d.date} className="flex max-w-5 flex-1 items-end" title={`${d.date}: ${num(d.received)} received`}>
+              <span className={`w-full rounded-t-[4px]${today ? " bg-ink" : ""}`} style={{ height: `${Math.max(2, (d.received / max) * 100)}%`, ...(today ? {} : HATCH) }} />
+            </span>
+          );
+        })}
       </div>
       <figcaption className="mt-2 flex justify-between font-mono text-[12px] text-muted">
         <span>{daily[0]?.date.slice(5)}</span>
