@@ -1,12 +1,13 @@
 /**
  * The metal finish of the hero's "sorted" (SortedWord.tsx). Once the word has sorted itself, one slow pass of light
  * crosses it and leaves it as steel type. A WebGL2 fragment shader draws the steel on a canvas laid over the word, and
- * the canvas blends with the text under it: screen on the light theme, where the steel is dark, and multiply on the
- * dark theme, where it is bright. The browser's own glyphs keep the word's shape and its text; the shader supplies only
- * the material, lit through a rounded bevel it derives from the same letters drawn in 2D.
+ * the canvas blends with the text under it: screen over dark ink, where the steel is dark, and multiply over light ink,
+ * where it is bright. The stylesheet picks the blend (--metal-blend), and the shader draws the steel that suits it. The
+ * browser's own glyphs keep the word's shape and its text; the shader supplies only the material, lit through a
+ * rounded bevel it derives from the same letters drawn in 2D.
  *
  * It does no work once the pass ends, while the word is off screen or while the tab is hidden. Without WebGL2 the word
- * stays ink, and with reduced motion the steel appears at rest, without the pass.
+ * stays ink. With reduced motion, or on a still word (data-still), the steel appears at rest without the pass.
  */
 
 /** How long the light takes to cross the word. */
@@ -28,7 +29,7 @@ uniform float uEm;        // one em in canvas pixels
 uniform float uRise;      // how high the bevel rises across its width, in canvas pixels
 uniform float uMid;       // the middle of the word, in em from its left end
 uniform float uBand;      // where the light stands, in em from the word's left end
-uniform float uDark;      // 1 on the dark theme
+uniform float uDark;      // 1 over light ink, where the canvas multiplies
 out vec4 outColor;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -193,6 +194,8 @@ export function castMetal(word: HTMLElement, canvas: HTMLCanvasElement): () => v
   gl.uniform1i(u.tex, 0);
 
   let geometry: Geometry | null = null;
+  let dark = false;
+  const readBlend = () => { dark = getComputedStyle(canvas).mixBlendMode === "multiply"; };
   let state: "sorting" | "waiting" | "passing" | "done" = "sorting";
   let band = -1;
   let frame = 0;
@@ -208,7 +211,7 @@ export function castMetal(word: HTMLElement, canvas: HTMLCanvasElement): () => v
     gl.uniform1f(u.rise, geometry.rise);
     gl.uniform1f(u.mid, geometry.width / 2);
     gl.uniform1f(u.band, band);
-    gl.uniform1f(u.dark, document.documentElement.dataset.theme === "dark" ? 1 : 0);
+    gl.uniform1f(u.dark, dark ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (canvas.dataset.cast === undefined) canvas.dataset.cast = "";
   };
@@ -250,7 +253,10 @@ export function castMetal(word: HTMLElement, canvas: HTMLCanvasElement): () => v
     geometry = rasterize(gl, word, canvas);
     draw();
   });
-  const onTheme = () => { if (state !== "passing") draw(); };
+  const onTheme = () => {
+    readBlend();
+    if (state !== "passing") draw();
+  };
   const onLost = () => stop();
   io.observe(word);
   document.addEventListener("visibilitychange", go);
@@ -265,11 +271,12 @@ export function castMetal(word: HTMLElement, canvas: HTMLCanvasElement): () => v
     .then(() => document.fonts.load(face))
     .then(() => {
       if (stopped) return;
+      readBlend();
       geometry = rasterize(gl, word, canvas);
       const r = word.getBoundingClientRect();
       size = `${r.width}x${r.height}`;
       ro.observe(word);
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return rest();
+      if (word.hasAttribute("data-still") || matchMedia("(prefers-reduced-motion: reduce)").matches) return rest();
       state = "waiting";
       go();
     });

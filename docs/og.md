@@ -2,6 +2,8 @@
 
 `public/og.png` is a screenshot of `/og`, a page that lays the hero out at exactly 1200×630 and paints it dark with the
 theme's own tokens inline (so the box is dark even on a light page). A 4px magenta outline marks the box for cropping.
+The card sets "sorted" with `<SortedWord still />`, so the word stands in steel from the start and the capture never
+waits for the hero's sort. The steel needs WebGL2, which headless Chrome has.
 
 To regenerate after a change to the hero scene, the headline or the tokens:
 

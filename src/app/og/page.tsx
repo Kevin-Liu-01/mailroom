@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BrandMark } from "@/components/BrandMark";
 import { GmailMark } from "@/components/GmailMark";
 import { HeroScene } from "@/components/landing/HeroScene";
+import { SortedWord } from "@/components/landing/SortedWord";
 
 export const metadata: Metadata = { title: "Mailroom · OG", robots: { index: false, follow: false } };
 
@@ -23,10 +24,10 @@ export default function OgPage() {
           <BrandMark size={34} />
           <span className="font-mono text-[22px] font-bold">mailroom</span>
         </div>
-        <h1 className="absolute m-0 font-semibold" style={{ left: 66, top: 197, fontSize: 84, lineHeight: 0.98, letterSpacing: "0.005em", whiteSpace: "nowrap" }}>
+        <h1 aria-label="Your Gmail, now sorted." className="absolute m-0 font-semibold" style={{ left: 66, top: 197, fontSize: 84, lineHeight: 0.98, letterSpacing: "0.005em", whiteSpace: "nowrap" }}>
           Your <GmailMark className="mr-[.14em] inline-block h-[.84em] w-[.84em] align-[-.08em]" /><span className="gmail-word">Gmail</span>,
           <br />
-          now sorted.
+          now <SortedWord still />.
         </h1>
         <p className="absolute m-0 text-muted" style={{ left: 72, top: 400, width: 470, fontSize: 23, lineHeight: 1.3 }}>
           Rules sort most mail for free, and Jev judges the rest for cents.
@@ -54,5 +55,6 @@ const DARK = {
   "--action-hover": "#d6d6d6",
   "--brand-lift": "82%",
   "--brand-sink": "0%",
+  "--metal-blend": "multiply",
   "--c-red": "#f87171",
 } as React.CSSProperties;

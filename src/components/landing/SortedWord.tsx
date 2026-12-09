@@ -17,11 +17,12 @@ const LETTERS = [
  * behind "ted" to its place while "ted" glides the other way, and once the word rests SortedMetal passes a light across
  * it. The markup keeps the letters in reading order and only transforms move them, so search and copy get "sorted",
  * nothing around the word shifts, and the word rests sorted when motion is reduced. Chrome names letters set as inline
- * blocks one by one, so the heading that holds this word needs a `label`.
+ * blocks one by one, so the heading that holds this word needs a `label`. A `still` word stands sorted in steel from the
+ * start, as the share card's screenshot needs.
  */
-export function SortedWord() {
+export function SortedWord({ still = false }: { still?: boolean }) {
   return (
-    <span className="sort-word">
+    <span className="sort-word" data-still={still || undefined}>
       {LETTERS.map(({ ch, from, back }, i) => (
         <span key={i} data-back={back || undefined} style={{ "--from": `${+from.toFixed(3)}em` } as CSSProperties}>
           {ch}

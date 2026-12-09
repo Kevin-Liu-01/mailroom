@@ -27,6 +27,7 @@
   --c-red: #dc2626;
   --brand-lift: 0%;   /* how far near-black brand marks move toward the ink (white) in dark mode */
   --brand-sink: 38%;  /* how far near-white brand marks move toward the ink (black) in light mode */
+  --metal-blend: screen;  /* how the hero's steel meets the ink: screen over dark ink, multiply over light ink */
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -41,6 +42,7 @@
   --action-hover: #d6d6d6;
   --brand-lift: 82%;
   --brand-sink: 0%;
+  --metal-blend: multiply;
   --c-red: #f87171;
 }
 
@@ -90,6 +92,7 @@
   .sort-word { position: relative; display: inline-block; }
   .sort-word > span { display: inline-block; animation: sort-glide 600ms var(--ease-spring) 510ms both; }
   .sort-word > [data-back] { animation: sort-glide 600ms var(--ease-spring) 510ms both, sort-recede 570ms 450ms both; }
+  .sort-word[data-still] > span, .sort-word[data-still] > [data-back] { animation: none; }
   @keyframes sort-glide { from { transform: translateX(var(--from)); } }
   @keyframes sort-recede {
     0% { opacity: 1; animation-timing-function: var(--ease-out); }
@@ -97,8 +100,7 @@
     100% { opacity: 1; }
   }
   /* The steel (src/components/landing/metal.ts): a canvas over the word whose light blends with the ink under it. */
-  .sort-metal { position: absolute; left: -.08em; top: -.08em; width: calc(100% + .16em); height: calc(100% + .16em); pointer-events: none; mix-blend-mode: screen; }
-  :root[data-theme="dark"] .sort-metal { mix-blend-mode: multiply; }
+  .sort-metal { position: absolute; left: -.08em; top: -.08em; width: calc(100% + .16em); height: calc(100% + .16em); pointer-events: none; mix-blend-mode: var(--metal-blend); }
   @media (prefers-reduced-motion: reduce) {
     .sort-word > span, .sort-word > [data-back] { animation: none; }
     /* Without the pass, the steel fades in at rest. */
