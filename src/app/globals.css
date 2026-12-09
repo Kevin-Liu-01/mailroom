@@ -168,5 +168,8 @@
   /* Diagram wires and the letters that ride them. */
   .wire { fill: none; stroke: var(--ink); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
   .wire-halo { fill: none; stroke: var(--ground, var(--page)); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
-  @media (prefers-reduced-motion: reduce) { .travel { display: none; } }
+  /* A dash of the ground riding a wire, in the direction the path is drawn: the wire is carrying something. */
+  .signal { fill: none; stroke: var(--ground, var(--page)); stroke-width: 2; stroke-dasharray: 3 21; stroke-linecap: butt; animation: signal 2.4s linear infinite; }
+  @keyframes signal { to { stroke-dashoffset: -48; } }
+  @media (prefers-reduced-motion: reduce) { .travel { display: none; } .signal { animation: none; } }
 }

@@ -42,6 +42,20 @@ const portStyle: CSSProperties = { fill: "var(--ink)", stroke: mix("var(--panel)
 /** Uppercase, letter-spaced, monospace: the voice of every label drawn inside a diagram, like a stencil on a bin. */
 export const svgText: CSSProperties = { fill: "var(--ink)", fontFamily: "var(--font-mono)", fontWeight: 700, letterSpacing: 1.2, textTransform: "uppercase" };
 
+/** The two textures a drawing may use: a dot screen and a diagonal hatch, both in ink. Give each SVG its own prefix. */
+export function Patterns({ prefix }: { prefix: string }) {
+  return (
+    <defs>
+      <pattern id={`${prefix}-hatch`} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1={0} y1={0} x2={0} y2={6} style={{ stroke: ink(60) }} strokeWidth={1.2} />
+      </pattern>
+      <pattern id={`${prefix}-dots`} width={5} height={5} patternUnits="userSpaceOnUse">
+        <circle cx={1.2} cy={1.2} r={0.9} style={{ fill: ink(60) }} />
+      </pattern>
+    </defs>
+  );
+}
+
 type BoxProps = {
   u0: number; v0: number; u1: number; v1: number;
   z?: number; h: number;
@@ -75,12 +89,16 @@ export function Port({ at, s = 5 }: { at: Pt; s?: number }) {
   return <polygon points={poly(pts)} style={portStyle} strokeWidth={1} />;
 }
 
-/** A wire: an ink line over a halo in the ground's color, so it reads as passing in front of whatever it crosses. */
-export function Wire({ d }: { d: string }) {
+/**
+ * A wire: an ink line over a halo in the ground's color, so it reads as passing in front of whatever it crosses. A
+ * signal rides it in the direction the path is drawn, unless `signal` is off.
+ */
+export function Wire({ d, signal = true }: { d: string; signal?: boolean }) {
   return (
     <>
       <path className="wire-halo" d={d} />
       <path className="wire" d={d} />
+      {signal ? <path className="signal" d={d} /> : null}
     </>
   );
 }

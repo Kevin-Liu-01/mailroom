@@ -171,6 +171,7 @@ function ReceiptTile() {
       <g>
         <circle cx={136} cy={58} r={17} style={{ fill: "var(--panel)" }} />
         <circle className="wire" cx={136} cy={58} r={17} />
+        <circle className="signal" cx={136} cy={58} r={17} />
         <Undo2 size={18} x={127} y={49} strokeWidth={2.2} style={{ color: "var(--ink)" }} aria-hidden="true" />
         <text x={136} y={87} textAnchor="middle" style={{ ...svgText, fontSize: 6, letterSpacing: 1.4 }}>Undo</text>
       </g>
