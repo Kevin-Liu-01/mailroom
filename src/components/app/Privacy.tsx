@@ -35,7 +35,7 @@ export function EyeToggle() {
   const { hidden, setHidden } = useContext(HideEmails);
   const Icon = hidden ? EyeOff : Eye;
   return (
-    <button type="button" className="btn btn-sm shrink-0" style={{ width: 34, padding: 0 }} onClick={() => setHidden(!hidden)}
+    <button type="button" className="btn btn-sm btn-icon shrink-0" onClick={() => setHidden(!hidden)}
       aria-pressed={hidden} aria-label={hidden ? "Show email addresses" : "Hide email addresses"} title={hidden ? "Show emails" : "Hide emails"}>
       <Icon size={16} aria-hidden="true" />
     </button>
@@ -53,7 +53,7 @@ export function AccountHeading({ email }: { email: string }) {
   const hidden = useHideEmails();
   const shown = hidden ? maskEmails(email) : email;
   return (
-    <FitLine as="h1" text={shown} em={emWidth(shown) + 2} min={18} max={40} className="font-semibold tracking-[-0.02em]">
+    <FitLine as="h1" text={shown} em={emWidth(shown) + 2} min={18} max={56}>
       <span className="inline-flex items-center gap-3">{shown}<EyeToggle /></span>
     </FitLine>
   );

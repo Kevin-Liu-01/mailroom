@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 
-/** The daily-run switch. Compact enough to sit in a line of facts. */
+/** The daily-run switch: the one control shape, filled with ink while the schedule is on. */
 export function ScheduleToggle({ enabled }: { enabled: boolean }) {
   const [on, setOn] = useState(enabled);
   const [saving, setSaving] = useState(false);
@@ -13,11 +13,8 @@ export function ScheduleToggle({ enabled }: { enabled: boolean }) {
     setSaving(false);
   }
   return (
-    <button type="button" role="switch" aria-checked={on} onClick={toggle} disabled={saving} className="inline-flex cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-[13.5px] text-muted hover:text-ink disabled:cursor-wait">
-      <span className={`relative inline-flex h-[18px] w-[32px] items-center rounded-full border border-ink transition ${on ? "bg-ink" : "bg-page"}`}>
-        <span className={`inline-block size-[12px] rounded-full transition ${on ? "translate-x-[15px] bg-page" : "translate-x-[2px] bg-ink"}`} />
-      </span>
-      <span>{saving ? "Saving…" : on ? "Daily run on at 13:00 UTC" : "Daily run off"}</span>
+    <button type="button" role="switch" aria-checked={on} aria-label="Daily run at 13:00 UTC" onClick={toggle} disabled={saving} className="toggle h-10 px-4 text-[14px] disabled:cursor-wait">
+      {saving ? "Saving…" : on ? "Daily Run On at 13:00 UTC" : "Daily Run Off"}
     </button>
   );
 }

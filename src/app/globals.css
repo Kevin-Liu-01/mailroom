@@ -2,7 +2,7 @@
 
 /*
  * Mailroom: black ink on white paper. Camber sets the words and Berkeley Mono sets the data. Color appears only in
- * brand marks and in the few signals that mean something: needs action, time, unread, a person.
+ * brand marks and in red on the buttons that destroy mail.
  */
 :root {
   --page: #ffffff;
@@ -20,10 +20,7 @@
   --r-control: 6px;     /* every control: buttons, chips, tabs, fields */
   --r-panel: 12px;      /* every panel */
   --ease-out: cubic-bezier(.2, 0, 0, 1);
-  /* Semantic color, used only where it means something. Brand marks keep their own colors. */
-  --c-blue: #2563eb;
-  --c-green: #15803d;
-  --c-amber: #b45309;
+  /* The one semantic color: red marks a button that destroys mail. Brand marks keep their own colors. */
   --c-red: #dc2626;
   --brand-lift: 0%;   /* how far near-black brand marks move toward the ink (white) in dark mode */
   --brand-sink: 38%;  /* how far near-white brand marks move toward the ink (black) in light mode */
@@ -41,9 +38,6 @@
   --action-hover: #d6d6d6;
   --brand-lift: 82%;
   --brand-sink: 0%;
-  --c-blue: #60a5fa;
-  --c-green: #4ade80;
-  --c-amber: #fbbf24;
   --c-red: #f87171;
 }
 
@@ -95,6 +89,11 @@
   .panel { padding: clamp(18px, 2vw, 28px); }
   .panel-flush { overflow: hidden; }
   .rows > * + * { border-top: 1px solid var(--line); }
+  /* A panel that is a link: it darkens a step under the pointer. */
+  a.panel, a.panel-flush { color: inherit; text-decoration: none; transition: background-color 160ms var(--ease-out); }
+  a.panel:hover, a.panel-flush:hover { background: color-mix(in srgb, var(--ink) 6%, var(--surface)); }
+  /* A line of facts under a title: a dot between each. */
+  .facts > * + *::before { content: "·"; margin-inline: 9px; color: var(--muted); }
 
   /*
    * The one control shape: a plate with a 6px radius at one of three heights. Buttons, toggles, tabs, chips and
@@ -122,7 +121,7 @@
   /* A pressable option: quiet until pressed, then ink. */
   .toggle { --h: 32px; padding-inline: 10px; gap: 6px; border-color: transparent; background: var(--soft); color: var(--muted); font-size: 13px; }
   .toggle:hover { color: var(--ink); }
-  .toggle[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+  .toggle[aria-pressed="true"], .toggle[aria-checked="true"] { background: var(--ink); color: var(--page); }
   /* A page link in the top bar: the same plate, filled only for the current page. */
   .tab { --h: 36px; padding-inline: 12px; border-color: transparent; background: transparent; color: var(--muted); font-weight: 500; }
   .tab:hover { color: var(--ink); background: var(--soft); }
@@ -137,7 +136,6 @@
   /* A static fact: the control shape at its smallest. */
   .chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding-inline: 7px; border-radius: var(--r-control); background: var(--soft); color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap; }
   .chip--ink { background: var(--ink); color: var(--page); }
-  .chip--tone { color: var(--tone); background: color-mix(in srgb, var(--tone) 13%, transparent); }
   .kbd { display: inline-flex; align-items: center; height: 22px; padding-inline: 6px; border: 1px solid var(--edge); border-radius: var(--r-control); font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
   .mono { font-family: var(--font-mono); font-size: .95em; }
 
@@ -145,10 +143,27 @@
   .table th { text-align: left; font-size: 12px; font-weight: 500; color: var(--muted); padding: 12px 16px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   .table td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
   .table tr:last-child td { border-bottom: 0; }
+  /*
+   * A table that turns into a list on a phone. The header goes and each row becomes a two-column grid: a cell takes
+   * the full row unless it places itself with max-md:col-[…] and max-md:row-[…]. A figure names its unit in
+   * data-unit, which follows the value once the header that named it is gone.
+   */
+  @media (width < 48rem) {
+    .table--stack, .table--stack tbody { display: block; }
+    .table--stack thead { display: none; }
+    /* The second row is flexible, so a lead cell spanning two rows grows that row and the first stays tight. */
+    .table--stack tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; gap: 8px 16px; padding: 14px 16px; }
+    .table--stack tr + tr { border-top: 1px solid var(--line); }
+    .table--stack td { grid-column: 1 / -1; padding: 0; border: 0; }
+    .table--stack td:empty { display: none; }
+    .table--stack td[data-unit]::after { content: "\00a0" attr(data-unit); color: var(--muted); font-family: var(--font-sans); font-weight: 400; }
+  }
 
-  /* A probability or a share: a rounded track with its fill, in ink or in the tone of what it means. */
+  /* A probability or a share: a rounded track with an ink fill. */
   .meter { position: relative; display: block; height: 6px; border-radius: 3px; background: var(--soft); overflow: hidden; }
   .meter > i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--tone, var(--ink)); }
+  /* Beside the signal that matters, the others step back. */
+  .meter--quiet { --tone: color-mix(in srgb, var(--ink) 38%, transparent); }
 
   /* Diagram wires and the letters that ride them. */
   .wire { fill: none; stroke: var(--ink); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }

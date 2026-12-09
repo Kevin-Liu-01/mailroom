@@ -2,7 +2,7 @@
 import { useMask } from "@/components/app/Privacy";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowRight, ChevronDown, Filter, Loader2, RefreshCw, Shuffle } from "lucide-react";
+import { ChevronDown, Loader2 } from "lucide-react";
 import { ConfirmButton } from "@/components/Confirm";
 import { num } from "@/lib/format";
 
@@ -60,54 +60,51 @@ export function FiltersCard({ refreshKey, onPolicyChanged }: { refreshKey: numbe
     setBusy(null);
   }
 
-  if (!status) return <section className="card flex items-center gap-2 text-[13.5px] text-muted"><Loader2 size={14} className="animate-spin" aria-hidden="true" /> Reading your Gmail filters…</section>;
-  if (status.error) return <section className="card text-[13.5px] text-muted">{status.error}</section>;
-  if (!status.manage) return <section className="card flex items-center gap-3 text-[13.5px] text-muted"><span className="tile" aria-hidden="true"><Filter size={20} strokeWidth={2.2} /></span>Mailroom is not managing your Gmail filters. Turn management on in Filing to apply your saved routes.</section>;
+  if (!status) return <section className="panel flex items-center gap-2 text-[15px] text-muted"><Loader2 size={15} className="animate-spin" aria-hidden="true" /> Reading your Gmail filters…</section>;
+  if (status.error) return <section className="panel text-[15px] text-muted">{status.error}</section>;
+  if (!status.manage) return <section className="panel space-y-1.5"><h2 className="text-[18px] leading-tight">Gmail filters</h2><p className="text-[14px] text-muted">Mailroom is not managing your Gmail filters. Turn management on in Filing to apply your saved routes.</p></section>;
   const drift = status.toCreate + status.toRemove;
   const planTotal = plan ? plan.added.reduce((a, b) => a + b.messages, 0) + plan.removed.reduce((a, b) => a + b.messages, 0) : 0;
 
   return (
-    <section className="card space-y-5">
+    <section className="panel space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="tile" aria-hidden="true"><Filter size={20} strokeWidth={2.2} /></span>
-          <div>
-            <h2 className="m-0 text-[15px] font-semibold tracking-normal">Gmail filters</h2>
-            <p className="m-0 mt-0.5 text-[13.5px] text-muted">
-              {drift ? `${num(status.managed)} of ${num(status.wanted)} in place · ${status.toCreate} to create, ${status.toRemove} to remove` : `All ${num(status.wanted)} in place`}
-              {status.kept.length ? ` · ${status.kept.length} of yours left alone` : ""}
-            </p>
-          </div>
+        <div className="min-w-0">
+          <h2 className="text-[18px] leading-tight">Gmail filters</h2>
+          <p className="mt-1.5 text-[14px] text-muted">
+            {drift ? `${num(status.managed)} of ${num(status.wanted)} in place · ${status.toCreate} to create, ${status.toRemove} to remove` : `All ${num(status.wanted)} in place`}
+            {status.kept.length ? ` · ${status.kept.length} of yours left alone` : ""}
+          </p>
         </div>
-        {drift ? <button type="button" className="btn btn-sm" disabled={busy !== null} onClick={sync}>{busy === "sync" ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : <RefreshCw size={13} aria-hidden="true" />} Sync Now</button> : null}
+        {drift ? <button type="button" className="btn btn-sm" disabled={busy !== null} onClick={sync}>{busy === "sync" ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : null} Sync Now</button> : null}
       </div>
 
       {status.adoptable.length ? (
-        <div className="space-y-2 border-t border-line pt-4">
-          <p className="m-0 text-[14px] font-semibold">{status.adoptable.length} of your own filters can become routes</p>
-          <p className="m-0 text-[13px] text-muted">Adopting them lets one system own filing, so a policy change reaches every sender and Undo covers it.</p>
-          <ul className="m-0 list-none space-y-1 p-0 text-[13px]">
-            {status.adoptable.map((a) => <li key={a.id} className="flex flex-wrap gap-x-2"><span className="font-medium">{a.labels.filter((l) => !/^[A-Z_]+$/.test(l)).join(", ")}</span><span className="min-w-0 truncate font-mono text-[12px] text-muted">{mask(preview(a.senders))}</span></li>)}
+        <div className="space-y-3 border-t border-line pt-5">
+          <p className="text-[15px] font-semibold">{status.adoptable.length} of your own filters can become routes</p>
+          <p className="text-[14px] text-muted">Adopting them lets one system own filing, so a policy change reaches every sender and Undo covers it.</p>
+          <ul className="list-none space-y-1 p-0 text-[14px]">
+            {status.adoptable.map((a) => <li key={a.id} className="flex flex-wrap gap-x-2"><span className="font-medium">{a.labels.filter((l) => !/^[A-Z_]+$/.test(l)).join(", ")}</span><span className="min-w-0 truncate font-mono text-[12.5px] text-muted">{mask(preview(a.senders))}</span></li>)}
           </ul>
-          <ConfirmButton className="btn-primary btn-sm" armedClassName="btn-danger btn-sm" label={`Adopt ${status.adoptable.length} Filters`} confirmLabel="Adopt Them" message="Mailroom creates its filters before it removes these. One Undo puts everything back." onConfirm={adopt} busy={busy === "adopt"} busyLabel="Adopting…" disabled={busy !== null} icon={<Shuffle size={13} aria-hidden="true" />} />
+          <ConfirmButton className="btn-primary btn-sm" armedClassName="btn-danger btn-sm" label={`Adopt ${status.adoptable.length} Filters`} confirmLabel="Adopt Them" message="Mailroom creates its filters before it removes these. One Undo puts everything back." onConfirm={adopt} busy={busy === "adopt"} busyLabel="Adopting…" disabled={busy !== null} />
         </div>
       ) : null}
 
       {status.kept.length ? (
-        <details className="group border-t border-line pt-4">
-          <summary className="flex cursor-pointer list-none items-center gap-2 text-[13.5px] text-muted"><ChevronDown size={14} className="transition group-open:rotate-180" aria-hidden="true" /> {status.kept.length} of your filters do more than file mail, so Mailroom leaves them alone</summary>
-          <ul className="m-0 mt-2 list-none space-y-1 p-0 text-[13px]">
+        <details className="group border-t border-line pt-5">
+          <summary className="flex cursor-pointer list-none items-center gap-2 text-[14px] text-muted hover:text-ink">{status.kept.length} of your filters do more than file mail, so Mailroom leaves them alone <ChevronDown size={14} className="transition-transform group-open:rotate-180" aria-hidden="true" /></summary>
+          <ul className="mt-3 list-none space-y-1 p-0 text-[14px]">
             {status.kept.map((k) => <li key={k.id}><span className="font-medium">{k.labels.join(", ") || "No label"}</span> <span className="text-muted">· {k.reason}</span></li>)}
           </ul>
         </details>
       ) : null}
 
-      <div className="space-y-3 border-t border-line pt-4">
-        <p className="m-0 text-[14px] font-semibold">File existing mail</p>
-        <p className="m-0 text-[13px] text-muted">Filters only see new mail, so this files recent mail the way your routes would today. It adds missing labels and removes a label only where a filter Mailroom replaced could have put it. Labels you or Jev applied stay, and mail older than a category&apos;s trash age is never filed into it.</p>
+      <div className="space-y-3 border-t border-line pt-5">
+        <p className="text-[15px] font-semibold">File existing mail</p>
+        <p className="max-w-[80ch] text-[14px] text-muted">Filters only see new mail, so this files recent mail the way your routes would today. It adds missing labels and removes a label only where a filter Mailroom replaced could have put it. Labels you or Jev applied stay, and mail older than a category&apos;s trash age is never filed into it.</p>
         <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-2 text-[13.5px]">Last
-            <select className="input w-auto py-1 text-[13.5px]" style={{ minHeight: 34 }} value={days} onChange={(e) => { setDays(Number(e.target.value)); setPlan(null); }}>
+          <label className="flex items-center gap-2 text-[14px]">Last
+            <select className="input h-8 w-auto text-[13.5px]" value={days} onChange={(e) => { setDays(Number(e.target.value)); setPlan(null); }}>
               {[30, 90, 180, 365].map((d) => <option key={d} value={d}>{d} days</option>)}
             </select>
           </label>
@@ -116,32 +113,32 @@ export function FiltersCard({ refreshKey, onPolicyChanged }: { refreshKey: numbe
         </div>
         {plan ? (
           planTotal ? (
-            <div className="grid gap-3 text-[13px] sm:grid-cols-2">
-              <div><p className="m-0 mb-1 text-muted">Labels to add</p><ul className="m-0 list-none space-y-0.5 p-0 font-mono text-[12.5px]">{plan.added.map((a) => <li key={a.label}>+ {a.label} <span className="text-muted">· {num(a.messages)}</span></li>)}{plan.added.length ? null : <li className="text-muted">none</li>}</ul></div>
-              <div><p className="m-0 mb-1 text-muted">Labels to remove</p><ul className="m-0 list-none space-y-0.5 p-0 font-mono text-[12.5px]">{plan.removed.map((a) => (
+            <div className="grid grid-cols-1 gap-x-10 gap-y-4 text-[14px] sm:grid-cols-2">
+              <div><p className="mb-1.5 text-muted">Labels to add</p><ul className="list-none space-y-1 p-0 font-mono text-[12.5px]">{plan.added.map((a) => <li key={a.label}>+ {a.label} <span className="text-muted">· {num(a.messages)}</span></li>)}{plan.added.length ? null : <li className="text-muted">none</li>}</ul></div>
+              <div><p className="mb-1.5 text-muted">Labels to remove</p><ul className="list-none space-y-1 p-0 font-mono text-[12.5px]">{plan.removed.map((a) => (
                 <li key={a.label}>− {a.label} <span className="text-muted">· {num(a.messages)}</span>
-                  {a.samples?.length ? <span className="block truncate font-sans text-[12px] text-muted" title={mask(a.samples.map((s) => `${s.from}: ${s.subject}`).join("\n"))}>e.g. {mask(a.samples.map((s) => s.from).join(", "))}</span> : null}
+                  {a.samples?.length ? <span className="block truncate font-sans text-[12.5px] text-muted" title={mask(a.samples.map((s) => `${s.from}: ${s.subject}`).join("\n"))}>e.g. {mask(a.samples.map((s) => s.from).join(", "))}</span> : null}
                   {a.to?.length ? (
-                    <details className="font-sans text-[12px] text-muted">
+                    <details className="font-sans text-[12.5px] text-muted">
                       <summary className="cursor-pointer">Where it goes now</summary>
-                      <ul className="m-0 mt-1 list-none space-y-0.5 p-0 text-[12px]">{a.to.map((x) => <li key={x.route} className="truncate" title={x.route}><span className="num">{num(x.messages)}</span> · {x.route}</li>)}</ul>
+                      <ul className="mt-1 list-none space-y-0.5 p-0">{a.to.map((x) => <li key={x.route} className="truncate" title={x.route}><span className="font-mono">{num(x.messages)}</span> · {x.route}</li>)}</ul>
                     </details>
                   ) : null}
                 </li>
               ))}{plan.removed.length ? null : <li className="text-muted">none</li>}</ul></div>
             </div>
-          ) : <p className="m-0 text-[13px] text-muted">The last {plan.days} days already match your routes.</p>
+          ) : <p className="text-[14px] text-muted">The last {plan.days} days already match your routes.</p>
         ) : null}
         {plan?.ambiguous?.length ? (
-          <p className="m-0 text-[12.5px] text-muted">
+          <p className="text-[13px] text-muted">
             These stay as they are because their route names the sender but not the subject: {mask(plan.ambiguous.map((a) => `${a.label} ${num(a.messages)}${a.samples?.length ? ` (e.g. ${a.samples[0].from}: ${a.samples[0].subject})` : ""}`).join("; "))}. Search for them to file them by hand.
           </p>
         ) : null}
       </div>
 
       {msg ? (
-        <p className="m-0 flex flex-wrap items-center gap-2 text-[13.5px]">{msg.text}
-          {msg.runId ? <Link href={`/app/runs/${msg.runId}`} className="inline-flex items-center gap-1 underline">Receipt <ArrowRight size={13} aria-hidden="true" /></Link> : null}
+        <p className="flex flex-wrap items-center gap-2 text-[14px]">{msg.text}
+          {msg.runId ? <Link href={`/app/runs/${msg.runId}`} className="underline">Receipt</Link> : null}
         </p>
       ) : null}
     </section>

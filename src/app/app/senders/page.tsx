@@ -1,11 +1,10 @@
-import { CalendarClock, Users } from "lucide-react";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db, schema } from "@/db";
 import { senderOverview } from "@/lib/engine/senders";
 import { ScanButton, SenderTable } from "@/components/app/SenderTable";
-import { Meta, PageHead } from "@/components/app/Bits";
+import { PageHead } from "@/components/app/Bits";
 
 export const dynamic = "force-dynamic";
 
@@ -16,9 +15,9 @@ export default async function SendersPage() {
   if (!mb) redirect("/");
   const senders = await senderOverview(session.user.id, mb.policy);
   return (
-    <div className="section space-y-10">
-      <PageHead icon={<Users size={26} />} title="Senders" actions={<ScanButton label={senders.length ? "Rescan Senders" : "Scan Senders"} />}>
-        <Meta icon={CalendarClock}>Last 90 days</Meta>
+    <div className="column app-page space-y-10">
+      <PageHead title="Senders" actions={<ScanButton label={senders.length ? "Rescan Senders" : "Scan Senders"} />}>
+        <span>Last 90 days</span>
       </PageHead>
       <SenderTable rows={senders.map((s) => ({ ...s, lastSeenAt: s.lastSeenAt ? s.lastSeenAt.toISOString() : null, decision: s.decision ?? null }))} mode="all" />
     </div>

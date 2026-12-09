@@ -55,8 +55,5 @@ const DARK = {
   "--action-hover": "#d6d6d6",
   "--brand-lift": "82%",
   "--brand-sink": "0%",
-  "--c-blue": "#60a5fa",
-  "--c-green": "#4ade80",
-  "--c-amber": "#fbbf24",
   "--c-red": "#f87171",
 } as React.CSSProperties;

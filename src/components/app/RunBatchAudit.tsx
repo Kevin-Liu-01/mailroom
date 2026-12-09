@@ -1,8 +1,8 @@
 "use client";
 import { useMask } from "@/components/app/Privacy";
 import { useMemo, useRef, useState } from "react";
-import { CheckCircle2, Loader2, Sparkles, Undo2 } from "lucide-react";
-import { SenderMark, TonedChip, TonedMeter } from "@/components/app/Bits";
+import { Loader2 } from "lucide-react";
+import { Meter, SenderMark } from "@/components/app/Bits";
 import { num, when } from "@/lib/format";
 import type { RuleKind, Verdict } from "@/lib/ai/grade";
 
@@ -67,47 +67,47 @@ export function RunBatchAudit({ runId, batchId, total, kind }: { runId: string; 
   }
 
   return (
-    <div className="space-y-3 border-t border-line pt-3">
+    <div className="space-y-3 border-t border-line pt-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3 text-[13px]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px]">
           {graded ? (
             <>
-              <TonedMeter value={graded ? counts.agree / graded : 0} label="Agree" tone="green" strong width={90} />
-              <span className="font-mono text-muted">{num(counts.agree)} agree · {num(counts.unsure)} unsure · {num(counts.disagree)} disagree · {num(graded)} of {num(total)} graded</span>
+              <Meter value={graded ? counts.agree / graded : 0} label="Agree" strong width={90} />
+              <span className="font-mono text-[12.5px] text-muted">{num(counts.agree)} agree · {num(counts.unsure)} unsure · {num(counts.disagree)} disagree · {num(graded)} of {num(total)} graded</span>
             </>
           ) : <span className="text-muted">Ask Jev whether each of these {num(total)} emails was handled right.</span>}
         </div>
         <div className="flex items-center gap-2">
           {running ? <button type="button" className="btn btn-sm" onClick={() => { stop.current = true; }}><Loader2 size={13} className="animate-spin" aria-hidden="true" /> Stop Grading</button>
-            : !done ? <button type="button" className="btn btn-sm" onClick={grade}><Sparkles size={13} aria-hidden="true" /> {graded ? "Keep Grading" : "Grade with Jev"}</button>
-            : <span className="inline-flex items-center gap-1.5 text-[13px] text-muted"><CheckCircle2 size={14} aria-hidden="true" /> All graded · Jev {usd(cost)}</span>}
+            : !done ? <button type="button" className="btn btn-sm" onClick={grade}>{graded ? "Keep Grading" : "Grade with Jev"}</button>
+            : <span className="text-[14px] text-muted">All graded · Jev <span className="font-mono">{usd(cost)}</span></span>}
         </div>
       </div>
-      {error ? <p className="m-0 text-sm text-muted">{error}</p> : null}
+      {error ? <p className="text-[14px] text-muted">{error}</p> : null}
       {flagged.length ? (
-        <div className="space-y-2">
-          <ul className="m-0 list-none divide-y divide-line p-0">
+        <div className="space-y-3">
+          <ul className="rows list-none p-0">
             {flagged.map((r) => (
-              <li key={r.id} className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3 py-2 text-[13.5px]">
-                <input type="checkbox" className="size-4" checked={selected.has(r.id)} disabled={restored.has(r.id)} onChange={() => toggle(r.id)} aria-label={`Select ${mask(r.subject) || r.id}`} />
-                <SenderMark from={r.from ?? ""} size={16} />
+              <li key={r.id} className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3 py-2.5 text-[14px]">
+                <input type="checkbox" checked={selected.has(r.id)} disabled={restored.has(r.id)} onChange={() => toggle(r.id)} aria-label={`Select ${mask(r.subject) || r.id}`} />
+                <SenderMark from={r.from ?? ""} size={18} />
                 <span className="min-w-0">
                   <span className="flex items-baseline gap-2"><span className="truncate font-medium">{mask(senderName(r.from ?? ""))}</span><span className="shrink-0 font-mono text-[12px] text-muted">{r.date ? when(r.date) : ""}</span></span>
                   <span className="block truncate text-muted">{mask(r.subject)}</span>
-                  <span className="block text-[12.5px] text-muted">{mask(r.why)}</span>
+                  <span className="block text-[13px] text-muted">{mask(r.why)}</span>
                 </span>
-                {restored.has(r.id) ? <TonedChip tone="green">Restored</TonedChip> : <TonedChip tone={r.verdict === "disagree" ? "red" : "amber"}>{r.verdict === "disagree" ? "Disagree" : "Unsure"}</TonedChip>}
+                {restored.has(r.id) ? <span className="chip">Restored</span> : <span className={`chip ${r.verdict === "disagree" ? "chip--ink" : "text-ink"}`}>{r.verdict === "disagree" ? "Disagree" : "Unsure"}</span>}
               </li>
             ))}
           </ul>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <button type="button" className="btn btn-sm" disabled={restoring || ![...selected].some((id) => !restored.has(id))} onClick={restore}>
-              {restoring ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : <Undo2 size={13} aria-hidden="true" />} {restoreWord} · {num([...selected].filter((id) => !restored.has(id)).length)}
+              {restoring ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : null} {restoreWord} <span className="font-mono">{num([...selected].filter((id) => !restored.has(id)).length)}</span>
             </button>
-            <span className="text-[12.5px] text-muted">Disagreements come preselected, and everything else stays as the run left it.</span>
+            <span className="text-[13px] text-muted">Disagreements come preselected, and everything else stays as the run left it.</span>
           </div>
         </div>
-      ) : done ? <p className="m-0 text-sm text-muted">Jev agrees with every one of them.</p> : null}
+      ) : done ? <p className="text-[14px] text-muted">Jev agrees with every one of them.</p> : null}
     </div>
   );
 }

@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import { Brand, Person, type BrandId } from "./Brand";
 
 /*
@@ -27,7 +26,6 @@ const pct = (n: number) => `${Math.round(n * 100)}%`;
 const COLS = "md:grid-cols-[minmax(180px,1.6fr)_56px_minmax(96px,1fr)_minmax(96px,1fr)_10rem]";
 // Narrow screens read "96% disposable" then the meter; the table reads the meter, then the label under it.
 const stat = "grid grid-cols-[112px_minmax(0,1fr)] items-center gap-x-3 md:flex md:flex-col-reverse md:items-stretch md:gap-1.5";
-const quiet = { "--tone": "color-mix(in srgb, var(--ink) 38%, transparent)" } as CSSProperties;
 
 export function TrashDiagram() {
   return (
@@ -58,7 +56,7 @@ export function TrashDiagram() {
             <span className="order-4 col-span-2 grid gap-y-2 md:contents">
               <span className={stat} title={`${pct(r.unread)} unread`}>
                 <span className="mono whitespace-nowrap text-[11.5px] text-muted">{pct(r.unread)} unread</span>
-                <span className="meter" style={quiet}><i style={{ width: `${Math.max(r.unread * 100, 2)}%` }} /></span>
+                <span className="meter meter--quiet"><i style={{ width: `${Math.max(r.unread * 100, 2)}%` }} /></span>
               </span>
               <span className={stat} title={`Jev rates it ${pct(r.disposable)} disposable`}>
                 <span className="mono whitespace-nowrap text-[11.5px] text-muted">{pct(r.disposable)} disposable</span>

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ListChecks, Sparkles, Trash2, Users } from "lucide-react";
 import { redirect } from "next/navigation";
 import { and, desc, eq, gte } from "drizzle-orm";
 import { auth } from "@/auth";
@@ -9,7 +8,7 @@ import { buildRules } from "@/lib/policy/rules";
 import { ScanButton, SenderTable } from "@/components/app/SenderTable";
 import { DisposableList } from "@/components/app/DisposableList";
 import { daysAgo, num } from "@/lib/format";
-import { CardTitle, Meta, PageHead, Stat } from "@/components/app/Bits";
+import { PageHead, SectionTitle, StatStrip } from "@/components/app/Bits";
 
 export const dynamic = "force-dynamic";
 
@@ -30,43 +29,43 @@ export default async function TrashPage() {
   const lastCounts = new Map((lastRun?.summary?.rules ?? []).map((r) => [r.id, r]));
 
   return (
-    <div className="section space-y-10">
-      <PageHead icon={<Trash2 size={26} />} title="What to trash">
-        <Meta icon={Users}>{num(senders.length)} senders scanned</Meta>
+    <div className="column app-page space-y-[clamp(44px,5vw,72px)]">
+      <PageHead title="What to trash">
+        <span>{num(senders.length)} senders scanned</span>
       </PageHead>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Stat icon={Users} value={num(candidates.length)} label="Senders Jev calls disposable" hint={`${num(reclaimable)} messages reclaimable`} />
-        <Stat icon={Sparkles} value={num(disposable.length)} label="Disposable messages" hint="Judged 80% or more disposable in 60 days, not yet trashed" />
-        <Stat icon={ListChecks} value={num(trashRules.length)} label="Standing trash rules" hint={`Daily, capped at ${num(mb.policy.aging.maxTrashPerRule)} per rule`} />
-      </div>
+      <StatStrip items={[
+        { value: num(candidates.length), label: "Senders Jev calls disposable", hint: `${num(reclaimable)} messages reclaimable` },
+        { value: num(disposable.length), label: "Disposable messages", hint: "Judged 80% or more disposable in 60 days, not yet trashed" },
+        { value: num(trashRules.length), label: "Standing trash rules", hint: `Daily, capped at ${num(mb.policy.aging.maxTrashPerRule)} per rule` },
+      ]} />
 
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle icon={Users}>By sender</CardTitle>
-          <ScanButton label={senders.length ? "Rescan Senders" : "Scan Senders"} />
-        </div>
+      <section className="space-y-5">
+        <SectionTitle action={<ScanButton label={senders.length ? "Rescan Senders" : "Scan Senders"} />}>By sender</SectionTitle>
         <SenderTable rows={senders.map((s) => ({ ...s, lastSeenAt: s.lastSeenAt ? s.lastSeenAt.toISOString() : null, decision: s.decision ?? null }))} mode="trash" />
       </section>
 
-      <section className="space-y-3">
-        <CardTitle icon={Sparkles}>Messages Jev judged disposable</CardTitle>
+      <section className="space-y-5">
+        <SectionTitle>Messages Jev judged disposable</SectionTitle>
         <DisposableList items={disposable.map((j) => ({ id: j.messageId, threadId: j.threadId, from: j.from, subject: j.subject, receivedAt: j.receivedAt?.toISOString() ?? null, category: j.judgment.category, disposable: j.judgment.disposable ?? 0 }))} />
       </section>
 
-      <section className="space-y-3">
-        <CardTitle icon={ListChecks}>Standing rules</CardTitle>
-        <div className="card p-0">
-          <table className="table">
+      <section className="space-y-5">
+        <SectionTitle sub={<>Change the days or turn a rule off in <Link href="/app/policy" className="text-ink underline">the policy</Link>.</>}>Standing rules</SectionTitle>
+        <div className="panel-flush overflow-x-auto">
+          <table className="table table--stack">
             <thead><tr><th>Rule</th><th>Gmail search</th><th className="text-right">Last run matched</th></tr></thead>
             <tbody>
               {trashRules.map((r) => (
-                <tr key={r.id}><td><div className="font-semibold">{r.id}</div><div className="text-[12px] text-muted">{r.why}</div></td><td className="mono text-[12px]">{r.query}</td><td className="text-right">{num(lastCounts.get(r.id)?.matched ?? 0)}</td></tr>
+                <tr key={r.id}>
+                  <td className="max-md:col-[1] max-md:row-[1]"><div className="font-mono text-[12.5px] font-bold">{r.id}</div><div className="mt-1 text-[13px] text-muted">{r.why}</div></td>
+                  <td className="font-mono text-[12.5px] max-md:text-muted">{r.query}</td>
+                  <td className="text-right font-mono max-md:col-[2] max-md:row-[1]" data-unit="matched">{num(lastCounts.get(r.id)?.matched ?? 0)}</td>
+                </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="text-sm text-muted">Change the days or turn a rule off in <Link href="/app/policy" className="underline">the policy</Link>.</p>
       </section>
     </div>
   );

@@ -1,8 +1,7 @@
 "use client";
 import { useMask } from "@/components/app/Privacy";
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
-import { SenderMark, TonedChip } from "@/components/app/Bits";
+import { SenderMark } from "@/components/app/Bits";
 import { when } from "@/lib/format";
 
 type Row = { id: string; gone?: true; from?: string; subject?: string; date?: string | null; inTrash?: boolean; inInbox?: boolean; unread?: boolean; labels?: string[] };
@@ -12,15 +11,32 @@ const senderName = (from: string) => {
   return (m ? m[1] : from.replace(/<.*>/, "")).trim() || from;
 };
 
-/** The emails one batch touched: sender, subject, date, and where each sits in Gmail now. Ten first, then thirty at a time. */
+/** A row's shape while it is read from Gmail, the same height as the row it becomes. */
+function Placeholder() {
+  return (
+    <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2.5 text-[14px]" aria-hidden="true">
+      <span className="size-7 rounded-full bg-soft" />
+      <span className="min-w-0">
+        <span className="block"><span className="inline-block h-3 w-40 max-w-full rounded-[3px] bg-soft align-middle" /></span>
+        <span className="block"><span className="inline-block h-3 w-64 max-w-full rounded-[3px] bg-soft align-middle" /></span>
+      </span>
+      <span />
+    </li>
+  );
+}
+
+/**
+ * The emails one batch touched: sender, subject, date, and where each sits in Gmail now. Ten first, then thirty at a
+ * time. Rows being read hold their place, so nothing under the list moves when they land.
+ */
 export function RunBatchMessages({ runId, batchId, total }: { runId: string; batchId: string; total: number }) {
   const mask = useMask();
   const [rows, setRows] = useState<Row[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [pending, setPending] = useState(() => Math.min(10, total));
   const [error, setError] = useState<string | null>(null);
 
   async function load(offset: number, limit: number) {
-    setLoading(true);
+    setPending(Math.min(limit, total - offset));
     try {
       const res = await fetch(`/api/runs/${runId}/batches/${batchId}?offset=${offset}&limit=${limit}`);
       const json = (await res.json()) as { rows?: Row[]; error?: string };
@@ -29,27 +45,27 @@ export function RunBatchMessages({ runId, batchId, total }: { runId: string; bat
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not read these from Gmail.");
     }
-    setLoading(false);
+    setPending(0);
   }
   useEffect(() => {
     let live = true;
     fetch(`/api/runs/${runId}/batches/${batchId}?offset=0&limit=10`).then((r) => r.json()).then((json: { rows?: Row[]; error?: string }) => {
       if (!live) return;
       if (json.error) setError(json.error); else setRows(json.rows ?? []);
-      setLoading(false);
-    }).catch((err: unknown) => { if (live) { setError(err instanceof Error ? err.message : "Could not read these from Gmail."); setLoading(false); } });
+      setPending(0);
+    }).catch((err: unknown) => { if (live) { setError(err instanceof Error ? err.message : "Could not read these from Gmail."); setPending(0); } });
     return () => { live = false; };
   }, [runId, batchId]);
 
   const remaining = total - rows.length;
   return (
     <div>
-      <ul className="m-0 list-none divide-y divide-line p-0">
+      <ul className="rows list-none p-0">
         {rows.map((r) => (
-          <li key={r.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2 text-[13.5px]">
-            {r.gone ? <span className="tile tile--sm" aria-hidden="true" /> : <SenderMark from={r.from ?? ""} size={16} />}
+          <li key={r.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2.5 text-[14px]">
+            {r.gone ? <span className="size-7" aria-hidden="true" /> : <SenderMark from={r.from ?? ""} size={18} />}
             <span className="min-w-0">
-              {r.gone ? <span className="text-muted">No longer in Gmail</span> : (
+              {r.gone ? <span className="flex min-h-[2lh] items-center text-muted">No longer in Gmail</span> : (
                 <>
                   <span className="flex items-baseline gap-2">
                     <span className={`truncate ${r.unread ? "font-semibold" : "font-medium"}`}>{mask(senderName(r.from ?? ""))}</span>
@@ -59,13 +75,18 @@ export function RunBatchMessages({ runId, batchId, total }: { runId: string; bat
                 </>
               )}
             </span>
-            {r.gone ? <span /> : r.inTrash ? <TonedChip tone="amber">Trash</TonedChip> : r.inInbox ? <TonedChip tone="blue">Inbox</TonedChip> : <TonedChip tone="ink">Archived</TonedChip>}
+            {r.gone ? <span /> : r.inTrash ? <span className="chip chip--ink">Trash</span> : r.inInbox ? <span className="chip text-ink">Inbox</span> : <span className="chip">Archived</span>}
           </li>
         ))}
+        {Array.from({ length: pending }, (_, i) => <Placeholder key={`p${i}`} />)}
       </ul>
-      {error ? <p className="m-0 mt-2 text-sm text-muted">{error}</p> : null}
-      {loading ? <p className="m-0 mt-2 flex items-center gap-2 text-sm text-muted"><Loader2 size={14} className="animate-spin" aria-hidden="true" /> Reading from Gmail…</p> : null}
-      {!loading && remaining > 0 ? <button type="button" className="btn btn-sm mt-3" onClick={() => load(rows.length, 30)}>Show {Math.min(remaining, 30)} More of {remaining}</button> : null}
+      {error ? <p className="mt-2 text-[14px] text-muted">{error}</p> : null}
+      {/* The button holds its place through a load, so it never appears late and pushes the page. */}
+      {!error && remaining > pending ? (
+        <button type="button" className="btn btn-sm mt-3" disabled={pending > 0} onClick={() => load(rows.length, 30)}>
+          {pending ? "Reading from Gmail…" : `Show ${Math.min(remaining, 30)} More of ${remaining}`}
+        </button>
+      ) : null}
     </div>
   );
 }

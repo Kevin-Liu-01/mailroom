@@ -29,9 +29,9 @@ export function ConfirmButton({
   if (!armed) return <button type="button" className={className} disabled={disabled} onClick={() => setArmed(true)}>{icon}{label}</button>;
   return (
     <span className="inline-flex flex-wrap items-center gap-2" role="group" aria-label="Confirm">
-      {message ? <span className="text-[12.5px] text-muted">{message}</span> : null}
+      {message ? <span className="text-[13px] text-muted">{message}</span> : null}
       <button type="button" className={armedClassName} onClick={() => { setArmed(false); onConfirm(); }}>{confirmLabel}</button>
-      <button type="button" className="btn" onClick={() => setArmed(false)}>Cancel</button>
+      <button type="button" className={armedClassName.includes("btn-sm") ? "btn btn-sm" : "btn"} onClick={() => setArmed(false)}>Cancel</button>
     </span>
   );
 }

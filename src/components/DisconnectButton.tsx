@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
 import { ConfirmButton } from "@/components/Confirm";
 
 export function DisconnectButton() {
@@ -17,7 +16,6 @@ export function DisconnectButton() {
     <ConfirmButton
       className="btn-danger"
       armedClassName="btn-danger"
-      icon={<LogOut size={15} aria-hidden="true" />}
       label="Disconnect and Delete My Data"
       confirmLabel="Delete Everything"
       message="This revokes Google access and deletes your data. Your mail and labels stay in Gmail."
