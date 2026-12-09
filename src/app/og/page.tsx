@@ -18,19 +18,17 @@ export default function OgPage() {
         style={{ width: 1200, minWidth: 1200, height: 630, background: "var(--page)", color: "var(--ink)", outline: "4px solid #ff00ff", outlineOffset: 0, ...DARK }}
       >
         <div className="dither" aria-hidden="true" />
-        {/* left: the name, a three-line headline, one line of lede, the address */}
+        {/* left: the name, a two-line headline, one sentence of lede, the address */}
         <div className="absolute flex items-center gap-3" style={{ left: 72, top: 58 }}>
           <BrandMark size={34} />
           <span className="font-mono text-[22px] font-bold">mailroom</span>
         </div>
-        <h1 className="absolute m-0 font-semibold" style={{ left: 66, top: 150, fontSize: 84, lineHeight: 0.98, letterSpacing: "0.005em", whiteSpace: "nowrap" }}>
-          Your
-          <br />
-          <GmailMark className="mr-[.14em] inline-block h-[.84em] w-[.84em] align-[-.08em]" /><span className="gmail-word">Gmail</span>,
+        <h1 className="absolute m-0 font-semibold" style={{ left: 66, top: 197, fontSize: 84, lineHeight: 0.98, letterSpacing: "0.005em", whiteSpace: "nowrap" }}>
+          Your <GmailMark className="mr-[.14em] inline-block h-[.84em] w-[.84em] align-[-.08em]" /><span className="gmail-word">Gmail</span>,
           <br />
           now sorted.
         </h1>
-        <p className="absolute m-0 text-muted" style={{ left: 72, top: 474, width: 470, fontSize: 23, lineHeight: 1.3 }}>
+        <p className="absolute m-0 text-muted" style={{ left: 72, top: 400, width: 470, fontSize: 23, lineHeight: 1.3 }}>
           Rules sort most mail for free, and Jev judges the rest for cents.
         </p>
         <div className="absolute font-mono text-[17px] text-muted" style={{ left: 72, bottom: 42 }}>mailroom.kevinliu.studio</div>
