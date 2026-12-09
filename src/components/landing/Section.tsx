@@ -14,16 +14,17 @@ export function emWidth(text: string, voice: Voice = "camber", tracking = 0): nu
  * A heading that stays on one line at any width. The container's inline size sets the type size, scaled by the
  * line's length, so a long line runs smaller and a short one runs huge. Pass `em` when the children mix
  * typefaces or carry an icon; otherwise the width is measured from `text` in the chosen voice. `fill` is the share of
- * the width the line may take, in percent.
+ * the width the line may take, in percent. Pass `label` when the children split a word into letters: Chrome reads
+ * letters set as inline blocks one by one.
  */
-export function FitLine({ as: Tag = "h2", text, em, voice = "camber", min = 17, max = 72, fill = 96, className = "", children }: {
-  as?: "h1" | "h2"; text?: string; em?: number; voice?: Voice; min?: number; max?: number; fill?: number; className?: string; children?: ReactNode;
+export function FitLine({ as: Tag = "h2", text, em, voice = "camber", min = 17, max = 72, fill = 96, label, className = "", children }: {
+  as?: "h1" | "h2"; text?: string; em?: number; voice?: Voice; min?: number; max?: number; fill?: number; label?: string; className?: string; children?: ReactNode;
 }) {
   const width = em ?? emWidth(text ?? "", voice);
   const fontSize = `clamp(${min}px, ${(fill / Math.max(width, 1)).toFixed(2)}cqw, ${max}px)`;
   return (
     <div className="w-full min-w-0" style={{ containerType: "inline-size" } as CSSProperties}>
-      <Tag className={`m-0 leading-none ${voice === "mono" ? "font-mono" : ""} ${className}`} style={{ fontSize, whiteSpace: "nowrap", textWrap: "nowrap" } as CSSProperties}>{children ?? text}</Tag>
+      <Tag aria-label={label} className={`m-0 leading-none ${voice === "mono" ? "font-mono" : ""} ${className}`} style={{ fontSize, whiteSpace: "nowrap", textWrap: "nowrap" } as CSSProperties}>{children ?? text}</Tag>
     </div>
   );
 }

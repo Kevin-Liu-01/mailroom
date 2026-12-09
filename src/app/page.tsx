@@ -9,6 +9,7 @@ import { SignInButton } from "@/components/SignInButton";
 import { HeroScene } from "@/components/landing/HeroScene";
 import { RunFlow } from "@/components/landing/RunFlow";
 import { SearchDiagram } from "@/components/landing/SearchDiagram";
+import { SortedWord } from "@/components/landing/SortedWord";
 import { TrashDiagram } from "@/components/landing/TrashDiagram";
 import { JudgmentCard } from "@/components/landing/JudgmentCard";
 import { JevCard } from "@/components/landing/JevCard";
@@ -25,8 +26,8 @@ export const dynamic = "force-dynamic";
 const after = "mt-6 max-w-[60ch] text-[clamp(16px,1.3vw,18px)] leading-snug text-muted";
 // "Gmail" in Google Sans Flex at the hero's weight: 2.754em measured in the browser, rounded up so the line never overflows.
 const GMAIL_EM = 2.76;
-// "Your " and " stays sorted." in Camber, the Gmail M (0.88em plus its margins), and "Gmail" in Google Sans Flex.
-const HERO_EM = emWidth("Your ") + 1.08 + GMAIL_EM + emWidth(" stays sorted.");
+// "Your " and ", now sorted." in Camber, the Gmail M (0.88em plus its margins), and "Gmail" in Google Sans Flex.
+const HERO_EM = emWidth("Your ") + 1.08 + GMAIL_EM + emWidth(", now sorted.");
 const CLAIMS: { icon: LucideIcon; text: string; Art: () => ReactNode }[] = [
   { icon: Lock, text: "Message bodies never leave Google.", Art: StaysArt },
   { icon: KeyRound, text: "Mailroom encrypts tokens at rest.", Art: SafeArt },
@@ -68,8 +69,8 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
       <section id="hero" className="relative">
         <div className="dither" aria-hidden="true" />
         <div className="column relative pb-[clamp(56px,7vw,112px)] pt-[clamp(36px,5vw,80px)]">
-          <FitLine as="h1" em={HERO_EM} min={22} max={128} fill={99}>
-            Your <GmailMark className="ml-[.04em] mr-[.16em] inline-block h-[.88em] w-[.88em] align-[-.1em]" /><span className="gmail-word">Gmail</span> stays sorted.
+          <FitLine as="h1" em={HERO_EM} min={22} max={128} fill={99} label="Your Gmail, now sorted.">
+            Your <GmailMark className="ml-[.04em] mr-[.16em] inline-block h-[.88em] w-[.88em] align-[-.1em]" /><span className="gmail-word">Gmail</span>, now <SortedWord />.
           </FitLine>
           {error === "scope" ? (
             <p className="panel mb-0 mt-8 max-w-[560px] text-[15px]">Sign in again and leave both Gmail boxes checked. If Google says the app is unverified, click Advanced, then Go to mailroom. Mailroom never sends or deletes anything.</p>

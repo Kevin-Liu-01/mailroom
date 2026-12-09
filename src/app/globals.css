@@ -20,6 +20,7 @@
   --r-control: 6px;     /* every control: buttons, chips, tabs, fields */
   --r-panel: 12px;      /* every panel */
   --ease-out: cubic-bezier(.2, 0, 0, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);  /* a move that starts and ends at rest */
   /* The one semantic color: red marks a button that destroys mail. Brand marks keep their own colors. */
   --c-red: #dc2626;
   --brand-lift: 0%;   /* how far near-black brand marks move toward the ink (white) in dark mode */
@@ -78,6 +79,29 @@
 @layer components {
   /* The one word not set in Camber: "Gmail", in Google's own typeface, beside its four-color M. */
   .gmail-word { font-family: var(--font-google-sans), "Google Sans", "Product Sans", system-ui, sans-serif; font-weight: 560; letter-spacing: -0.005em; }
+  /*
+   * The hero's "sorted" sorts itself (src/components/landing/SortedWord.tsx). Its letters start shuffled and trade
+   * places with their neighbors in three rounds. Each letter carries its offset from its place before each round
+   * (--x1 to --x3, in em) and its direction in each round (--m1 to --m3: 1 right, -1 left, 0 still). A letter moving
+   * right arcs over and one moving left arcs under, so each swap reads as two letters trading places. Mid-swap the two
+   * stand 2 × --lift apart, and the lower one is always a short letter (o, s, r or e, .548em tall), so .32em leaves a gap.
+   */
+  .sort-word { --lift: .32em; }
+  .sort-word > span { display: inline-block; animation: sort-x 840ms var(--ease-in-out) 450ms both, sort-y 840ms 450ms both; }
+  @keyframes sort-x {
+    0% { transform: translateX(var(--x1)); }
+    33.333% { transform: translateX(var(--x2)); }
+    66.667% { transform: translateX(var(--x3)); }
+    100% { transform: none; }
+  }
+  @keyframes sort-y {
+    0%, 33.333%, 66.667% { translate: none; animation-timing-function: ease-out; }
+    16.667% { translate: 0 calc(var(--m1) * var(--lift) * -1); animation-timing-function: ease-in; }
+    50% { translate: 0 calc(var(--m2) * var(--lift) * -1); animation-timing-function: ease-in; }
+    83.333% { translate: 0 calc(var(--m3) * var(--lift) * -1); animation-timing-function: ease-in; }
+    100% { translate: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sort-word > span { animation: none; } }
 
   /* The page column: the window less a gutter at each side. Grounds and bands run edge to edge; content sits here. */
   .column { width: 100%; max-width: calc(var(--column-max) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
