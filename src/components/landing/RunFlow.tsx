@@ -181,7 +181,7 @@ function ReceiptCard({ x, y }: { x: number; y: number }) {
         );
       })}
       <path d={`M${x + pad} ${y + receiptH - 21} H${right} M${x + pad} ${y + receiptH - 19} H${right}`} style={{ stroke: ink(60) }} strokeWidth={0.8} />
-      <text x={x + pad} y={y + receiptH - 8} style={{ ...svgText, fontSize: SIZE.stencil, letterSpacing: 1.1 }}>Total</text>
+      <text x={x + pad} y={y + receiptH - 8} style={{ ...svgText, fontSize: SIZE.stencil, letterSpacing: 1.1 }}>Changed</text>
       <text x={right} y={y + receiptH - 8} textAnchor="end" style={{ ...dataText, fontSize: 8, fontWeight: 700 }}>{TOTAL}</text>
     </Card>
   );
@@ -365,7 +365,7 @@ function boxes(): { full: Box; crops: Box[]; captions: CSSProperties } {
 
 export function RunFlow() {
   const { full, crops, captions } = boxes();
-  const label = "A run as one line through the mailroom. Gmail filters at the gate file mail from github.com into Dev Notifications, noreply@uber.com into Receipts and linkedin.com into Social Media. The aging rules archive receipts left in the inbox after 2 days, mark unread promotions read after 14 days and send sign-in codes to Trash after 30 days. The JEV sorter answers five questions for a recruiting email no rule placed: Recruiting at 0.88, automated 0.93, needs action 0.21, time-sensitive 0.34 and disposable 0.67. The printer writes the run's receipt: 212 labeled, 96 archived, 14 trashed, 322 in total, with an Undo key.";
+  const label = "A run as one line through the mailroom. Gmail filters at the gate file mail from github.com into Dev Notifications, noreply@uber.com into Receipts and linkedin.com into Social Media. The aging rules archive receipts left in the inbox after 2 days, mark unread promotions read after 14 days and send sign-in codes to Trash after 30 days. The JEV sorter answers five questions for a recruiting email no rule placed: Recruiting at 0.88, automated 0.93, needs action 0.21, time-sensitive 0.34 and disposable 0.67. The printer writes the run's receipt: 212 labeled, 96 archived, 14 trashed, 322 changed in all, with an Undo key.";
   return (
     <figure className="m-0">
       <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">

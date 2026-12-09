@@ -1,12 +1,12 @@
-import { Envelope, Floor, FlyingLetter, Patterns, Socket, Wire, fit, ink, iso, path, poly, viewBox, type Pt } from "./iso";
+import { Envelope, Floor, FlyingLetter, Patterns, Plate, Socket, Wire, fit, ink, iso, path, poly, viewBox, type Pt } from "./iso";
 import { Belt, Bin, Crate, Tower } from "./parts";
 import { BrandGlyph, type BrandId } from "./Brand";
 
 /**
  * The hero: mail rides a belt into the JEV sorter tower. One row of sockets on the tower's right face feeds five
  * wires at the same height; far bins ride the inner rails so no wire ever crosses another. Behind the near bins
- * sits a depot of closed crates, two rows of three. Every letter carries the mark of who sent it. The viewBox is
- * computed from the geometry, so nothing clips.
+ * sits the archive, a depot of closed crates in two rows of three. The waiting stack is the inbox. Every letter
+ * carries the mark of who sent it. The viewBox is computed from the geometry, so nothing clips.
  */
 type BinSpec = { label: string; brands: BrandId[]; trash?: boolean; tag?: string };
 const BINS: BinSpec[] = [
@@ -62,18 +62,31 @@ function depot(): CrateSpec[] {
   return crates.sort((a, b) => a.cu + a.cv - (b.cu + b.cv)); // far to near, so nearer crates paint over farther ones
 }
 
-const towerFloor = { u0: -TOWER - 16, v0: -TOWER - 16, u1: TOWER + 16, v1: BELT_FAR + 46 };
+/**
+ * One floor under the whole room: the belt bay in front of the tower, the depot behind it and the rack to its right,
+ * so the crates stand on the same ground as the bins.
+ */
+function floor(farV: number): Pt[] {
+  const left = -TOWER - 28, near = BELT_FAR + 46, bay = TOWER + 16;
+  const rack0 = RACK_U - HALF - 16, rack1 = RACK_U + HALF + 16, rackNear = RACK_V0 + HALF + 16, rackFar = farV - HALF - 16;
+  const depotFar = RACK_V0 - STEP * DEPOT_COLS - STEP / 2 - CRATE_HALF - 14;
+  return [[left, near], [bay, near], [bay, rackNear], [rack1, rackNear], [rack1, rackFar], [rack0, rackFar], [rack0, depotFar], [left, depotFar]];
+}
 
 export function HeroScene() {
   const bins = layout();
   const crates = depot();
   const far = bins[bins.length - 1];
-  const rackFloor = { u0: RACK_U - HALF - 16, v0: far.cv - HALF - 16, u1: RACK_U + HALF + 16, v1: RACK_V0 + HALF + 16 };
+  const ground = floor(far.cv);
+  // Two signs name what the room already holds: the inbox over the waiting stack, the archive over the depot's far crate.
+  const inbox: Pt = [iso(-6, BELT_FAR + 22, 0)[0] - 12, iso(0, BELT_FAR + 22, 46)[1]];
+  const backCrate = crates[0];
+  const archive = iso(backCrate.cu, backCrate.cv, CRATE_H + 44);
   const fitted = fit([
-    iso(towerFloor.u0, towerFloor.v0), iso(towerFloor.u1, towerFloor.v0), iso(towerFloor.u1, towerFloor.v1), iso(towerFloor.u0, towerFloor.v1),
-    iso(rackFloor.u0, rackFloor.v0), iso(rackFloor.u1, rackFloor.v0), iso(rackFloor.u1, rackFloor.v1), iso(rackFloor.u0, rackFloor.v1),
+    ...ground.map(([u, v]) => iso(u, v)),
     iso(-TOWER, -TOWER, TOWER_H), iso(TOWER, -TOWER, TOWER_H), iso(-TOWER, TOWER, TOWER_H),
     ...bins.map((b) => iso(b.railU, b.cv, PORT_Z + 16)),
+    [inbox[0] - 36, inbox[1] - 12], [archive[0], archive[1] - 12],
     ...bins.map((b) => iso(RACK_U + HALF, b.cv, 0)),
     ...crates.flatMap((c) => [
       iso(c.cu - CRATE_HALF, c.cv - CRATE_HALF, CRATE_H), iso(c.cu + CRATE_HALF, c.cv - CRATE_HALF, CRATE_H), iso(c.cu - CRATE_HALF, c.cv + CRATE_HALF, CRATE_H),
@@ -89,13 +102,13 @@ export function HeroScene() {
   const beltMail: { brand: BrandId; begin: string }[] = [{ brand: "amazon", begin: "0s" }, { brand: "chase", begin: "1.5s" }, { brand: "linkedin", begin: "3s" }];
   const seam = "color-mix(in srgb, var(--page) 24%, transparent)";
   return (
-    <svg viewBox={viewBox(box)} className="relative block h-auto w-full overflow-visible" role="img" aria-label="Isometric mailroom: letters stamped with sender logos ride a belt into the JEV sorter tower and travel along five wires into open bins labeled Work, Receipts, Newsletters and Social Media, and a hatched Trash bin that holds sign-in codes for 30 days, with two rows of closed crates behind them">
+    <svg viewBox={viewBox(box)} className="relative block h-auto w-full overflow-visible" role="img" aria-label="Isometric mailroom: letters stamped with sender logos wait in the Inbox, ride a belt into the JEV sorter tower and travel along five wires into open bins labeled Work, Receipts, Newsletters and Social Media, and a hatched Trash bin that holds sign-in codes for 30 days. Behind the bins, two rows of closed crates hold the Archive.">
       <Patterns prefix="hero" />
-      <Floor prefix="hero" {...towerFloor} />
-      <Floor prefix="hero" {...rackFloor} />
+      <Floor prefix="hero" points={ground} />
 
       {/* the depot, behind everything, far to near */}
       {crates.map((c) => <Crate key={`${c.cu}:${c.cv}`} cu={c.cu} cv={c.cv} half={CRATE_HALF} h={CRATE_H} />)}
+      <Plate x={archive[0]} y={archive[1]} text="Archive" />
 
       {/* the sorter tower: the belt's mouth on the near left face and the seam the socket row sits on */}
       <Tower cu={0} cv={0} half={TOWER} h={TOWER_H}>
@@ -109,6 +122,7 @@ export function HeroScene() {
       {stack.map(({ du, dv, brand }, i) => (
         <Envelope key={brand} u={-15 + du} v={BELT_FAR + 12 + dv} z={i * 3.5} weight={1.25} mark={i === stack.length - 1 ? <BrandGlyph id={brand} x={11.5} y={7} size={7} /> : undefined} />
       ))}
+      <Plate x={inbox[0]} y={inbox[1]} text="Inbox" />
       {beltMail.map((m) => <FlyingLetter key={m.brand} d={beltPath} brand={m.brand} begin={m.begin} dur="4.5s" />)}
 
       {/* the bins, far to near */}

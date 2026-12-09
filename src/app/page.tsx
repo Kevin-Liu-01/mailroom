@@ -15,6 +15,7 @@ import { JevCard } from "@/components/landing/JevCard";
 import { ClosingBand } from "@/components/landing/ClosingBand";
 import { Figure, FitLine, Section, emWidth } from "@/components/landing/Section";
 import { LabelGrid } from "@/components/landing/LabelGrid";
+import { HatchArt, SafeArt, StaysArt, UnpluggedArt } from "@/components/landing/TrustArt";
 import { defaultPolicy } from "@/lib/policy/schema";
 import { ESTIMATED_TOKENS_PER_MESSAGE, USD_PER_INPUT_TOKEN } from "@/lib/ai/triage";
 import { siteJsonLd } from "@/lib/site";
@@ -26,11 +27,11 @@ const after = "mt-6 max-w-[60ch] text-[clamp(16px,1.3vw,18px)] leading-snug text
 const GMAIL_EM = 2.76;
 // "Your " and " stays sorted." in Camber, the Gmail M (0.88em plus its margins), and "Gmail" in Google Sans Flex.
 const HERO_EM = emWidth("Your ") + 1.08 + GMAIL_EM + emWidth(" stays sorted.");
-const CLAIMS: { icon: LucideIcon; text: string }[] = [
-  { icon: Lock, text: "Message bodies never leave Google." },
-  { icon: KeyRound, text: "Mailroom encrypts tokens at rest." },
-  { icon: History, text: "Trash keeps mail for 30 days." },
-  { icon: LogOut, text: "Disconnect deletes everything." },
+const CLAIMS: { icon: LucideIcon; text: string; Art: () => ReactNode }[] = [
+  { icon: Lock, text: "Message bodies never leave Google.", Art: StaysArt },
+  { icon: KeyRound, text: "Mailroom encrypts tokens at rest.", Art: SafeArt },
+  { icon: History, text: "Trash keeps mail for 30 days.", Art: HatchArt },
+  { icon: LogOut, text: "Disconnect deletes everything.", Art: UnpluggedArt },
 ];
 // Hairlines between the cells of a two-by-two panel: one rule between the columns and one between the rows.
 const CLAIM_RULES = ["", "border-t border-line sm:border-l sm:border-t-0", "border-t border-line", "border-t border-line sm:border-l"];
@@ -122,10 +123,13 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
 
       <Section id="trust" icon={ShieldCheck} title="Your mail stays in Google.">
         <ul className="panel-flush m-0 grid list-none p-0 sm:grid-cols-2">
-          {CLAIMS.map(({ icon: Icon, text }, i) => (
-            <li key={text} className={`display flex items-start gap-5 px-6 py-8 text-[clamp(20px,2.1vw,30px)] leading-tight lg:px-8 lg:py-11 ${CLAIM_RULES[i]}`}>
-              <span className="tile" aria-hidden="true"><Icon size={20} /></span>
-              <span className="min-w-0 pt-[calc((40px-1.25em)/2)]">{text}</span>
+          {CLAIMS.map(({ icon: Icon, text, Art }, i) => (
+            <li key={text} className={`flex flex-col-reverse gap-6 px-6 py-8 lg:px-8 lg:py-10 xl:flex-row xl:items-center xl:justify-between xl:gap-10 ${CLAIM_RULES[i]}`}>
+              <div className="display flex min-w-0 items-start gap-5 text-[clamp(20px,2.1vw,30px)] leading-tight">
+                <span className="tile" aria-hidden="true"><Icon size={20} /></span>
+                <span className="min-w-0 pt-[calc((40px-1.25em)/2)]">{text}</span>
+              </div>
+              <div className="w-full max-w-[190px] shrink-0 sm:max-w-[220px] xl:w-[220px]"><Art /></div>
             </li>
           ))}
         </ul>

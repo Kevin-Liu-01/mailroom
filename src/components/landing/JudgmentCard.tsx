@@ -56,7 +56,6 @@ export function JudgmentCard() {
         snippet={EMAIL.snippet}
         date="Sep 9"
         unread
-        top={<span className="plate plate--paper">Metadata only</span>}
       >
         <div className="mt-3 flex flex-wrap gap-1.5">
           {EMAIL.headers.map((h) => <span key={h} className="plate plate--quiet font-normal normal-case tracking-normal">{h}</span>)}

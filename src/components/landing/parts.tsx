@@ -57,19 +57,14 @@ export function Bin({ cu, cv, half = 38, h = 52, brands = [], trash = false, pre
   );
 }
 
-/** A closed crate: a lid panel, and a strip of tape over the top and down the near face. A stencil may name it. */
-export function Crate({ cu, cv, half = 34, h = 40, stencil }: { cu: number; cv: number; half?: number; h?: number; stencil?: string }) {
+/** A closed crate: a lid panel, and a strip of tape over the top and down the near face. */
+export function Crate({ cu, cv, half = 34, h = 40 }: { cu: number; cv: number; half?: number; h?: number }) {
   const u0 = cu - half, u1 = cu + half, v0 = cv - half, v1 = cv + half;
   const lid = 7;
   return (
     <IsoBox u0={u0} v0={v0} u1={u1} v1={v1} h={h} shadow weight={1.25}>
       <polygon points={poly([iso(u0 + lid, v0 + lid, h), iso(u1 - lid, v0 + lid, h), iso(u1 - lid, v1 - lid, h), iso(u0 + lid, v1 - lid, h)])} style={{ fill: "none", stroke: ink(26) }} strokeWidth={1} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
       <path d={path([iso(cu, v0, h), iso(cu, v1, h), iso(cu, v1, 0)])} style={{ fill: "none", stroke: ink(20) }} strokeWidth={3} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
-      {stencil ? (
-        <g transform={plane(cu + half * 0.5, cv, h)}>
-          <text x={0} y={0} textAnchor="middle" dominantBaseline="middle" transform="rotate(90)" style={{ fill: ink(45), fontFamily: "var(--font-mono)", fontWeight: 700, fontSize: 7, letterSpacing: 1.2, textTransform: "uppercase" }}>{stencil}</text>
-        </g>
-      ) : null}
     </IsoBox>
   );
 }
