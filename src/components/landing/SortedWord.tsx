@@ -1,25 +1,33 @@
 import type { CSSProperties } from "react";
-import { sortPlan } from "./sort-plan";
+import { SortedMetal } from "./SortedMetal";
+import { CAMBER_FALLBACK_EM, CAMBER_SEMIBOLD } from "./type-metrics";
 
-/** Three rounds of swaps between neighbors, as an odd-even sorting network runs them. globals.css times three rounds. */
-const ROUNDS = [[0, 2, 4], [1, 3], [0, 2, 4]];
-const PLAN = sortPlan("sorted", ROUNDS);
+/** "sorted" first paints with its halves the wrong way round, as "tedsor". */
+const BACK = "sor";
+const FRONT = "ted";
+const width = (s: string) => [...s].reduce((w, ch) => w + (CAMBER_SEMIBOLD[ch] ?? CAMBER_FALLBACK_EM), 0);
+/** Each letter and how far it starts from its place, in em: "sor" one "ted" to the right, "ted" one "sor" to the left. */
+const LETTERS = [
+  ...[...BACK].map((ch) => ({ ch, from: width(FRONT), back: true })),
+  ...[...FRONT].map((ch) => ({ ch, from: -width(BACK), back: false })),
+];
 
 /**
- * The hero's "sorted", sorting itself: its letters start shuffled and trade places with their neighbors in three
- * rounds. The markup keeps the letters in reading order and only transforms move them, so search and copy get
- * "sorted", nothing around the word shifts, and the word rests sorted when motion is reduced. Chrome names letters
- * set as inline blocks one by one, so the heading that holds this word needs a `label`.
+ * The hero's "sorted", sorting itself and then cast in steel. It first paints as "tedsor". Then "sor" dims and glides
+ * behind "ted" to its place while "ted" glides the other way, and once the word rests SortedMetal passes a light across
+ * it. The markup keeps the letters in reading order and only transforms move them, so search and copy get "sorted",
+ * nothing around the word shifts, and the word rests sorted when motion is reduced. Chrome names letters set as inline
+ * blocks one by one, so the heading that holds this word needs a `label`.
  */
 export function SortedWord() {
   return (
     <span className="sort-word">
-      {PLAN.map(({ ch, offsets, moves }, i) => {
-        const style: Record<string, string> = {};
-        offsets.forEach((x, r) => { style[`--x${r + 1}`] = `${+x.toFixed(3)}em`; });
-        moves.forEach((m, r) => { style[`--m${r + 1}`] = String(m); });
-        return <span key={i} style={style as CSSProperties}>{ch}</span>;
-      })}
+      {LETTERS.map(({ ch, from, back }, i) => (
+        <span key={i} data-back={back || undefined} style={{ "--from": `${+from.toFixed(3)}em` } as CSSProperties}>
+          {ch}
+        </span>
+      ))}
+      <SortedMetal />
     </span>
   );
 }

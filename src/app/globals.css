@@ -21,6 +21,8 @@
   --r-panel: 12px;      /* every panel */
   --ease-out: cubic-bezier(.2, 0, 0, 1);
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);  /* a move that starts and ends at rest */
+  /* A critically damped spring: it leaves at once and settles without passing its mark. */
+  --ease-spring: linear(0, 0.0088 1.5%, 0.037 3.25%, 0.0926 5.5%, 0.2108 9.25%, 0.4346 16%, 0.5576 20.25%, 0.6549 24.25%, 0.7387 28.5%, 0.8078 33%, 0.8651 38%, 0.9129 44%, 0.9505 51.5%, 0.9772 61.5%, 0.9935 77.25%, 1);
   /* The one semantic color: red marks a button that destroys mail. Brand marks keep their own colors. */
   --c-red: #dc2626;
   --brand-lift: 0%;   /* how far near-black brand marks move toward the ink (white) in dark mode */
@@ -80,28 +82,29 @@
   /* The one word not set in Camber: "Gmail", in Google's own typeface, beside its four-color M. */
   .gmail-word { font-family: var(--font-google-sans), "Google Sans", "Product Sans", system-ui, sans-serif; font-weight: 560; letter-spacing: -0.005em; }
   /*
-   * The hero's "sorted" sorts itself (src/components/landing/SortedWord.tsx). Its letters start shuffled and trade
-   * places with their neighbors in three rounds. Each letter carries its offset from its place before each round
-   * (--x1 to --x3, in em) and its direction in each round (--m1 to --m3: 1 right, -1 left, 0 still). A letter moving
-   * right arcs over and one moving left arcs under, so each swap reads as two letters trading places. Mid-swap the two
-   * stand 2 × --lift apart, and the lower one is always a short letter (o, s, r or e, .548em tall), so .32em leaves a gap.
+   * The hero's "sorted" sorts itself (src/components/landing/SortedWord.tsx). It first paints as "tedsor". After a beat
+   * "sor" dims and glides left behind "ted" while "ted" glides right, both on one spring, and "sor" is back to full ink
+   * as it lands. Each letter carries its offset from its place at the start (--from, in em). The markup paints "sor"
+   * first, so it passes behind.
    */
-  .sort-word { --lift: .32em; }
-  .sort-word > span { display: inline-block; animation: sort-x 840ms var(--ease-in-out) 450ms both, sort-y 840ms 450ms both; }
-  @keyframes sort-x {
-    0% { transform: translateX(var(--x1)); }
-    33.333% { transform: translateX(var(--x2)); }
-    66.667% { transform: translateX(var(--x3)); }
-    100% { transform: none; }
+  .sort-word { position: relative; display: inline-block; }
+  .sort-word > span { display: inline-block; animation: sort-glide 600ms var(--ease-spring) 510ms both; }
+  .sort-word > [data-back] { animation: sort-glide 600ms var(--ease-spring) 510ms both, sort-recede 570ms 450ms both; }
+  @keyframes sort-glide { from { transform: translateX(var(--from)); } }
+  @keyframes sort-recede {
+    0% { opacity: 1; animation-timing-function: var(--ease-out); }
+    20%, 53% { opacity: .2; animation-timing-function: var(--ease-in-out); }
+    100% { opacity: 1; }
   }
-  @keyframes sort-y {
-    0%, 33.333%, 66.667% { translate: none; animation-timing-function: ease-out; }
-    16.667% { translate: 0 calc(var(--m1) * var(--lift) * -1); animation-timing-function: ease-in; }
-    50% { translate: 0 calc(var(--m2) * var(--lift) * -1); animation-timing-function: ease-in; }
-    83.333% { translate: 0 calc(var(--m3) * var(--lift) * -1); animation-timing-function: ease-in; }
-    100% { translate: none; }
+  /* The steel (src/components/landing/metal.ts): a canvas over the word whose light blends with the ink under it. */
+  .sort-metal { position: absolute; left: -.08em; top: -.08em; width: calc(100% + .16em); height: calc(100% + .16em); pointer-events: none; mix-blend-mode: screen; }
+  :root[data-theme="dark"] .sort-metal { mix-blend-mode: multiply; }
+  @media (prefers-reduced-motion: reduce) {
+    .sort-word > span, .sort-word > [data-back] { animation: none; }
+    /* Without the pass, the steel fades in at rest. */
+    .sort-metal { opacity: 0; transition: opacity 400ms var(--ease-out); }
+    .sort-metal[data-cast] { opacity: 1; }
   }
-  @media (prefers-reduced-motion: reduce) { .sort-word > span { animation: none; } }
 
   /* The page column: the window less a gutter at each side. Grounds and bands run edge to edge; content sits here. */
   .column { width: 100%; max-width: calc(var(--column-max) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
