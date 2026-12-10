@@ -168,12 +168,6 @@ export function HeroScene() {
   const { layers, wide, phone } = room();
   return (
     <div>
-      <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
-        <defs>
-          <Patterns prefix="hero" />
-          {layers.map((l) => <g key={l.id} id={l.id}>{l.art}</g>)}
-        </defs>
-      </svg>
       <svg viewBox={viewBox(wide)} className="relative hidden h-auto w-full overflow-visible sm:block" role="img" aria-label={LABEL}>
         {layers.map((l) => (
           <Fragment key={l.id}>
@@ -185,6 +179,17 @@ export function HeroScene() {
       <svg viewBox={viewBox(phone)} className="relative -mx-[var(--gutter)] block h-auto w-[calc(100%+2*var(--gutter))] sm:hidden" role="img" aria-label={LABEL}>
         {layers.map((l) => <use key={l.id} href={`#${l.id}`} />)}
         {layers.map((l) => (l.sign ? <NamePlate key={l.id} {...l.sign} grow={PHONE_GROW} /> : null))}
+      </svg>
+      {/*
+        The layers come last. Each frame takes its height from its viewBox as soon as its tag is parsed, so the hero
+        row has its final height at first paint while the layers, most of the hero's markup, are still arriving. A
+        <use> may point at an id further down the page.
+      */}
+      <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
+        <defs>
+          <Patterns prefix="hero" />
+          {layers.map((l) => <g key={l.id} id={l.id}>{l.art}</g>)}
+        </defs>
       </svg>
     </div>
   );
