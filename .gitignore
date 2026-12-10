@@ -46,5 +46,5 @@ src/app/fonts/BerkeleyMono-*
 src/app/fonts/Camber-*
 
 
-# tooling residue from a Neon plugin install; not part of the app
+# vendored skills: restore with `npx skills install` from skills-lock.json
 .agents/
