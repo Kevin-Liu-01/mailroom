@@ -4,7 +4,7 @@ import { db, schema } from "@/db";
 import { requireUserId } from "@/lib/session";
 import { applyManual } from "@/lib/engine/actions";
 import { gmailFor } from "@/lib/engine/run";
-import { SENDER_DOMAIN } from "@/lib/engine/senders";
+import { SENDER_DOMAIN } from "@/lib/domains";
 import type { SenderDecision } from "@/db/schema";
 import type { PolicyConfig } from "@/lib/policy/schema";
 

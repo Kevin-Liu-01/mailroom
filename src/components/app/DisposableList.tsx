@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ExternalLink, Trash2, Undo2 } from "lucide-react";
 import { when } from "@/lib/format";
+import { categoryName } from "@/lib/policy/schema";
 
 type Item = { id: string; threadId: string | null; from: string | null; subject: string | null; receivedAt: string | null; category: string; disposable: number };
 
@@ -42,7 +43,7 @@ export function DisposableList({ items }: { items: Item[] }) {
             <input type="checkbox" className="mt-1" checked={selected.has(i.id)} onChange={() => toggle(i.id)} aria-label={`Select ${mask(i.subject) || "this message"}`} />
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 flex-wrap items-baseline gap-x-2"><span className="truncate font-medium">{mask(i.subject) || "(no subject)"}</span><span className="truncate text-[13px] text-muted">{mask(i.from)}</span><span className="ml-auto font-mono text-[12px] text-muted">{i.receivedAt ? when(i.receivedAt) : ""}</span></div>
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5"><span className="chip">{i.category}</span><Meter value={i.disposable} label="Disposable" strong />{i.threadId ? <a className="ml-auto inline-flex items-center gap-1 text-[13px] text-muted no-underline hover:text-ink" href={`https://mail.google.com/mail/u/0/#all/${i.threadId}`} target="_blank" rel="noreferrer">Open <ExternalLink size={14} aria-hidden="true" /></a> : null}</div>
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5"><span className="chip">{categoryName(i.category)}</span><Meter value={i.disposable} label="Disposable" strong />{i.threadId ? <a className="ml-auto inline-flex items-center gap-1 text-[13px] text-muted no-underline hover:text-ink" href={`https://mail.google.com/mail/u/0/#all/${i.threadId}`} target="_blank" rel="noreferrer">Open <ExternalLink size={14} aria-hidden="true" /></a> : null}</div>
             </div>
           </li>
         ))}

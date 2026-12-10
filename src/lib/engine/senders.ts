@@ -6,29 +6,13 @@ import { and, eq, sql } from "drizzle-orm";
 import { choice, noul } from "@typesafe-ai/sdk";
 import { jev } from "@/lib/ai/client";
 import { db, schema } from "@/db";
-import { CATEGORIES, LABEL_BY_CATEGORY, type CategoryId, type PolicyConfig } from "@/lib/policy/schema";
+import { CATEGORIES, categoryName, type CategoryId, type PolicyConfig } from "@/lib/policy/schema";
 import { mapLimit, type GmailClient } from "@/lib/gmail/client";
 import { USD_PER_INPUT_TOKEN } from "@/lib/ai/triage";
 import type { SenderDecision, SenderJudgment } from "@/db/schema";
+import { domainOf } from "@/lib/domains";
 
 type Agg = { domain: string; names: Map<string, number>; messages: number; unread: number; inInbox: number; olderThan30: number; first: number; last: number; subjects: string[]; listUnsubscribe?: string };
-
-/** A sender domain as Gmail search reads it: a hostname, nothing a query could take as syntax. */
-export const SENDER_DOMAIN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/;
-
-/**
- * The sender's domain and display name from a From header, which anyone can write. The address is the LAST <…> (a
- * display name may carry one of its own), and only a hostname counts as a domain ("" otherwise): sender decisions put
- * it straight into Gmail searches (security audit 2026-10, docs/security/2026-10-audit.md).
- */
-export function domainOf(from: string): { domain: string; name: string } {
-  const last = [...from.matchAll(/<([^<>]*)>/g)].at(-1);
-  const email = last?.[1] ?? from.trim();
-  const host = email.split("@")[1]?.toLowerCase().trim() ?? email.toLowerCase();
-  const domain = SENDER_DOMAIN.test(host) ? host : "";
-  const name = (last ? from.slice(0, last.index) : from).replace(/["']/g, "").trim();
-  return { domain, name };
-}
 
 export async function scanSenders(opts: { gmail: GmailClient; userId: string; days?: number; maxMessages?: number; judge?: boolean; budgetUsd?: number }) {
   const { gmail, userId } = opts;
@@ -119,7 +103,7 @@ export function recommend(p: { messages: number; unread: number; judgment: Sende
   const unreadRatio = p.messages ? p.unread / p.messages : 0;
   if (j.human >= 0.6) return { rec: "protect", reason: `Jev is ${Math.round(j.human * 100)}% sure a person writes these.` };
   if (j.transactional >= 0.6) return { rec: "protect", reason: `Jev is ${Math.round(j.transactional * 100)}% sure these are records worth keeping.` };
-  if (policy.categories.protected.includes(j.category as CategoryId)) return { rec: "protect", reason: `${LABEL_BY_CATEGORY[j.category as CategoryId] ?? j.category} is a protected category.` };
+  if (policy.categories.protected.includes(j.category as CategoryId)) return { rec: "protect", reason: `${categoryName(j.category)} is a protected category.` };
   if (j.safeToTrashOld >= 0.9 && unreadRatio >= 0.9 && p.messages >= 5) return { rec: "trash-all", reason: `You leave ${Math.round(unreadRatio * 100)}% unread, and Jev rates them ${Math.round(j.safeToTrashOld * 100)}% disposable.` };
   if (j.safeToTrashOld >= 0.75 && p.messages >= 3) return { rec: "trash-old", reason: `Jev rates them ${Math.round(j.safeToTrashOld * 100)}% disposable after a month, and ${Math.round(unreadRatio * 100)}% are unread.` };
   return { rec: "keep", reason: `Jev rates them ${Math.round(j.safeToTrashOld * 100)}% disposable, too low to suggest trash.` };

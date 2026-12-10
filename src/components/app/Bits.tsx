@@ -1,7 +1,6 @@
 import { FitLine } from "@/components/landing/Section";
 import type { CSSProperties, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import { Brand, BRANDS, Person, type BrandId } from "@/components/landing/Brand";
 
 /**
  * An app page's opening: a plate with the page's icon (or a logo), a heading that always fits on one line, one line of
@@ -113,11 +112,12 @@ type BarRow = { label: string; value: number; hint?: string; strong?: boolean };
 /**
  * Labeled rows with bars on one scale. The rows share one grid, so the bars start at the same x whatever the labels'
  * lengths. `quiet` draws thin grey bars, for figures that sit beside a main one; a row marked `strong` keeps the ink.
- * `compact` sets the rows small enough for a table cell.
+ * `compact` sets the rows small enough for a table cell, with the labels in a column as wide as the longest category
+ * name ("Accounts & Security"), so the bars line up from one table row to the next.
  */
 export function Bars({ rows, max, quiet = false, compact = false }: { rows: BarRow[]; max?: number; quiet?: boolean; compact?: boolean }) {
   const top = max ?? Math.max(1, ...rows.map((r) => r.value));
-  const size = compact ? "grid-cols-[max-content_56px_max-content] gap-x-2 gap-y-1.5 text-[12.5px]" : "grid-cols-[minmax(0,max-content)_minmax(48px,1fr)_auto] gap-x-3 gap-y-2 text-[13.5px]";
+  const size = compact ? "grid-cols-[9.4em_56px_max-content] gap-x-2 gap-y-1.5 text-[12.5px]" : "grid-cols-[minmax(0,max-content)_minmax(48px,1fr)_auto] gap-x-3 gap-y-2 text-[13.5px]";
   return (
     <ul className={`grid list-none items-center p-0 ${size} ${quiet ? "text-muted" : ""}`}>
       {rows.map((r) => {
@@ -131,35 +131,5 @@ export function Bars({ rows, max, quiet = false, compact = false }: { rows: BarR
         );
       })}
     </ul>
-  );
-}
-
-/* ---- Senders --------------------------------------------------------------------------------- */
-const DOMAIN_ALIASES: Record<string, BrandId> = {
-  bankofamerica: "bofa", americanexpress: "amex", "1password": "onepassword", atlassian: "jira", instructure: "canvas", "lu": "luma", wellsfargo: "wellsfargo", nytimes: "nytimes", ubereats: "ubereats",
-};
-/** The brand mark for a sender domain when we have one. */
-export function brandForDomain(domain: string): BrandId | null {
-  const labels = domain.toLowerCase().split(".").filter((l) => l && !["com", "org", "net", "io", "co", "app", "ai", "dev", "so", "me", "us", "uk", "ca", "edu", "gov", "email", "mail", "news", "info", "em", "e", "notifications", "noreply", "no-reply", "hello", "support", "team", "reply"].includes(l));
-  // own keys only: the domain is the sender's to write, and `in` also matches what every object inherits
-  // (`constructor.example.com` picked Object as a brand and its render threw; security audit 2026-10)
-  for (const l of labels) {
-    if (Object.hasOwn(DOMAIN_ALIASES, l)) return DOMAIN_ALIASES[l];
-    if (Object.hasOwn(BRANDS, l)) return l as BrandId;
-  }
-  return null;
-}
-
-/** A sender's mark on a paper plate: the brand in color when known, otherwise initials in a ring. */
-export function SenderMark({ from, size = 18 }: { from: string; size?: number }) {
-  const email = from.match(/<([^>]+)>/)?.[1] ?? from.trim();
-  const domain = email.split("@")[1] ?? "";
-  const name = from.replace(/<[^>]+>/, "").replace(/["']/g, "").trim() || email.split("@")[0];
-  const brand = domain ? brandForDomain(domain) : null;
-  const initials = name.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "?";
-  return (
-    <span className="tile tile--sm tile--mark" aria-hidden="true">
-      {brand ? <Brand id={brand} size={size} /> : <Person initials={initials} size={size + 4} />}
-    </span>
   );
 }

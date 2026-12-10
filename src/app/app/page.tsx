@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { and, desc, eq, gte, sql } from "drizzle-orm";
-import { AlertTriangle, ArrowRight, ArrowUpRight, CheckCircle2, Clock, Coins, Eye, Flag, History, Inbox, LogOut, MailOpen, Play, PlugZap, Search, Sparkles, Trash2, Users, XCircle } from "lucide-react";
-import { LABEL_BY_CATEGORY, type CategoryId } from "@/lib/policy/schema";
+import { AlertTriangle, ArrowRight, ArrowUpRight, CheckCircle2, Clock, Coins, Eye, Flag, History, Inbox, LogOut, MailOpen, Play, PlugZap, ScanSearch, Search, Trash2, Users, XCircle } from "lucide-react";
+import { categoryName } from "@/lib/policy/schema";
 import type { RunStatus } from "@/db/schema";
 import { auth } from "@/auth";
 import { db, schema } from "@/db";
@@ -15,7 +15,8 @@ import { SignInButton } from "@/components/SignInButton";
 import { SearchBox } from "@/components/app/SearchBox";
 import { LabelBars, TabStack, VolumeBars } from "@/components/app/Charts";
 import { RefreshStats } from "@/components/app/RefreshStats";
-import { Bars, CardTitle, Empty, Meta, Meter, PageHead, SectionTitle, SenderMark, StatStrip } from "@/components/app/Bits";
+import { Bars, CardTitle, Empty, Meta, Meter, PageHead, SectionTitle, StatStrip } from "@/components/app/Bits";
+import { SenderMark } from "@/components/app/SenderMark";
 import { KeyCard } from "@/components/app/KeyCard";
 import { resolveKey } from "@/lib/ai/client";
 import { latestSnapshot } from "@/lib/engine/stats";
@@ -74,7 +75,7 @@ export default async function Dashboard() {
   const unseen = needed.filter((j) => live.get(j.messageId)?.unread).length;
   const byCategory = new Map<string, number>();
   for (const j of recent) byCategory.set(j.judgment.category, (byCategory.get(j.judgment.category) ?? 0) + 1);
-  const categoryRows = [...byCategory.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id, count]) => ({ label: LABEL_BY_CATEGORY[id as CategoryId] ?? id, value: count }));
+  const categoryRows = [...byCategory.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id, count]) => ({ label: categoryName(id), value: count }));
   const avg = (k: "categoryConfidence" | "needsAction" | "automated" | "disposable") => (recent.length ? recent.reduce((n, j) => n + (j.judgment[k] ?? 0), 0) / recent.length : 0);
   const trashCandidates = senders.filter((s) => s.recommendation.rec.startsWith("trash") && !s.decision);
   const reclaimable = trashCandidates.reduce((n, s) => n + s.messages, 0);
@@ -106,7 +107,7 @@ export default async function Dashboard() {
       ]} />
 
       <section className="space-y-5">
-        <SectionTitle icon={Sparkles}>Search</SectionTitle>
+        <SectionTitle icon={ScanSearch}>Search</SectionTitle>
         <SearchBox />
       </section>
 
@@ -167,7 +168,7 @@ export default async function Dashboard() {
                     <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2">
                       <Meter value={j.judgment.needsAction} label="Needs action" strong />
                       <Meter value={j.judgment.timeSensitive} label="Time-sensitive" />
-                      <span className="chip">{LABEL_BY_CATEGORY[j.judgment.category as CategoryId] ?? j.judgment.category}</span>
+                      <span className="chip">{categoryName(j.judgment.category)}</span>
                     </div>
                   </div>
                   <a className="btn btn-sm shrink-0" href={`https://mail.google.com/mail/u/0/#all/${j.threadId ?? j.messageId}`} target="_blank" rel="noreferrer">Open <ArrowUpRight size={14} aria-hidden="true" /></a>
@@ -177,7 +178,7 @@ export default async function Dashboard() {
           ) : <Empty icon={Flag}>Nothing is waiting on you.</Empty>}
         </section>
         <section className="space-y-5">
-          <SectionTitle icon={Sparkles} sub={recent.length ? `${num(recent.length)} judged in 14 days` : undefined}>Jev</SectionTitle>
+          <SectionTitle icon={ScanSearch} sub={recent.length ? `${num(recent.length)} judged in 14 days` : undefined}>Jev</SectionTitle>
           {recent.length ? (
             <div className="panel space-y-6">
               <Bars rows={categoryRows} />

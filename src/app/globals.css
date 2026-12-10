@@ -174,9 +174,14 @@
   /* An icon on a plate draws a step heavier than one in running text, so it holds its own against the fill. */
   .tile:not(.tile--mark) > svg { stroke-width: 2.2; }
 
-  /* The dot screen: an ink dot every 8px, strongest behind the drawing and gone by the edges. Its parent sets position. */
-  .dither { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, var(--ink) 0 .7px, transparent 1px); background-size: 8px 8px; opacity: .14; mask-image: radial-gradient(ellipse at 70% 50%, #000 0 30%, transparent 72%); }
+  /* The dot screen: an ink dot every 8px. Behind a drawing it is strongest at the drawing and gone by the edges; its parent sets position. */
+  .dither, .dither-field::before { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, var(--ink) 0 .7px, transparent 1px); background-size: 8px 8px; opacity: .14; }
+  .dither { mask-image: radial-gradient(ellipse at 70% 50%, #000 0 30%, transparent 72%); }
   .dither--center { mask-image: radial-gradient(ellipse at 50% 50%, #000 0 26%, transparent 70%); }
+  /* The screen at work, for a wait (src/components/app/DitherField.tsx): even across a panel, under a canvas that sweeps dithered ink across it. */
+  .dither-field { position: relative; overflow: hidden; border-radius: var(--r-panel); background: var(--surface); }
+  .dither-field::before { content: ""; }
+  .dither-field > canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--ink); }
 
   /* A static fact: the control shape at its smallest. */
   .chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding-inline: 7px; border-radius: var(--r-control); background: var(--soft); color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap; }

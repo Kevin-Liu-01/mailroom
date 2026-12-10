@@ -5,7 +5,7 @@
  */
 import { choice, noul } from "@typesafe-ai/sdk";
 import { jev } from "@/lib/ai/client";
-import { CATEGORIES, LABEL_BY_CATEGORY, type CategoryId } from "@/lib/policy/schema";
+import { CATEGORIES, LABEL_BY_CATEGORY, categoryName, type CategoryId } from "@/lib/policy/schema";
 import { FLAG_WORDS, KIND_WORDS, MONTHS, STOPWORDS, TIME_PHRASES, TIME_WINDOWS, type TimeWindow } from "./lexicon";
 
 export type KnownSender = { domain: string; name?: string | null };
@@ -153,7 +153,7 @@ const categoryCriteria = {
   ...Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label ? `${c.label}: ${c.description}` : "The query names no category (use `any` instead of this)."])),
   any: "The query does not restrict to one category of mail.",
 } as Record<string, string>;
-const categoryLabel = (id: string) => (id === "any" ? "any" : (LABEL_BY_CATEGORY[id as CategoryId] ?? id));
+const categoryLabel = (id: string) => (id === "any" ? "Any" : categoryName(id));
 
 const termCriteria = {
   topic: "A specific subject, product, place, project, or phrase to match as words in the email text.",

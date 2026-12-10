@@ -1,8 +1,9 @@
 "use client";
 import { useMask } from "@/components/app/Privacy";
 import { useMemo, useRef, useState } from "react";
-import { CheckCircle2, Loader2, Sparkles, Undo2 } from "lucide-react";
-import { Meter, SenderMark } from "@/components/app/Bits";
+import { CheckCircle2, Loader2, ScanSearch, Undo2 } from "lucide-react";
+import { Meter } from "@/components/app/Bits";
+import { SenderMark } from "@/components/app/SenderMark";
 import { num, when } from "@/lib/format";
 import type { RuleKind, Verdict } from "@/lib/ai/grade";
 
@@ -79,7 +80,7 @@ export function RunBatchAudit({ runId, batchId, total, kind }: { runId: string; 
         </div>
         <div className="flex items-center gap-2">
           {running ? <button type="button" className="btn btn-sm" onClick={() => { stop.current = true; }}><Loader2 size={13} className="animate-spin" aria-hidden="true" /> Stop Grading</button>
-            : !done ? <button type="button" className="btn btn-sm" onClick={grade}><Sparkles size={14} aria-hidden="true" />{graded ? "Keep Grading" : "Grade with Jev"}</button>
+            : !done ? <button type="button" className="btn btn-sm" onClick={grade}><ScanSearch size={14} aria-hidden="true" />{graded ? "Keep Grading" : "Grade with Jev"}</button>
             : <span className="inline-flex items-center gap-1.5 text-[14px] text-muted"><CheckCircle2 size={14} aria-hidden="true" />All graded · Jev <span className="font-mono">{usd(cost)}</span></span>}
         </div>
       </div>

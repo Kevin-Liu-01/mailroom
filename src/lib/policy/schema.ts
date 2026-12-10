@@ -24,6 +24,15 @@ export const LABEL_BY_CATEGORY: Record<CategoryId, string | null> = Object.fromE
   CATEGORIES.map((c) => [c.id, c.label]),
 ) as Record<CategoryId, string | null>;
 
+/**
+ * A category as the app shows it: its Gmail label, and "Other" for the one category without a label. Every screen
+ * names a category through here, so none prints a raw id such as "marketing". An id the taxonomy no longer has reads
+ * as "Other" too.
+ */
+export function categoryName(id: string): string {
+  return (Object.hasOwn(LABEL_BY_CATEGORY, id) ? LABEL_BY_CATEGORY[id as CategoryId] : null) ?? "Other";
+}
+
 // Labels the engine adds beyond the taxonomy.
 export const ACTION_LABEL = "Action Needed";
 export const AI_LABEL = "Mailroom/AI Sorted";

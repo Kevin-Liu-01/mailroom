@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { domainOf, recommend } from "@/lib/engine/senders";
+import { recommend } from "@/lib/engine/senders";
+import { domainOf } from "@/lib/domains";
 import { defaultPolicy } from "@/lib/policy/schema";
 
 const policy = defaultPolicy();

@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { brandForDomain, SenderMark } from "@/components/app/Bits";
+import { brandForDomain, SenderMark } from "@/components/app/SenderMark";
 
 /**
  * Security audit 2026-10 (docs/security/2026-10-audit.md): the sender's domain comes from a From header anyone can

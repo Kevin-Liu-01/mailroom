@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { LucideIcon } from "lucide-react";
-import { BarChart3, CalendarClock, GitBranch, Hash, Hourglass, KeyRound, Landmark, MailOpen, Newspaper, Paperclip, Receipt, Reply, RotateCcw, Search, Sparkles, Tag, UserSearch } from "lucide-react";
+import { BarChart3, CalendarClock, GitBranch, Hash, Hourglass, KeyRound, Landmark, MailOpen, Newspaper, Paperclip, Receipt, Reply, RotateCcw, ScanSearch, Search, Tag, UserSearch } from "lucide-react";
 
 export type Preset = { label: string; q: string; icon: LucideIcon; hint: string };
 export const PRESET_GROUPS: { name: string; items: Preset[] }[] = [
@@ -60,7 +60,7 @@ export function SearchBox({ initial = "", autoFocus = false, compact = false }: 
           <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
           <input className={`input pl-11 ${compact ? "" : "h-12 text-[16px]"}`} aria-label="Search your mail" placeholder="Receipts from Uber last month · Who hasn't replied to me · Unread from real people" value={q} onChange={(e) => setQ(e.target.value)} autoFocus={autoFocus} />
         </label>
-        <button className={`btn-primary ${compact ? "" : "btn-lg"}`} type="submit"><Sparkles size={compact ? 16 : 18} aria-hidden="true" />Search</button>
+        <button className={`btn-primary ${compact ? "" : "btn-lg"}`} type="submit"><ScanSearch size={compact ? 16 : 18} aria-hidden="true" />Search</button>
       </form>
       {!compact ? (
         // One swipeable row on a phone, so the presets never push the page down; a wrapped cloud from sm up.

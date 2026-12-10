@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ListChecks, Sparkles, Trash2, Users } from "lucide-react";
+import { ListChecks, ScanSearch, Trash2, Users } from "lucide-react";
 import { redirect } from "next/navigation";
 import { and, desc, eq, gte } from "drizzle-orm";
 import { auth } from "@/auth";
@@ -37,7 +37,7 @@ export default async function TrashPage() {
 
       <StatStrip items={[
         { value: num(candidates.length), label: "Senders Jev calls disposable", hint: `${num(reclaimable)} messages reclaimable`, icon: Users },
-        { value: num(disposable.length), label: "Disposable messages", hint: "Judged 80% or more disposable in 60 days, not yet trashed", icon: Sparkles },
+        { value: num(disposable.length), label: "Disposable messages", hint: "Judged 80% or more disposable in 60 days, not yet trashed", icon: ScanSearch },
         { value: num(trashRules.length), label: "Standing trash rules", hint: `Daily, capped at ${num(mb.policy.aging.maxTrashPerRule)} per rule`, icon: ListChecks },
       ]} />
 
@@ -47,7 +47,7 @@ export default async function TrashPage() {
       </section>
 
       <section className="space-y-5">
-        <SectionTitle icon={Sparkles}>Messages Jev judged disposable</SectionTitle>
+        <SectionTitle icon={ScanSearch}>Messages Jev judged disposable</SectionTitle>
         <DisposableList items={disposable.map((j) => ({ id: j.messageId, threadId: j.threadId, from: j.from, subject: j.subject, receivedAt: j.receivedAt?.toISOString() ?? null, category: j.judgment.category, disposable: j.judgment.disposable ?? 0 }))} />
       </section>
 

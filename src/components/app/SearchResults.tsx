@@ -2,10 +2,12 @@
 import { useHideEmails, useMask } from "@/components/app/Privacy";
 import { MASK, maskEmails } from "@/lib/privacy";
 import { ConfirmButton } from "@/components/Confirm";
-import { Bars, Meter, SenderMark } from "@/components/app/Bits";
+import { Bars, Meter } from "@/components/app/Bits";
+import { SenderMark } from "@/components/app/SenderMark";
+import { DitherField } from "@/components/app/DitherField";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Archive, ArrowDownUp, Bookmark, Check, ChevronDown, ExternalLink, Inbox, MailOpen, Sparkles, Star, Tag, Trash2, Undo2 } from "lucide-react";
+import { Archive, ArrowDownUp, Bookmark, Check, ChevronDown, ExternalLink, Inbox, MailOpen, ScanSearch, Star, Tag, Trash2, Undo2 } from "lucide-react";
 import type { CompiledQuery } from "@/lib/search/compile";
 import type { Signals } from "@/lib/search/rerank";
 import { num, pct, usd, when } from "@/lib/format";
@@ -36,7 +38,7 @@ function Reading({ c }: { c: CompiledQuery }) {
   return (
     <details className="group border-t border-line pt-4">
       <summary className="flex cursor-pointer list-none items-center gap-2 text-[14px] text-muted hover:text-ink">
-        <Sparkles size={15} aria-hidden="true" />How Jev read it <ChevronDown size={15} className="transition-transform group-open:rotate-180" aria-hidden="true" />
+        <ScanSearch size={15} aria-hidden="true" />How Jev read it <ChevronDown size={15} className="transition-transform group-open:rotate-180" aria-hidden="true" />
       </summary>
       <div className="mt-5 grid grid-cols-1 gap-x-10 gap-y-7 text-[14px] sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,1.2fr)_minmax(0,1fr)]">
         <div className="min-w-0">
@@ -162,7 +164,8 @@ export function SearchResults({ q }: { q: string }) {
 
   return (
     <div className="space-y-4">
-      {loading && !data ? <p className="flex items-center gap-2 text-[15px] text-muted"><Sparkles size={15} className="animate-pulse" aria-hidden="true" />Searching Gmail and ranking with Jev…</p> : null}
+      {/* From the first paint until the first answer: the summary panel's room, held by the dot screen at work. */}
+      {!data ? <DitherField label="Searching Gmail and ranking with Jev…" className="h-[clamp(240px,24vw,320px)]" /> : null}
       {errorText ? <p className="panel text-[15px] font-semibold">{errorText}</p> : null}
       {data?.notice && !errorText ? <p className="panel text-[15px] text-muted">{data.notice}</p> : null}
 

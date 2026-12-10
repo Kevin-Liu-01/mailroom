@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { domainOf } from "@/lib/engine/senders";
+import { domainOf } from "@/lib/domains";
 import { buildRules } from "@/lib/policy/rules";
 import { policyRoutes } from "@/lib/policy/routes";
 import { defaultPolicy } from "@/lib/policy/schema";

@@ -2,7 +2,7 @@
 import { useMask } from "@/components/app/Privacy";
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
-import { SenderMark } from "@/components/app/Bits";
+import { SenderMark } from "@/components/app/SenderMark";
 import { when } from "@/lib/format";
 
 type Row = { id: string; gone?: true; from?: string; subject?: string; date?: string | null; inTrash?: boolean; inInbox?: boolean; unread?: boolean; labels?: string[] };

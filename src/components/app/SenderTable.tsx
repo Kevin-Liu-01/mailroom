@@ -2,12 +2,13 @@
 import { useMask } from "@/components/app/Privacy";
 import { ConfirmButton } from "@/components/Confirm";
 import { Bars } from "@/components/app/Bits";
+import { SenderMark } from "@/components/app/SenderMark";
 import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ExternalLink, RefreshCw, Shield, Trash2, Undo2, UserRound } from "lucide-react";
 import type { SenderDecision, SenderJudgment } from "@/db/schema";
 import { num, pct, usd, when } from "@/lib/format";
-import { CATEGORIES } from "@/lib/policy/schema";
+import { CATEGORIES, categoryName } from "@/lib/policy/schema";
 
 const CATS = CATEGORIES.filter((c) => c.label) as unknown as { id: string; label: string }[];
 
@@ -99,21 +100,28 @@ export function SenderTable({ rows, mode }: { rows: SenderRow[]; mode: "trash" |
               const unreadRatio = r.messages ? r.unread / r.messages : 0;
               return (
                 <tr key={r.domain}>
-                  <td className="max-md:col-[1] max-md:row-[1/span_2] md:min-w-[220px]">
-                    <div className="font-semibold">{mask(r.displayName ?? r.domain)}</div>
-                    <div className="font-mono text-[12px] text-muted">{r.domain} · last {when(r.lastSeenAt)}</div>
-                    {r.sampleSubjects.length ? <div className="mt-1 max-w-md truncate text-[12.5px] text-muted" title={mask(r.sampleSubjects.join(" · "))}>{mask(r.sampleSubjects.slice(0, 2).join(" · "))}</div> : null}
+                  <td className="max-md:col-[1] max-md:row-[1/span_2] md:w-full md:min-w-[240px]">
+                    <div className="flex items-start gap-3">
+                      <SenderMark domain={r.domain} name={mask(r.displayName ?? r.domain)} />
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold">{mask(r.displayName ?? r.domain)}</div>
+                        <div className="font-mono text-[12px] text-muted [overflow-wrap:anywhere]">{r.domain}</div>
+                        <div className="font-mono text-[12px] text-muted">last {when(r.lastSeenAt)}</div>
+                        {/* Nothing in this cell widens the column. A long subject or domain once pushed the actions out of the panel, so the domain breaks anywhere and the subjects fill whatever width the column gets. */}
+                        {r.sampleSubjects.length ? <div className="mt-1 w-0 min-w-full truncate text-[12.5px] text-muted" title={mask(r.sampleSubjects.join(" · "))}>{mask(r.sampleSubjects.slice(0, 2).join(" · "))}</div> : null}
+                      </div>
+                    </div>
                   </td>
                   <td className="text-right font-mono font-bold max-md:col-[2] max-md:row-[1]" data-unit="messages">{num(r.messages)}</td>
                   <td className="max-md:col-[2] max-md:row-[2] md:min-w-[110px]">
                     <span className="meter meter--quiet mt-2 max-md:hidden"><i style={{ width: `${Math.round(unreadRatio * 100)}%` }} /></span>
                     <div className="mt-1.5 text-[12.5px] text-muted max-md:mt-0 max-md:text-right"><span className="font-mono">{pct(unreadRatio)}</span> unread</div>
                   </td>
-                  <td className="max-md:pt-2 md:min-w-[180px]">
+                  <td className="max-md:pt-2">
                     {r.judgment ? (
                       <Bars compact quiet max={1} rows={[
                         { label: "Disposable", value: r.judgment.safeToTrashOld, hint: pct(r.judgment.safeToTrashOld), strong: true },
-                        { label: r.judgment.category, value: r.judgment.categoryConfidence, hint: pct(r.judgment.categoryConfidence) },
+                        { label: categoryName(r.judgment.category), value: r.judgment.categoryConfidence, hint: pct(r.judgment.categoryConfidence) },
                         { label: "Human", value: r.judgment.human, hint: pct(r.judgment.human) },
                         { label: "Records", value: r.judgment.transactional, hint: pct(r.judgment.transactional) },
                       ]} />
