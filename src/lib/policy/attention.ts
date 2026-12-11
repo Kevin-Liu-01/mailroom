@@ -56,11 +56,12 @@ export const ATTENTION_PATTERNS: AttentionPattern[] = [
  * leaves them there unflagged, and they age out like the rest of their category.
  */
 export const SIGN_IN_SUBJECT =
-  '"sign-in" OR "new login" OR "new device" OR "verification code" OR "login code" OR "verify your" OR "password reset" OR "oauth application" OR "access token"';
+  '"sign-in" OR "new login" OR "new device" OR "verification code" OR "confirmation code" OR "login code" OR "verify your" OR "password reset" OR "oauth application" OR "access token"';
 
 const or = (terms: string[]) => terms.join(" OR ");
 
-function clause(p: AttentionPattern): string {
+/** One pattern as the Gmail search it runs. */
+export function patternSearch(p: AttentionPattern): string {
   const parts: string[] = [];
   if (p.from) parts.push(`from:(${or(splitTerms(p.from))})`);
   if (p.to) parts.push(`to:(${or(splitTerms(p.to))})`);
@@ -85,7 +86,7 @@ export function attentionPatterns(policy: PolicyConfig): AttentionPattern[] {
 
 /** The Gmail search for mail that needs you under this policy, or "" when every pattern is off. */
 export function attentionQuery(policy: PolicyConfig): string {
-  return or(attentionPatterns(policy).map(clause).filter(Boolean));
+  return or(attentionPatterns(policy).map(patternSearch).filter(Boolean));
 }
 
 /** The people no rule archives or trashes: the senders you protect, family, and work. */
@@ -102,7 +103,7 @@ export function inboxKeepQuery(policy: PolicyConfig, senders: string[] = []): st
   const reaches = (from?: string) => !from || !senders.length || splitTerms(from).some((t) => senders.some((s) => overlap(t.toLowerCase(), s) !== null));
   const patterns = attentionPatterns(policy).filter((p) => reaches(p.from));
   const people = policyPeople(policy).filter((t) => reaches(t));
-  return or([...patterns.map(clause).filter(Boolean), `subject:(${SIGN_IN_SUBJECT})`, people.length ? `from:(${or(people)})` : ""].filter(Boolean));
+  return or([...patterns.map(patternSearch).filter(Boolean), `subject:(${SIGN_IN_SUBJECT})`, people.length ? `from:(${or(people)})` : ""].filter(Boolean));
 }
 
 /** What a rule appends so it never archives, marks read or trashes mail that needs you, flagged or not. */

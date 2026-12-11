@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { requireUserId } from "@/lib/session";
-import { parsePolicy } from "@/lib/policy/schema";
+import { parsePolicy, policyErrorMessage } from "@/lib/policy/schema";
 import { buildFilters, buildRules } from "@/lib/policy/rules";
 
 export async function GET() {
@@ -26,6 +26,6 @@ export async function PUT(req: Request) {
     const [mb] = await db.select().from(schema.mailboxes).where(eq(schema.mailboxes.userId, userId)).limit(1);
     return NextResponse.json({ policy: mb.policy, scheduleEnabled: mb.scheduleEnabled, rules: buildRules(mb.policy) });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : String(err) }, { status: 400 });
+    return NextResponse.json({ error: policyErrorMessage(err) }, { status: 400 });
   }
 }

@@ -39,7 +39,7 @@ export type RouteOrigin = "builtin" | "custom" | "senders";
  * ------------------------------------------------------------------------------------------------------------- */
 
 const SECURITY_SUBJECT =
-  '"verification code" OR "security code" OR "one-time" OR "verify your email" OR "confirm your email" OR "sign-in attempt" OR "new sign-in" OR "login code" OR "password reset" OR "2-step" OR "two-factor" OR "your code is" OR "authentication code" OR "single-use code" OR "temporary password"';
+  '"verification code" OR "security code" OR "confirmation code" OR "one-time" OR "verify your email" OR "confirm your email" OR "sign-in attempt" OR "new sign-in" OR "new login" OR "login code" OR "password reset" OR "2-step" OR "two-factor" OR "your code is" OR "authentication code" OR "single-use code" OR "temporary password"';
 const ACCOUNT_WORDS = 'code OR verification OR verify OR "sign in" OR "sign-in" OR password OR security OR "new device" OR "steam guard" OR account';
 /** Phrases that mark a promotion even when it mentions an order or a trip ("50% off your next order"). */
 const PROMO_WORDS = '"your next" OR "your first" OR "off your" OR "off on" OR promo OR unlock OR "last chance" OR "limited time" OR "save on" OR "in advance"';

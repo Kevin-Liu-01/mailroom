@@ -13,6 +13,7 @@ import { RunBatchMessages } from "@/components/app/RunBatchMessages";
 import { RunBatchAudit } from "@/components/app/RunBatchAudit";
 import { gmailFor } from "@/lib/engine/run";
 import { GmailAuthError } from "@/lib/gmail/client";
+import { criteriaSummary, type FilterSpec } from "@/lib/policy/rules";
 
 const SYSTEM_LABELS: Record<string, string> = { TRASH: "Trash", INBOX: "Inbox", UNREAD: "Unread", IMPORTANT: "Important", STARRED: "Starred", SPAM: "Spam" };
 const STATUS: Record<string, string> = { ok: "Done", error: "Failed", running: "Running", undone: "Undone" };
@@ -87,12 +88,12 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
                 <p className="mb-2 text-muted">{title} <span className="font-mono text-ink">{list.length}</span></p>
                 <ul className="rows list-none p-0">
                   {list.map((f) => {
-                    const c = f.criteria as { from?: string; subject?: string };
+                    const c = criteriaSummary(f.criteria as FilterSpec["criteria"]);
                     const adds = (f.action.addLabelIds ?? []).map(labelName).filter((l) => !/^[A-Z_]+$/.test(l));
                     return (
                       <li key={f.id} className="min-w-0 py-2">
                         <span className="font-semibold">{adds.join(" + ") || f.name || "Filter"}</span>
-                        <span className="block truncate font-mono text-[12px] text-muted" title={maskIf(hidden, c.from ?? c.subject)}>{c.from ? <>from <Masked text={c.from} /></> : <>subject <Masked text={c.subject} /></>}</span>
+                        {c ? <span className="block truncate font-mono text-[12px] text-muted" title={maskIf(hidden, c.text)}>{c.kind} <Masked text={c.text} /></span> : null}
                       </li>
                     );
                   })}

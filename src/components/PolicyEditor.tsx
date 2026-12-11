@@ -1,7 +1,8 @@
 "use client";
 import { useHideEmails } from "@/components/app/Privacy";
 import { useCallback, useMemo, useState } from "react";
-import { CATEGORIES, type CategoryId, type PolicyConfig } from "@/lib/policy/schema";
+import { ATTENTION_OWN_MAX, CATEGORIES, type CategoryId, type PolicyConfig } from "@/lib/policy/schema";
+import { ATTENTION_PATTERNS, patternSearch } from "@/lib/policy/attention";
 import type { Rule } from "@/lib/policy/rules";
 import { RoutesEditor } from "@/components/RoutesEditor";
 import { FiltersCard } from "@/components/FiltersCard";
@@ -62,13 +63,19 @@ function Num({ label, value, onChange, step = 0.05, min = 0, max = 1 }: { label:
   );
 }
 
+const parseLines = (text: string) => text.split(/\n|,/).map((s) => s.trim()).filter(Boolean);
+
 function Lines({ label, hint, value, onChange }: { label: string; hint: string; value: string[]; onChange: (v: string[]) => void }) {
   const hidden = useHideEmails();
+  // The text as typed, so a space or a new line survives until the next word comes; the policy gets the parsed list.
+  const [text, setText] = useState(() => value.join("\n"));
+  // A reset or a reload replaces the list from outside: show that list.
+  if (parseLines(text).join("\n") !== value.join("\n")) setText(value.join("\n"));
   return (
     <label className="block space-y-2 text-[14px]">
       <span className="font-semibold">{label}</span>
-      <textarea className={`input h-28 font-mono text-[12.5px] ${hidden ? "blur-[5px]" : ""}`} value={value.join("\n")} placeholder={hint}
-        onChange={(e) => onChange(e.target.value.split(/\n|,/).map((s) => s.trim()).filter(Boolean))} />
+      <textarea className={`input h-28 font-mono text-[12.5px] ${hidden ? "blur-[5px]" : ""}`} value={text} placeholder={hint}
+        onChange={(e) => { setText(e.target.value); onChange(parseLines(e.target.value)); }} />
     </label>
   );
 }
@@ -125,6 +132,9 @@ export function PolicyEditor({ initial }: { initial: Api }) {
   }
 
   const set = (patch: Partial<PolicyConfig>) => { setPolicy({ ...policy, ...patch }); setSaveError(null); setAnnounce(""); };
+  const setAttention = (patch: Partial<PolicyConfig["attention"]>) => set({ attention: { ...policy.attention, ...patch } });
+  // Counted the way the API counts it, so the limit shows before a save is refused.
+  const ownChars = [...policy.attention.senders, ...policy.attention.subjects].join(" OR ").length;
 
   return (
     <div className={`space-y-4${showBar ? " pb-20" : ""}`}>
@@ -132,6 +142,32 @@ export function PolicyEditor({ initial }: { initial: Api }) {
         <CategoryPicker label="Skip the inbox" value={policy.categories.skipInbox} onChange={(v) => set({ categories: { ...policy.categories, skipInbox: v } })} />
         <CategoryPicker label="Never important" value={policy.categories.neverImportant} onChange={(v) => set({ categories: { ...policy.categories, neverImportant: v } })} />
         <CategoryPicker label="Protected from trash rules" value={policy.categories.protected} onChange={(v) => set({ categories: { ...policy.categories, protected: v } })} />
+      </Section>
+
+      <Section title="Mail that needs you" hint="It stays in the inbox and moves to Primary with Action Needed. No rule archives it, marks it read or trashes it.">
+        <div className="space-y-2.5">
+          <p className="text-[14px] font-semibold">Built-in searches</p>
+          <div className="flex flex-wrap gap-1.5">
+            {ATTENTION_PATTERNS.map((p) => {
+              const on = !policy.attention.builtinsOff.includes(p.id);
+              return (
+                <button key={p.id} type="button" className="toggle" aria-pressed={on} title={patternSearch(p)}
+                  onClick={() => setAttention({ builtinsOff: on ? [...policy.attention.builtinsOff, p.id] : policy.attention.builtinsOff.filter((id) => id !== p.id) })}>
+                  {p.name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div className="space-y-2">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
+            <Lines label="Senders" hint="landlord@example.com&#10;billing.example.com" value={policy.attention.senders} onChange={(v) => setAttention({ senders: v })} />
+            <Lines label="Subject words" hint="1099&#10;W-2" value={policy.attention.subjects} onChange={(v) => setAttention({ subjects: v })} />
+          </div>
+          <p className={`text-[13px] ${ownChars > ATTENTION_OWN_MAX ? "text-[color:var(--c-red)]" : "text-muted"}`}>
+            <span className="font-mono tabular-nums">{ownChars}</span> of {ATTENTION_OWN_MAX} characters
+          </p>
+        </div>
       </Section>
 
       <Section title="Filing" hint="Each route becomes a Gmail filter that files new mail from its senders as it arrives.">

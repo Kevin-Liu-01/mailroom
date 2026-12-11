@@ -55,7 +55,8 @@ request, a service about to pause your project, a failed payment. Mailroom knows
 `src/lib/policy/attention.ts`: invitations, people on GitHub (GitHub names its reason in a Cc address, so review
 requests, mentions, assignments and replies count, and bots do not), mentions, account deadlines ("action required",
 "suspended", "about to expire", "blocked deployment") and billing problems ("payment declined", "past due", "running out
-of"). Your policy can turn any of them off and add senders and subject words of its own.
+of"). On the Policy page you can turn any of them off and add senders and subject words of your own, up to 500
+characters in all, since they go into every filter that skips the inbox.
 
 That mail is still filed, but:
 

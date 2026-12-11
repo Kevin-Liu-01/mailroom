@@ -150,6 +150,12 @@ export function parsePolicy(input: unknown): PolicyConfig {
   return PolicySchema.parse(input);
 }
 
+/** Why a policy was refused, as sentences for the save bar: our own checks say why; a field check also names the field. */
+export function policyErrorMessage(err: unknown): string {
+  if (err instanceof z.ZodError) return [...new Set(err.issues.map((i) => (i.code === "custom" ? i.message : `${i.path.join(" › ")}: ${i.message}`)))].join(" ");
+  return err instanceof Error ? err.message : String(err);
+}
+
 /**
  * A stored policy, brought up to the current schema: sections added since it was saved get their defaults. If it no
  * longer validates, each section falls back to defaults on its own, so one bad field never wipes the rest.

@@ -119,6 +119,15 @@ export type FilterSpec = {
   action: { addLabelNames: string[]; removeLabelIds: string[] };
 };
 
+/** What a receipt shows for a filter: its senders, else its recipients, subject words or search. */
+export function criteriaSummary(c: FilterSpec["criteria"]): { kind: "from" | "to" | "subject" | "matches"; text: string } | null {
+  if (c.from) return { kind: "from", text: c.from };
+  if (c.to) return { kind: "to", text: c.to };
+  if (c.subject) return { kind: "subject", text: c.subject };
+  if (c.query) return { kind: "matches", text: c.query };
+  return null;
+}
+
 /**
  * Gmail documents no limit on a filter's criteria; it has accepted 2,068 characters. A filter that would pass this
  * budget splits its senders over several filters instead.

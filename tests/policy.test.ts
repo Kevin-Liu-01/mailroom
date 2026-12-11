@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultPolicy, parsePolicy } from "@/lib/policy/schema";
+import { defaultPolicy, parsePolicy, policyErrorMessage } from "@/lib/policy/schema";
 import { buildFilters, buildRules, resolveRule } from "@/lib/policy/rules";
 
 describe("policy defaults", () => {
@@ -70,5 +70,27 @@ describe("filters", () => {
   it("adds sender-driven filters only when lists are non-empty", () => {
     expect(buildFilters(defaultPolicy()).some((s) => s.id === "heavy-promo")).toBe(false);
     expect(buildFilters(parsePolicy({ version: 1, senders: { heavyPromo: ["em.target.com"] } })).some((s) => s.id === "heavy-promo")).toBe(true);
+  });
+});
+
+describe("why a policy is refused", () => {
+  const refuse = (patch: (p: ReturnType<typeof defaultPolicy>) => void) => {
+    const p = defaultPolicy();
+    patch(p);
+    try { parsePolicy(p); } catch (err) { return policyErrorMessage(err); }
+    return null;
+  };
+
+  it("says our own check in its own words", () => {
+    expect(refuse((p) => { p.attention.senders = Array.from({ length: 12 }, (_, i) => `sender${i}-billing-notices@example-company.com`); }))
+      .toBe("Your senders and subject words go into every filter that skips the inbox, so together they stay under 500 characters.");
+  });
+
+  it("names the field a field check refused", () => {
+    expect(refuse((p) => { p.attention.subjects = ["x"]; })).toMatch(/^attention › subjects › 0: /);
+  });
+
+  it("passes other errors through", () => {
+    expect(policyErrorMessage(new Error("Connect Gmail first."))).toBe("Connect Gmail first.");
   });
 });

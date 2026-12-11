@@ -4,7 +4,8 @@ import { decide } from "@/lib/engine/decide";
 import { applySync, toWanted } from "@/lib/engine/filters";
 import type { GmailClient, GmailFilter, GmailFilterCriteria } from "@/lib/gmail/client";
 import { ATTENTION_PATTERNS, attentionGuard, attentionMatch, attentionQuery, SIGN_IN_SUBJECT } from "@/lib/policy/attention";
-import { buildFilters, buildRules, FILTER_CRITERIA_BUDGET } from "@/lib/policy/rules";
+import { buildFilters, buildRules, criteriaSummary, FILTER_CRITERIA_BUDGET } from "@/lib/policy/rules";
+import { compileRoutes, routeClaims } from "@/lib/policy/routes";
 import { ACTION_LABEL, AI_LABEL, defaultPolicy, normalizePolicy, parsePolicy, type PolicyConfig } from "@/lib/policy/schema";
 
 const policy = defaultPolicy();
@@ -211,5 +212,30 @@ describe("syncing the flag filter", () => {
     expect(res.errors).toEqual(["GitHub, out of the inbox: Invalid label", "Software invoices, out of the inbox: Invalid label"]);
     expect(res.warnings).toEqual([]);
     expect(deleted).toEqual([]);
+  });
+});
+
+describe("codes and sign-in alerts", () => {
+  const security = compileRoutes(policy).routes.find((r) => r.id === "security-codes")!;
+
+  it("files a confirmation code and a new-login alert as account mail", () => {
+    expect(routeClaims(security, "Fly.io No Reply <noreply@fly.io>", "Your Fly.io confirmation code")).toBe(true);
+    expect(routeClaims(security, "DoorDash <no-reply@doordash.com>", "New login to your DoorDash account")).toBe(true);
+  });
+
+  it("keeps a confirmation code from a sender that skips the inbox", () => {
+    const out = buildFilters(policy).find((f) => f.id === "dev-other:out")!;
+    expect(out.criteria.negatedQuery).toContain('"confirmation code"');
+  });
+});
+
+describe("what a receipt says a filter matches", () => {
+  it("names the senders first, then recipients, subject words and the search", () => {
+    expect(criteriaSummary({ from: "github.com", negatedQuery: "subject:invoice" })).toEqual({ kind: "from", text: "github.com" });
+    expect(criteriaSummary({ to: "team@example.com" })).toEqual({ kind: "to", text: "team@example.com" });
+    expect(criteriaSummary({ subject: "receipt" })).toEqual({ kind: "subject", text: "receipt" });
+    const flag = buildFilters(policy).find((f) => f.origin === "attention")!;
+    expect(criteriaSummary(flag.criteria)).toEqual({ kind: "matches", text: flag.criteria.query });
+    expect(criteriaSummary({})).toBeNull();
   });
 });
