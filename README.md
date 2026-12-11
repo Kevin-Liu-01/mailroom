@@ -100,9 +100,10 @@ TypeSafe key for Jev.
    fetch open stand-ins (JetBrains Mono and Figtree) under those names.
 4. **Database.** Any Postgres. `pnpm install && pnpm db:push` creates the tables.
 5. **Run.** `pnpm dev`, sign in, add a TypeSafe key if you are not the owner, press Preview.
-6. **Deploy.** `vercel link`, `vercel env add` each variable, `vercel --prod`. The cron in `vercel.json` calls
-   `/api/cron` daily at 13:00 UTC with `Authorization: Bearer $CRON_SECRET`. It runs only the mailboxes whose owners
-   turned the daily run on; a new mailbox starts with it off.
+6. **Deploy.** `vercel link`, `vercel env add` each variable, then `vercel --prod` from a checkout that has the fonts.
+   A push deploys nothing: `vercel.json` turns Git deployments off, since a build from the repo alone has no fonts.
+   The cron in `vercel.json` calls `/api/cron` daily at 13:00 UTC with `Authorization: Bearer $CRON_SECRET`. It runs
+   only the mailboxes whose owners turned the daily run on; a new mailbox starts with it off.
 
 ## How it is built
 
