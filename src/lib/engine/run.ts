@@ -301,20 +301,24 @@ export async function undoRun(userId: string, runId: string): Promise<{ batches:
   const [run] = await db.select().from(runs).where(and(eq(runs.id, runId), eq(runs.userId, userId))).limit(1);
   if (!run) throw new MailboxError("Mailroom could not find that run.");
   if (run.status === "undone") return { batches: 0, messages: 0, filters: 0 };
-  const { gmail } = await gmailFor(userId);
   const rows = await db.select().from(runBatches).where(eq(runBatches.runId, runId));
-  let messages = 0;
-  for (const b of [...rows].reverse()) {
-    await gmail.batchModify(b.messageIds, b.restoreLabelIds, b.addLabelIds);
-    messages += b.messageIds.length;
-  }
-  let filters = 0;
   const changes = run.summary?.filters;
-  if (changes && (changes.created.length || changes.deleted.length)) {
-    const [mb] = await db.select({ managed: mailboxes.managedFilters }).from(mailboxes).where(eq(mailboxes.userId, userId)).limit(1);
-    const managed = await undoFilterChanges(gmail, changes, mb?.managed ?? []);
-    await db.update(mailboxes).set({ managedFilters: managed, updatedAt: new Date() }).where(eq(mailboxes.userId, userId));
-    filters = changes.created.length + changes.deleted.length;
+  const filterChanges = changes && (changes.created.length || changes.deleted.length) ? changes : null;
+  let messages = 0;
+  let filters = 0;
+  // Only messages and filters go through Gmail; a run that changed the policy alone undoes without it.
+  if (rows.length || filterChanges) {
+    const { gmail } = await gmailFor(userId);
+    for (const b of [...rows].reverse()) {
+      await gmail.batchModify(b.messageIds, b.restoreLabelIds, b.addLabelIds);
+      messages += b.messageIds.length;
+    }
+    if (filterChanges) {
+      const [mb] = await db.select({ managed: mailboxes.managedFilters }).from(mailboxes).where(eq(mailboxes.userId, userId)).limit(1);
+      const managed = await undoFilterChanges(gmail, filterChanges, mb?.managed ?? []);
+      await db.update(mailboxes).set({ managedFilters: managed, updatedAt: new Date() }).where(eq(mailboxes.userId, userId));
+      filters = filterChanges.created.length + filterChanges.deleted.length;
+    }
   }
   if (run.summary?.policyBefore) {
     await db.update(mailboxes).set({ policy: run.summary.policyBefore, updatedAt: new Date() }).where(eq(mailboxes.userId, userId));

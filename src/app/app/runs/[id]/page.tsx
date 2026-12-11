@@ -32,12 +32,15 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
   const filterChanges = run.summary?.filters && (run.summary.filters.created.length || run.summary.filters.deleted.length) ? run.summary.filters : null;
   const undoable = run.mode === "apply" && run.status === "ok" && (batches.length > 0 || Boolean(filterChanges) || Boolean(run.summary?.policyBefore));
   // When Gmail turns the account away, say so once here, rather than once per batch after each list fails to load.
-  let gmailDown: string | null = null;
+  let gmailDown = false;
   if (batches.length || filterChanges) {
     try { for (const l of await (await gmailFor(session.user.id)).gmail.listLabels()) if (l.type === "user") names.set(l.id, l.name); } catch (err) {
-      if (err instanceof GmailAuthError) gmailDown = err.message; // otherwise labels fall back to their ids
+      if (err instanceof GmailAuthError) gmailDown = true; // otherwise labels fall back to their ids
     }
   }
+  // Undo replays these changes through Gmail, so it is offered only while Gmail answers.
+  const canUndo = undoable && !gmailDown;
+  const gmailDownNote = `Gmail turned this account away. Reconnect it from the dashboard to ${batches.length ? (undoable ? "see these emails or undo this run" : "see these emails") : "undo this run"}.`;
   const labelName = (l: string) => names.get(l) ?? l;
   return (
     <div className="column app-page space-y-[clamp(44px,5vw,72px)]">
@@ -56,7 +59,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         ]} />
       ) : null}
       <section className="space-y-5">
-        <SectionTitle icon={Tags} sub={batches.length && gmailDown ? gmailDown : undefined} action={undoable && batches.length ? <UndoButton runId={run.id} /> : null}>What changed, email by email</SectionTitle>
+        <SectionTitle icon={Tags} sub={batches.length && gmailDown ? gmailDownNote : undefined} action={canUndo && batches.length ? <UndoButton runId={run.id} /> : null}>What changed, email by email</SectionTitle>
         {batches.length ? batches.map((b) => (
           <section key={b.id} className="panel space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -76,7 +79,8 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
       </section>
       {run.summary?.filters && (run.summary.filters.created.length || run.summary.filters.deleted.length) ? (
         <section className="panel space-y-5">
-          <CardTitle icon={Filter} action={undoable && !batches.length ? <UndoButton runId={run.id} /> : null}>Gmail filters</CardTitle>
+          <CardTitle icon={Filter} action={canUndo && !batches.length ? <UndoButton runId={run.id} /> : null}>Gmail filters</CardTitle>
+          {gmailDown && !batches.length && undoable ? <p className="text-[13px] text-muted">{gmailDownNote}</p> : null}
           <div className="grid grid-cols-1 gap-x-10 gap-y-6 text-[14px] sm:grid-cols-2">
             {([["Created", run.summary.filters.created], ["Removed", run.summary.filters.deleted]] as const).map(([title, list]) => (
               <div key={title} className="min-w-0">

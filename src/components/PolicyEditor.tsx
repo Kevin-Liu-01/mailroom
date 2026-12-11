@@ -78,9 +78,12 @@ export function PolicyEditor({ initial }: { initial: Api }) {
   const [data, setData] = useState<Api>(initial);
   const [policy, setPolicy] = useState<PolicyConfig>(initial.policy);
   const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  // Read out once a save lands, since the bar that held the Save button is gone by then.
+  const [announce, setAnnounce] = useState("");
   const [suggesting, setSuggesting] = useState(false);
   const [suggestions, setSuggestions] = useState<{ domain: string; count: number }[] | null>(null);
+  const [suggestError, setSuggestError] = useState<string | null>(null);
   // Bumped when the policy is reloaded from the server (after adopting filters), so editors remount with fresh rows.
   const [version, setVersion] = useState(0);
   const [savedAt, setSavedAt] = useState(0);
@@ -89,31 +92,42 @@ export function PolicyEditor({ initial }: { initial: Api }) {
   const load = useCallback(() => fetch("/api/policy").then((r) => r.json()).then(apply), [apply]);
 
   const dirty = useMemo(() => JSON.stringify(data.policy) !== JSON.stringify(policy), [data, policy]);
+  // The bar exists only while there is something to save, or a save that failed.
+  const showBar = dirty || saveError !== null;
 
   async function save() {
-    setSaving(true); setMsg(null);
+    setSaving(true); setSaveError(null); setAnnounce("");
     // A route left blank is a row being typed, not a rule: drop it rather than fail the save.
     const clean = { ...policy, filing: { ...policy.filing, routes: policy.filing.routes.filter((r) => r.from || r.subject) } };
-    const res = await fetch("/api/policy", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ policy: clean }) });
-    const d = (await res.json()) as Api;
-    if (res.ok) { setData({ ...d, scheduleEnabled: data.scheduleEnabled }); setPolicy(d.policy); setSavedAt(Date.now()); setMsg("Saved. The next run uses this policy."); }
-    else setMsg(d.error ?? "Could not save the policy.");
+    try {
+      const res = await fetch("/api/policy", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ policy: clean }) });
+      const d = (await res.json()) as Api;
+      if (res.ok) {
+        setData({ ...d, scheduleEnabled: data.scheduleEnabled }); setPolicy(d.policy); setSavedAt(Date.now()); setAnnounce("Policy saved.");
+        // Dropped blank rows would leave the route editor's rows out of step with the saved routes.
+        if (clean.filing.routes.length !== policy.filing.routes.length) setVersion((v) => v + 1);
+      } else setSaveError(d.error ?? "Could not save the policy.");
+    } catch {
+      setSaveError("Could not reach Mailroom. Try again.");
+    }
     setSaving(false);
   }
 
+  function reset() { setPolicy(data.policy); setSaveError(null); setVersion((v) => v + 1); }
+
   async function suggest() {
-    setSuggesting(true);
+    setSuggesting(true); setSuggestError(null);
     const res = await fetch("/api/senders");
     const d = (await res.json()) as { suggestions?: { domain: string; count: number }[]; error?: string };
     setSuggestions(d.suggestions ?? []);
-    if (d.error) setMsg(d.error);
+    if (d.error) setSuggestError(d.error);
     setSuggesting(false);
   }
 
-  const set = (patch: Partial<PolicyConfig>) => setPolicy({ ...policy, ...patch });
+  const set = (patch: Partial<PolicyConfig>) => { setPolicy({ ...policy, ...patch }); setSaveError(null); setAnnounce(""); };
 
   return (
-    <div className="space-y-4">
+    <div className={`space-y-4${showBar ? " pb-20" : ""}`}>
       <Section title="Categories">
         <CategoryPicker label="Skip the inbox" value={policy.categories.skipInbox} onChange={(v) => set({ categories: { ...policy.categories, skipInbox: v } })} />
         <CategoryPicker label="Never important" value={policy.categories.neverImportant} onChange={(v) => set({ categories: { ...policy.categories, neverImportant: v } })} />
@@ -152,7 +166,7 @@ export function PolicyEditor({ initial }: { initial: Api }) {
                     {s.domain} <span className="font-mono text-[12px]">{s.count}</span>
                   </button>
                 ))}
-                {suggestions.length === 0 ? <span className="text-[13px] text-muted">No promotions in the last 90 days.</span> : null}
+                {suggestions.length === 0 ? <span className="text-[13px] text-muted">{suggestError ?? "No promotions in the last 90 days."}</span> : null}
               </div>
             ) : null}
           </div>
@@ -185,13 +199,16 @@ export function PolicyEditor({ initial }: { initial: Api }) {
         <CategoryPicker label="Categories Jev may archive" value={policy.ai.archiveCategories} onChange={(v) => set({ ai: { ...policy.ai, archiveCategories: v } })} />
       </Section>
 
-      <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-edge bg-page py-3 pl-5 pr-3 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.3)]">
-        <span className={`text-[14px] ${dirty ? "font-semibold" : "text-muted"}`}>{msg ?? (dirty ? "Unsaved changes" : "All changes saved")}</span>
-        <div className="flex gap-2">
-          <button className="btn" type="button" disabled={!dirty} onClick={() => data && setPolicy(data.policy)}>Reset</button>
-          <button className="btn-primary" type="button" disabled={!dirty || saving} onClick={save}>{saving ? "Saving…" : "Save Policy"}</button>
+      {showBar ? (
+        <div className="save-bar fixed inset-x-0 bottom-4 z-20 mx-auto flex w-fit max-w-[calc(100%-2rem)] flex-wrap items-center gap-x-5 gap-y-2 rounded-[12px] border border-edge bg-page py-2.5 pl-4 pr-2.5 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.3)]">
+          <span role="status" className="text-[14px] font-semibold">{saveError ?? "Unsaved changes"}</span>
+          <div className="flex gap-2">
+            <button className="btn" type="button" disabled={saving} onClick={reset}>Reset</button>
+            <button className="btn-primary" type="button" disabled={!dirty || saving} onClick={save}>{saving ? "Saving…" : "Save Policy"}</button>
+          </div>
         </div>
-      </div>
+      ) : null}
+      <p role="status" className="sr-only">{announce}</p>
 
       {data.rules.length ? (
         <Section title="Daily rules" hint="Paste any query into Gmail search to see what it matches.">

@@ -222,6 +222,11 @@
   .signal { fill: none; stroke: var(--ground, var(--page)); stroke-width: 2; stroke-dasharray: 3 21; stroke-linecap: butt; animation: signal 2.4s linear infinite; }
   @keyframes signal { to { stroke-dashoffset: -48; } }
   @media (prefers-reduced-motion: reduce) { .travel { display: none; } .signal { animation: none; } }
+
+  /* The policy's save bar rises into place when there is something to save. */
+  .save-bar { animation: save-bar-in 160ms ease-out; }
+  @keyframes save-bar-in { from { opacity: 0; translate: 0 8px; } }
+  @media (prefers-reduced-motion: reduce) { .save-bar { animation: none; } }
   /*
    * The drawings' paper and plates, for the parts of a figure that are HTML. They match the SVG kit in
    * src/components/landing/iso.tsx: paper is the panel with a firm ink edge and a small radius, torn along the bottom
