@@ -48,6 +48,25 @@ Filters only see new mail. **File existing mail** on the policy page previews, t
 mail. Missing labels go on. A label comes off only where a filter Mailroom replaced could have put it and today's
 routes file the message in another category, so labels you, Jev, or an earlier cleanup applied stay put.
 
+## Mail that needs you
+
+Some mail needs you whatever its category: an invitation to a repository or a team, a person writing on your pull
+request, a service about to pause your project, a failed payment. Mailroom knows it by five Gmail searches in
+`src/lib/policy/attention.ts`: invitations, people on GitHub (GitHub names its reason in a Cc address, so review
+requests, mentions, assignments and replies count, and bots do not), mentions, account deadlines ("action required",
+"suspended", "about to expire", "blocked deployment") and billing problems ("payment declined", "past due", "running out
+of"). Your policy can turn any of them off and add senders and subject words of its own.
+
+That mail is still filed, but:
+
+- A category that skips the inbox becomes two filters. One labels everything the route claims; the other takes it out
+  of the inbox, except mail that needs you, codes and sign-in alerts, and the people you named. Gmail has no filter
+  that puts mail back in the inbox, so the exception lives in each filter that takes mail out. A route too long for one
+  filter spreads its senders over several.
+- One more filter labels it Action Needed and moves it to Primary. Promotions never count.
+- No rule archives it, marks it read or trashes it, and the straggler rule leaves alone mail Jev sorted and kept.
+- When Jev finds a message needs action, it flags it instead of archiving it, however automated it looks.
+
 ## Safety properties
 
 - Metadata only. Headers, labels, and snippets are read; message bodies are never fetched, stored, or sent to anyone.
@@ -55,6 +74,7 @@ routes file the message in another category, so labels you, Jev, or an earlier c
 - Every run previews first; every apply writes a receipt; every receipt has Undo, whole or per message.
 - Starred mail is never trashed, and neither is mail you sent, mail in a protected category, or mail from people you
   named. Mail you wrote is never judged. Trash rules refuse to run past a per-rule cap.
+- Mail that needs you never skips the inbox, and no rule archives it, marks it read or trashes it.
 - What you take back stays back. Each run reads Gmail's history since the last one; anything restored from Trash or
   moved back to the inbox, by you or by an agent working for you, is never trashed or archived by Mailroom again.
 - OAuth tokens and TypeSafe keys are AES-256-GCM encrypted at rest. Disconnect revokes the Google token and deletes everything.

@@ -1,5 +1,6 @@
-import { CATEGORY_IDS, LABEL_BY_CATEGORY, querySafeSender, type CategoryId, type PolicyConfig } from "./schema";
-import { compileRoutes, type CompiledRoute } from "./routes";
+import { ACTION_LABEL, AI_LABEL, CATEGORY_IDS, LABEL_BY_CATEGORY, querySafeSender, type CategoryId, type PolicyConfig } from "./schema";
+import { compileRoutes, formatSenders, type CompiledRoute } from "./routes";
+import { attentionGuard, attentionQuery, inboxKeepQuery, policyPeople } from "./attention";
 
 export type Rule = {
   id: string;
@@ -22,7 +23,7 @@ function labelsFor(ids: CategoryId[]): string[] {
 
 /** People whose mail no rule archives or trashes: the senders you protect, family, and work. */
 function peopleGuard(policy: PolicyConfig): string {
-  const people = [...new Set([...policy.senders.protected, ...policy.senders.family, ...policy.senders.work])].filter(querySafeSender);
+  const people = policyPeople(policy);
   return people.length ? ` -from:(${people.join(" OR ")})` : "";
 }
 
@@ -30,22 +31,25 @@ function peopleGuard(policy: PolicyConfig): string {
  * Build the deterministic rule set for a policy. Every rule is a Gmail search plus a label change,
  * which is exactly what Gmail's batchModify needs and what a human can re-run by hand to verify.
  * Trash means Gmail Trash (30-day recovery). Nothing here deletes permanently.
+ * No rule archives, marks read or trashes mail that needs you (attention.ts).
  */
 export function buildRules(policy: PolicyConfig): Rule[] {
   const rules: Rule[] = [];
   const a = policy.aging;
   const protectedLabels = new Set(labelsFor(policy.categories.protected));
+  const needsYou = attentionGuard(policy);
   // A trash rule never touches mail you sent, mail that also carries a protected label, or mail from people you named.
-  const trashGuard = ` -in:sent${[...protectedLabels].map((l) => ` -${q(l)}`).join("")}${peopleGuard(policy)}`;
+  const trashGuard = ` -in:sent${[...protectedLabels].map((l) => ` -${q(l)}`).join("")}${peopleGuard(policy)}${needsYou}`;
 
   for (const label of labelsFor(policy.categories.skipInbox)) {
     rules.push({
       id: `archive-stragglers:${label}`,
       kind: "archive",
-      query: `in:inbox ${q(label)} older_than:${a.archiveStragglersAfterDays}d${peopleGuard(policy)}`,
+      // Mail Jev labeled and left in the inbox stays there: Jev already decided it should.
+      query: `in:inbox ${q(label)} older_than:${a.archiveStragglersAfterDays}d -${q(AI_LABEL)}${peopleGuard(policy)}${needsYou}`,
       addLabelIds: [],
       removeLabelIds: ["INBOX"],
-      why: `${label} mail leaves the inbox after ${a.archiveStragglersAfterDays} days if a filter missed it.`,
+      why: `${label} mail leaves the inbox after ${a.archiveStragglersAfterDays} days if a filter missed it, unless it needs you or Jev kept it there.`,
     });
   }
 
@@ -69,7 +73,7 @@ export function buildRules(policy: PolicyConfig): Rule[] {
 
   const read = (id: string, query: string, days: number | null, why: string) => {
     if (days === null) return;
-    rules.push({ id, kind: "read", query: `${query} is:unread older_than:${days}d -in:trash`, addLabelIds: [], removeLabelIds: ["UNREAD"], why });
+    rules.push({ id, kind: "read", query: `${query} is:unread older_than:${days}d -in:trash${needsYou}`, addLabelIds: [], removeLabelIds: ["UNREAD"], why });
   };
   read("mark-read-old-promotions", "category:promotions", a.markReadPromotionsAfterDays, `Unread promotions stop counting toward the unread badge after ${a.markReadPromotionsAfterDays} days.`);
   read("mark-read-old-social", "category:social", a.markReadSocialAfterDays, `Unread social notifications stop counting after ${a.markReadSocialAfterDays} days.`);
@@ -110,22 +114,58 @@ export function resolveRule(rule: Rule, labels: LabelMap): Rule {
 export type FilterSpec = {
   id: string;
   name: string;
-  origin: CompiledRoute["origin"];
-  criteria: { from?: string; subject?: string; negatedQuery?: string };
+  origin: CompiledRoute["origin"] | "attention";
+  criteria: { from?: string; to?: string; subject?: string; query?: string; negatedQuery?: string };
   action: { addLabelNames: string[]; removeLabelIds: string[] };
 };
 
 /**
+ * Gmail documents no limit on a filter's criteria; it has accepted 2,068 characters. A filter that would pass this
+ * budget splits its senders over several filters instead.
+ */
+export const FILTER_CRITERIA_BUDGET = 1900;
+
+/** Senders in groups whose `from:` text fits in `room` characters. One group when they cannot be split usefully. */
+function senderGroups(senders: string[], room: number): string[][] {
+  if (!senders.length || formatSenders(senders).length <= room || room < 200) return [senders];
+  const groups: string[][] = [[]];
+  for (const t of senders) {
+    const last = groups[groups.length - 1];
+    if (last.length && formatSenders([...last, t]).length > room) groups.push([t]);
+    else last.push(t);
+  }
+  return groups;
+}
+
+/**
  * Gmail filters for a policy's routes, with every overlap resolved (see routes.ts). Gmail lets a filter apply only one
- * user label, so a route with a sub-label becomes two filters with the same criteria: one files into the category
- * (and carries the inbox and importance actions), the other adds the sub-label.
+ * user label, so a route with a sub-label becomes two filters with the same criteria: one files into the category, the
+ * other adds the sub-label. A route whose category skips the inbox gets one more, which takes everything it files out
+ * of the inbox (and off important) except mail that needs you, codes and sign-in alerts, and the people you named.
+ * Gmail has no filter that puts mail back in the inbox, so that exception must live in every such filter. A last
+ * filter flags mail that needs you and moves it to Primary.
  */
 export function buildFilters(policy: PolicyConfig): FilterSpec[] {
-  return compileRoutes(policy).routes.flatMap((r) => {
+  const specs = compileRoutes(policy).routes.flatMap((r) => {
     const [parent, child] = r.labels;
-    const main: FilterSpec = { id: r.id, name: r.name, origin: r.origin, criteria: r.criteria, action: { addLabelNames: [parent, ...r.addSystem], removeLabelIds: r.removeSystem } };
-    return child ? [main, { id: `${r.id}:sub`, name: r.name, origin: r.origin, criteria: r.criteria, action: { addLabelNames: [child], removeLabelIds: [] } }] : [main];
+    const skips = r.removeSystem.includes("INBOX");
+    const out: FilterSpec[] = [{ id: r.id, name: r.name, origin: r.origin, criteria: r.criteria, action: { addLabelNames: [parent, ...r.addSystem], removeLabelIds: skips ? [] : r.removeSystem } }];
+    if (child) out.push({ id: `${r.id}:sub`, name: r.name, origin: r.origin, criteria: r.criteria, action: { addLabelNames: [child], removeLabelIds: [] } });
+    if (skips) {
+      const negatedQuery = [r.criteria.negatedQuery, inboxKeepQuery(policy, r.senders)].filter(Boolean).join(" OR ");
+      const room = FILTER_CRITERIA_BUDGET - (r.criteria.subject?.length ?? 0) - negatedQuery.length;
+      senderGroups(r.senders, room).forEach((senders, i) => out.push({
+        id: `${r.id}:out${i ? i + 1 : ""}`, name: `${r.name}, out of the inbox`, origin: r.origin,
+        criteria: { ...r.criteria, ...(senders.length ? { from: formatSenders(senders) } : {}), negatedQuery },
+        action: { addLabelNames: [], removeLabelIds: r.removeSystem },
+      }));
+    }
+    return out;
   });
+  const flag = attentionQuery(policy);
+  // Promotions never need you, whatever their subject says.
+  if (flag) specs.push({ id: "attention", name: "Needs you", origin: "attention", criteria: { query: `(${flag}) -category:promotions` }, action: { addLabelNames: [ACTION_LABEL, "CATEGORY_PERSONAL"], removeLabelIds: [] } });
+  return specs;
 }
 
 export const ALL_TAXONOMY_LABELS = CATEGORY_IDS.map((id) => LABEL_BY_CATEGORY[id]).filter((l): l is string => Boolean(l));

@@ -4,7 +4,7 @@ import {
   BUILTIN_ROUTES, compileRoutes, isRetired, moreSpecific, overlap, parseFrom, namesQuery, planAdoption, planRemovals, routeClaims, routeLabels,
   senderMatches, senderTokens, splitTerms, subjectHas, type Route,
 } from "@/lib/policy/routes";
-import { buildFilters } from "@/lib/policy/rules";
+import { buildFilters, FILTER_CRITERIA_BUDGET } from "@/lib/policy/rules";
 
 const withRoutes = (routes: Route[], patch: Partial<PolicyConfig> = {}): PolicyConfig => {
   const p = defaultPolicy(patch);
@@ -65,15 +65,15 @@ describe("built-in routes", () => {
   });
   it("compile into filters Gmail will accept", () => {
     for (const f of buildFilters(defaultPolicy())) {
-      expect(f.criteria.from || f.criteria.subject).toBeTruthy();
-      expect((f.criteria.from ?? "").length + (f.criteria.subject ?? "").length + (f.criteria.negatedQuery ?? "").length).toBeLessThan(2400);
+      expect(f.criteria.from || f.criteria.subject || f.criteria.query, f.id).toBeTruthy();
+      expect(Object.values(f.criteria).join("").length, f.id).toBeLessThanOrEqual(FILTER_CRITERIA_BUDGET);
     }
   });
   it("never ask Gmail for more than one user label per filter", () => {
     const p = withRoutes([{ category: "receipts", sub: "Uber", from: "uber.com", subject: "trip OR receipt" }, { category: "work", sub: "Acme", from: "acme.com" }]);
     const specs = buildFilters(p);
-    for (const f of specs) expect(f.action.addLabelNames.filter((n) => !/^[A-Z_]+$/.test(n)), f.id).toHaveLength(1);
-    const uber = specs.filter((f) => f.criteria.from === "uber.com");
+    for (const f of specs) expect(f.action.addLabelNames.filter((n) => !/^[A-Z_]+$/.test(n)).length, f.id).toBeLessThanOrEqual(1);
+    const uber = specs.filter((f) => f.criteria.from === "uber.com" && f.action.addLabelNames.length);
     expect(uber.map((f) => f.action.addLabelNames[0]).sort()).toEqual(["Receipts", "Receipts/Uber"]);
     expect(uber.find((f) => f.action.addLabelNames[0] === "Receipts/Uber")!.action.removeLabelIds).toEqual([]);
   });

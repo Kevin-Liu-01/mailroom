@@ -2,10 +2,11 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { decryptSecret, encryptSecret } from "@/lib/crypto";
 import { GmailAuthError, GmailClient, mapLimit, refreshAccessToken, type GmailMessageMeta } from "@/lib/gmail/client";
-import { ACTION_LABEL, AI_LABEL, LABEL_BY_CATEGORY, type CategoryId, type PolicyConfig } from "@/lib/policy/schema";
+import { ACTION_LABEL, AI_LABEL, type PolicyConfig } from "@/lib/policy/schema";
 import { ALL_TAXONOMY_LABELS, buildFilters, buildRules, resolveRule } from "@/lib/policy/rules";
 import { compileRoutes, routeLabelNames } from "@/lib/policy/routes";
 import { applySync, planSync, toWanted, undoFilterChanges } from "./filters";
+import { decide } from "./decide";
 import { estimateCostUsd, triageMessage, USD_PER_INPUT_TOKEN } from "@/lib/ai/triage";
 import { resolveKey, withKey } from "@/lib/ai/client";
 import { expandLabelQuery } from "@/lib/gmail/labels";
@@ -63,18 +64,25 @@ type BatchRecord = { ruleId: string; messageIds: string[]; addLabelIds: string[]
  * with the policy's routes. Only filters Mailroom owns are created or removed; a preview just counts the changes.
  */
 export async function ensureSetup(gmail: GmailClient, policy: PolicyConfig, mode: RunMode, managedIds: string[]): Promise<{
-  labels: Record<string, string>; managed: string[]; filters: { created: FilterRecord[]; deleted: FilterRecord[] }; planned: { create: number; remove: number }; errors: string[];
+  labels: Record<string, string>; managed: string[]; filters: { created: FilterRecord[]; deleted: FilterRecord[] }; planned: { create: number; remove: number }; errors: string[]; warnings: string[];
 }> {
   const routeLabels = routeLabelNames(compileRoutes(policy).routes);
   const labels = await gmail.ensureLabels([...ALL_TAXONOMY_LABELS, ACTION_LABEL, AI_LABEL, ...routeLabels]);
-  if (!policy.filing.manage) return { labels, managed: managedIds, filters: { created: [], deleted: [] }, planned: { create: 0, remove: 0 }, errors: [] };
+  if (!policy.filing.manage) return { labels, managed: managedIds, filters: { created: [], deleted: [] }, planned: { create: 0, remove: 0 }, errors: [], warnings: [] };
   const managed = new Set(managedIds);
   const wanted = buildFilters(policy).map((spec) => toWanted(spec, labels));
   const plan = planSync(wanted, await gmail.listFilters(), managed);
   const planned = { create: plan.create.length, remove: plan.remove.length };
-  if (mode !== "apply") return { labels, managed: managedIds, filters: { created: [], deleted: [] }, planned, errors: [] };
+  if (mode !== "apply") return { labels, managed: managedIds, filters: { created: [], deleted: [] }, planned, errors: [], warnings: [] };
   const res = await applySync(gmail, plan, managed);
-  return { labels, managed: res.managed, filters: { created: res.created, deleted: res.deleted }, planned, errors: res.errors };
+  return { labels, managed: res.managed, filters: { created: res.created, deleted: res.deleted }, planned, errors: res.errors, warnings: res.warnings };
+}
+
+/** What a sync's refusals mean, for a receipt: refused filing filters hold back every removal, a refused flag does not. */
+export function refusalNote(setup: { errors: string[]; warnings: string[] }): string | undefined {
+  const refused = [...setup.errors, ...setup.warnings];
+  if (!refused.length) return undefined;
+  return `Gmail refused ${refused.length}: ${refused.join("; ")}.${setup.errors.length ? " Nothing was removed." : ""}`;
 }
 
 export async function runMailbox(opts: { userId: string; mode: RunMode; trigger: RunTrigger }): Promise<{ runId: string; summary: RunSummary }> {
@@ -98,7 +106,7 @@ export async function runMailbox(opts: { userId: string; mode: RunMode; trigger:
         id: "sync-filters", kind: "label", matched: setup.planned.create + setup.planned.remove,
         applied: mode === "apply" ? setup.filters.created.length + setup.filters.deleted.length : 0,
         skipped: `${setup.planned.create} to create, ${setup.planned.remove} to remove`,
-        ...(setup.errors.length ? { error: `Gmail refused ${setup.errors.length}: ${setup.errors.join("; ")}. Nothing was removed.` } : {}),
+        ...(refusalNote(setup) ? { error: refusalNote(setup) } : {}),
       });
     }
     const labels = setup.labels;
@@ -170,28 +178,6 @@ export async function runMailbox(opts: { userId: string; mode: RunMode; trigger:
     }
     throw err;
   }
-}
-
-/** Turn one judgment into label changes under the user's policy. Shared by fresh judgments and ones a preview left behind. */
-function decide(j: Judgment, policy: PolicyConfig, labels: Record<string, string>): { add: string[]; remove: string[]; actions: string[] } {
-  const add: string[] = [];
-  const remove: string[] = [];
-  const actions: string[] = [];
-  const cat = j.category as CategoryId;
-  const confident = j.categoryConfidence >= policy.ai.labelConfidence && cat !== "other";
-  const labelName = LABEL_BY_CATEGORY[cat];
-  if (confident && labelName && labels[labelName]) {
-    add.push(labels[labelName], labels[AI_LABEL]);
-    actions.push(`label:${labelName}`);
-  }
-  if (confident && policy.ai.archiveAutomated && j.automated >= policy.ai.archiveAutomatedThreshold && policy.ai.archiveCategories.includes(cat)) {
-    remove.push("INBOX");
-    actions.push("archive");
-  } else if (j.needsAction >= policy.ai.flagActionThreshold && !j.repliedAfter) {
-    add.push(labels[ACTION_LABEL]);
-    actions.push("flag:action");
-  }
-  return { add, remove, actions };
 }
 
 async function triagePrimary(ctx: {

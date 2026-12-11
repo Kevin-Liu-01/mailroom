@@ -40,6 +40,9 @@ export const AI_LABEL = "Mailroom/AI Sorted";
 const day = z.number().int().min(1).max(3650);
 const nullableDay = day.nullable();
 
+/** Characters your own "needs you" senders and subject words may take in total (see attention.ts). */
+export const ATTENTION_OWN_MAX = 500;
+
 const FILE_CATEGORY_IDS = CATEGORY_IDS.filter((c) => c !== "other") as [Exclude<CategoryId, "other">, ...Exclude<CategoryId, "other">[]];
 
 /** One route: mail from these senders (optionally only with, or except, these subject words) files into a category. */
@@ -88,6 +91,15 @@ export const PolicySchema = z.object({
     protected: z.array(z.string().min(3)).default([]),
     // Per-sender aging: mail from this domain older than N days goes to Trash.
     trashAfterDays: z.record(z.string().min(3), day).default({}),
+  }).prefault({}),
+  attention: z.object({
+    // Built-in "needs you" patterns turned off, by id (src/lib/policy/attention.ts).
+    builtinsOff: z.array(z.string().min(1).max(60)).max(30).default([]),
+    // Your own: mail from these senders, or with these subject words, needs you whatever its category.
+    senders: z.array(z.string().trim().min(3).max(120)).max(40).default([]),
+    subjects: z.array(z.string().trim().min(2).max(80)).max(40).default([]),
+  }).refine((a) => [...a.senders, ...a.subjects].join(" OR ").length <= ATTENTION_OWN_MAX, {
+    message: `Your senders and subject words go into every filter that skips the inbox, so together they stay under ${ATTENTION_OWN_MAX} characters.`,
   }).prefault({}),
   filing: z.object({
     // Off: routes are kept but Mailroom never creates, changes, or removes a Gmail filter.
@@ -152,5 +164,5 @@ export function normalizePolicy(input: unknown): PolicyConfig {
     const ok = PolicySchema.shape[key].safeParse(merged);
     return (ok.success ? ok.data : base[key]) as PolicyConfig[K];
   };
-  return { version: 1, categories: section("categories"), aging: section("aging"), senders: section("senders"), filing: section("filing"), ai: section("ai"), schedule: section("schedule") };
+  return { version: 1, categories: section("categories"), aging: section("aging"), senders: section("senders"), attention: section("attention"), filing: section("filing"), ai: section("ai"), schedule: section("schedule") };
 }

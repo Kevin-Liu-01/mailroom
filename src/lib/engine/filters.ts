@@ -26,9 +26,7 @@ export function sameAction(a: GmailFilterAction, b: GmailFilterAction): boolean 
 /** Resolve a spec's label names to ids. System labels (IMPORTANT, STARRED, INBOX) pass through. */
 export function toWanted(spec: FilterSpec, labels: Record<string, string>): WantedFilter {
   const criteria: GmailFilterCriteria = {};
-  if (spec.criteria.from) criteria.from = spec.criteria.from;
-  if (spec.criteria.subject) criteria.subject = spec.criteria.subject;
-  if (spec.criteria.negatedQuery) criteria.negatedQuery = spec.criteria.negatedQuery;
+  for (const k of ["from", "to", "subject", "query", "negatedQuery"] as const) if (spec.criteria[k]) criteria[k] = spec.criteria[k];
   const action: GmailFilterAction = {};
   const add = spec.action.addLabelNames.map((n) => labels[n] ?? n);
   if (add.length) action.addLabelIds = add;
@@ -68,12 +66,14 @@ const record = (f: GmailFilter, managed: boolean, name?: string): FilterRecord =
 /**
  * Apply a plan. Returns the ids Mailroom now owns, the records undo needs, and any errors. Creation never stops early,
  * so every filter that was made is recorded; if any creation failed, nothing is deleted, so mail is never left unfiled.
+ * The filter that flags mail that needs you only adds labels, so Gmail refusing it is a warning that holds nothing back.
  */
-export async function applySync(gmail: GmailClient, plan: SyncPlan, managed: Set<string>): Promise<{ managed: string[]; created: FilterRecord[]; deleted: FilterRecord[]; errors: string[] }> {
+export async function applySync(gmail: GmailClient, plan: SyncPlan, managed: Set<string>): Promise<{ managed: string[]; created: FilterRecord[]; deleted: FilterRecord[]; errors: string[]; warnings: string[] }> {
   const owned = new Set([...plan.keep.map((k) => k.filter.id), ...[...managed].filter((id) => !plan.remove.some((f) => f.id === id))]);
   const created: FilterRecord[] = [];
   const deleted: FilterRecord[] = [];
   const errors: string[] = [];
+  const warnings: string[] = [];
   for (const w of plan.create) {
     try {
       const f = await gmail.createFilter(w.criteria, w.action);
@@ -84,7 +84,7 @@ export async function applySync(gmail: GmailClient, plan: SyncPlan, managed: Set
       // Gmail refuses an exact duplicate. Find the twin and own it instead.
       const twin = /already exists/i.test(message) ? (await gmail.listFilters()).find((f) => sameCriteria(f.criteria, w.criteria) && sameAction(f.action, w.action)) : undefined;
       if (twin) owned.add(twin.id);
-      else errors.push(`${w.spec.name}: ${message.match(/"message":\s*"([^"]+)"/)?.[1] ?? message.slice(0, 160)}`);
+      else (w.spec.origin === "attention" ? warnings : errors).push(`${w.spec.name}: ${message.match(/"message":\s*"([^"]+)"/)?.[1] ?? message.slice(0, 160)}`);
     }
   }
   if (!errors.length) {
@@ -94,7 +94,7 @@ export async function applySync(gmail: GmailClient, plan: SyncPlan, managed: Set
       owned.delete(f.id);
     }
   }
-  return { managed: [...owned], created, deleted, errors };
+  return { managed: [...owned], created, deleted, errors, warnings };
 }
 
 /** Reverse a run's filter changes: remove what it created, recreate what it removed. Returns the new owned set. */

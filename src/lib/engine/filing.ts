@@ -10,7 +10,7 @@ import { mapLimit } from "@/lib/gmail/client";
 import { AI_LABEL, type PolicyConfig } from "@/lib/policy/schema";
 import { compileRoutes, categoryLabel, formatSenders, namesQuery, planAdoption, planRemovals, routeQuery, senderTokens, type AdoptionItem, type CompiledRoute, type FileCategory, type Route, type RouteConflict } from "@/lib/policy/routes";
 import { buildFilters } from "@/lib/policy/rules";
-import { ensureSetup, gmailFor, MailboxError } from "./run";
+import { ensureSetup, gmailFor, MailboxError, refusalNote } from "./run";
 import { criteriaQuery, planSync, toWanted } from "./filters";
 
 type BatchRow = { ruleId: string; messageIds: string[]; addLabelIds: string[]; removeLabelIds: string[]; restoreLabelIds: string[] };
@@ -64,12 +64,12 @@ export async function syncFiltersNow(userId: string): Promise<{ runId: string | 
   const setup = await ensureSetup(gmail, mb.policy, "apply", mb.managedFilters);
   await db.update(schema.mailboxes).set({ managedFilters: setup.managed, labelsReady: true, updatedAt: new Date() }).where(eq(schema.mailboxes.userId, userId));
   const n = setup.filters.created.length + setup.filters.deleted.length;
-  const error = setup.errors.length ? `Gmail refused ${setup.errors.length}: ${setup.errors.join("; ")}. Nothing was removed.` : undefined;
+  const error = refusalNote(setup);
   if (!n && !error) return { runId: null, created: 0, deleted: 0 };
   const runId = await recordRun(userId, {
     rules: [{ id: "sync-filters", kind: "label", matched: n, applied: n, ...(error ? { error } : {}) }], totalApplied: n, durationMs: 0, filters: setup.filters,
   }, []);
-  if (error) throw new MailboxError(error);
+  if (error && setup.errors.length) throw new MailboxError(error);
   return { runId, created: setup.filters.created.length, deleted: setup.filters.deleted.length };
 }
 

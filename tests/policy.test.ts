@@ -59,12 +59,13 @@ describe("rules", () => {
 });
 
 describe("filters", () => {
-  it("skip-inbox categories remove INBOX and never-important categories remove IMPORTANT", () => {
+  it("skip-inbox categories remove INBOX and never-important categories remove IMPORTANT, in a filter of their own", () => {
     const specs = buildFilters(defaultPolicy());
-    const dev = specs.find((s) => s.id === "dev-github")!;
-    expect(dev.action.removeLabelIds).toEqual(["INBOX", "IMPORTANT"]);
+    expect(specs.find((s) => s.id === "dev-github")!.action).toEqual({ addLabelNames: ["Dev Notifications"], removeLabelIds: [] });
+    expect(specs.find((s) => s.id === "dev-github:out")!.action).toEqual({ addLabelNames: [], removeLabelIds: ["INBOX", "IMPORTANT"] });
     const finance = specs.find((s) => s.id === "finance")!;
     expect(finance.action.removeLabelIds).toEqual([]);
+    expect(specs.some((s) => s.id === "finance:out")).toBe(false);
   });
   it("adds sender-driven filters only when lists are non-empty", () => {
     expect(buildFilters(defaultPolicy()).some((s) => s.id === "heavy-promo")).toBe(false);
