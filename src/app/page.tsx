@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
@@ -19,9 +20,10 @@ import { LabelGrid } from "@/components/landing/LabelGrid";
 import { HatchArt, SafeArt, StaysArt, UnpluggedArt } from "@/components/landing/TrustArt";
 import { defaultPolicy } from "@/lib/policy/schema";
 import { ESTIMATED_TOKENS_PER_MESSAGE, USD_PER_INPUT_TOKEN } from "@/lib/ai/triage";
-import { siteJsonLd } from "@/lib/site";
+import { pageMetadata, siteJsonLd } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = pageMetadata("/");
 
 const after = "mt-6 max-w-[60ch] text-[clamp(16px,1.3vw,18px)] leading-snug text-muted";
 // "Gmail" in Google Sans Flex at the hero's weight: 2.754em measured in the browser, rounded up so the line never overflows.

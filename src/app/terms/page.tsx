@@ -1,8 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Analytics } from "@/components/Analytics";
 import { FitLine } from "@/components/landing/Section";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata = { title: "Mailroom · Terms" };
+export const metadata: Metadata = { title: "Mailroom · Terms", ...pageMetadata("/terms") };
 
 export default function Terms() {
   return (

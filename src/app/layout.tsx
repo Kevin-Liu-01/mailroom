@@ -9,7 +9,7 @@ import { TypeSafeMark } from "@/components/landing/TypeSafeMark";
 import { SignInButton } from "@/components/SignInButton";
 import { InsideApp, OutsideApp, SiteNav } from "@/components/SiteNav";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { AUTHOR_URL } from "@/lib/site";
+import { AUTHOR_URL, OPEN_GRAPH, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // Two voices. Camber (Emtype Foundry; trial cut, letters and digits only) sets the words: headings, prose, buttons and
@@ -36,13 +36,12 @@ const camber = localFont({
 // Google Sans Flex, Google's own typeface, open-licensed and self-hosted. It sets exactly one word on the site: the "Gmail" in the hero.
 const googleSans = localFont({ src: "./fonts/GoogleSansFlex-latin.woff2", weight: "400 700", variable: "--font-google-sans", display: "swap" });
 
-const url = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   title: "Mailroom",
   verification: { google: "3rhZfQGUOEb4MxiPhacvNbcB513B-hB2IxA-UPef4TY" },
   description: "Mailroom sorts your Gmail with rules you can read and AI judgments that cost cents. Every run previews first and can be undone.",
-  metadataBase: new URL(url),
-  openGraph: { title: "Mailroom", description: "Mailroom sorts your Gmail with rules you can read. Every run previews first and can be undone.", url, siteName: "Mailroom", images: [{ url: "/og.png", width: 1200, height: 630, alt: "Your Gmail, now sorted. Letters ride a belt into the Jev sorter and drop into labeled buckets." }] },
+  metadataBase: new URL(SITE_URL),
+  openGraph: OPEN_GRAPH,
   twitter: { card: "summary_large_image", title: "Mailroom", description: "Your Gmail, now sorted.", images: ["/og.png"] },
 };
 

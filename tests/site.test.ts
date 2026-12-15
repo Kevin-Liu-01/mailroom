@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { ANALYTICS_PATHS } from "@/lib/analytics";
-import { PUBLIC_PAGES, SITE_URL, siteJsonLd } from "@/lib/site";
+import { AUTHOR_URL, PUBLIC_PAGES, SITE_URL, llmsTxt, pageMetadata, siteJsonLd } from "@/lib/site";
 
 /** What search engines see: Mailroom's own mark as the icons, robots and the sitemap for the public pages, the JSON-LD. */
 
@@ -54,5 +54,23 @@ describe("the home page's JSON-LD", () => {
     const byType = Object.fromEntries(ld["@graph"].map((n: { "@type": string }) => [n["@type"], n]));
     expect(byType.WebSite).toMatchObject({ name: "Mailroom", url: `${SITE_URL}/` });
     expect(byType.Organization).toMatchObject({ name: "Mailroom", url: `${SITE_URL}/`, logo: `${SITE_URL}/apple-icon.png` });
+  });
+});
+
+describe("canonical links and llms.txt", () => {
+  it("each public page is its own canonical and og:url", () => {
+    for (const p of PUBLIC_PAGES) {
+      const m = pageMetadata(p);
+      expect(m.alternates?.canonical).toBe(p);
+      expect(m.openGraph).toMatchObject({ url: p });
+    }
+  });
+
+  it("llms.txt links every public page on the canonical origin", () => {
+    const txt = llmsTxt();
+    expect(txt.startsWith("# Mailroom\n\n> ")).toBe(true);
+    for (const p of PUBLIC_PAGES) expect(txt).toContain(`(${SITE_URL}${p})`);
+    const links = [...txt.matchAll(/\]\((https?:\/\/[^)]+)\)/g)].map((m) => m[1]);
+    expect(links.filter((u) => !u.startsWith(`${SITE_URL}/`))).toEqual([AUTHOR_URL]);
   });
 });

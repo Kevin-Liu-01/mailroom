@@ -1,8 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Analytics } from "@/components/Analytics";
 import { FitLine } from "@/components/landing/Section";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata = { title: "Mailroom · Privacy" };
+export const metadata: Metadata = { title: "Mailroom · Privacy", ...pageMetadata("/privacy") };
 
 export default function Privacy() {
   return (
